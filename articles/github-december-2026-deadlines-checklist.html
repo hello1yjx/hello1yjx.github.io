@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub 12 月生效变更清单：通知迁移、用量报表、pull_request_target 拦截、模型下线与 OAuth 回调 | 学习资源库</title>
+  <meta name="description" content="GitHub 在 12 月有一串集中生效的变更：12 月 1 日通知逻辑分批迁移与用量报表新增 user_id 列，12 月 2 日公开仓库默认拦截 pull_request_target，12 月 14 日六个 Copilot 模型下线，12 月 30 日代码评审计费默认改到组织；再往前还有 2027 年 2 月 1 日 OAuth 回调禁 fragment 与 VS Code 移除 Local harness。这篇按日期排成一张检查清单，每项给出判断是否受影响的方法与对应动作。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://hello1yjx.github.io/articles/github-december-2026-deadlines-checklist.html">
+  <link rel="icon" type="image/png" href="../assets/images/brand-book-line.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"GitHub 12 月生效变更清单：通知迁移、用量报表、pull_request_target 拦截、模型下线与 OAuth 回调","description":"GitHub 在 12 月有一串集中生效的变更：12 月 1 日通知逻辑分批迁移与用量报表新增 user_id 列，12 月 2 日公开仓库默认拦截 pull_request_target，12 月 14 日六个 Copilot 模型下线，12 月 30 日代码评审计费默认改到组织；再往前还有 2027 年 2 月 1 日 OAuth 回调禁 fragment 与 VS Code 移除 Local harness。这篇按日期排成一张检查清单，每项给出判断是否受影响的方法与对应动作。","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Person","name":"Avery Lin","url":"https://hello1yjx.github.io/about.html"},"publisher":{"@type":"Organization","name":"学习资源库","url":"https://hello1yjx.github.io/"},"mainEntityOfPage":"https://hello1yjx.github.io/articles/github-december-2026-deadlines-checklist.html","inLanguage":"zh-CN"}</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6621999105936318" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/styles.css?v=20261201-monthly-update">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell site-header__inner">
+      <a class="brand" href="../index.html" aria-label="返回首页">
+        <span class="brand-mark" aria-hidden="true"><img src="../assets/images/brand-book-line.png" alt="" width="36" height="33"></span>
+        <span class="brand-copy"><strong>学习资源库</strong><span>分享知识 · 提升自己 · 成就未来</span></span>
+      </a>
+      <button class="menu-button" data-menu-button aria-expanded="false" aria-label="切换导航菜单">☰</button>
+      <nav class="site-nav" data-mobile-nav>
+        <a href="../index.html">首页</a>
+        <a class="is-active" href="../posts.html" aria-current="page">教程</a>
+        <a href="../resources.html">资源下载</a>
+        <a href="../hotspots.html">技术资讯</a>
+        <a href="../projects.html">开源项目</a>
+        <a href="../vulns.html">漏洞分析</a>
+        <a href="../kaogong.html">考公专区</a>
+        <a href="../about.html">关于我们</a>
+      </nav>
+      <form class="header-search" action="../posts.html" method="get">
+        <input type="search" name="q" placeholder="搜索教程与资源">
+        <button type="submit" aria-label="搜索">/</button>
+      </form>
+      <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="" width="24" height="24">
+      </a>
+      <a class="header-cta" href="../posts.html">开始学习</a>
+    </div>
+  </header>
+
+  <main class="page-shell section article-page">
+    <header class="detail-hero">
+      <span class="pill">开发工具</span>
+      <h1>GitHub 12 月生效变更清单：通知迁移、用量报表、pull_request_target 拦截、模型下线与 OAuth 回调</h1>
+      <div class="detail-hero__meta">
+        <time datetime="2026-12-01">2026年12月1日</time>
+        <span>10 分钟</span>
+        <span>作者：Avery Lin</span>
+      </div>
+      <p>GitHub 在 12 月有一串集中生效的变更：12 月 1 日通知逻辑分批迁移与用量报表新增 user_id 列，12 月 2 日公开仓库默认拦截 pull_request_target，12 月 14 日六个 Copilot 模型下线，12 月 30 日代码评审计费默认改到组织；再往前还有 2027 年 2 月 1 日 OAuth 回调禁 fragment 与 VS Code 移除 Local harness。这篇按日期排成一张检查清单，每项给出判断是否受影响的方法与对应动作。</p>
+    </header>
+    <div class="article-layout">
+      <article class="article-body">
+        <div class="inline-promo">
+          <p class="label">来源与增量价值</p>
+          <h3>本文基于官方资料整理，并补充适用场景、限制条件和实践检查步骤。</h3>
+          <p>首要来源：<a href="https://github.blog/changelog/2026-11-24-more-predictable-notifications-on-github-com/" target="_blank" rel="noreferrer">通知行为变更（12 月 1 日起）</a>。事实以原始来源为准，本站建议需结合自己的环境验证。</p>
+        </div>
+
+    <p>平台变更最贵的不是改代码，而是不知道它已经发生：按列位置解析的报表突然错位、依赖某个触发器的工作流悄悄失败、写死模型名的脚本一夜之间报错。这些在变更日志里都提前几个月写得清清楚楚。</p><p>这篇把 GitHub 12 月前后集中生效的变更按日期排好，每一项都回答三个问题：我受不受影响、怎么判断、做什么。</p>
+    <h2>这篇内容适合谁</h2>
+    <ul><li>维护公开仓库与 GitHub Actions 工作流的开源维护者</li><li>用 Copilot 做日常开发的个人与团队管理员</li><li>依赖 GitHub 用量报表或 OAuth 登录做内部系统的工程师</li></ul>
+    <h2>实践与验证步骤</h2>
+    <ul><li>列出自己负责的公开仓库与工作流</li><li>在 Insights 查会被拦截的 pull_request_target 运行</li><li>检查用量报表脚本是否按列名取值</li><li>检查通知过滤规则对 reason 字段的依赖</li><li>清理写死模型名的脚本与配置</li><li>确认 Copilot 代码评审计费方式已显式选择</li><li>排查 GitHub App 与 OAuth App 的回调地址</li><li>把 2027 年 2 月的两项写入日历</li></ul>
+    <h2>官方资料入口</h2>
+
+    <ul>
+
+            <li>
+              <a href="https://github.blog/changelog/2026-11-24-more-predictable-notifications-on-github-com/" target="_blank" rel="noreferrer">通知行为变更（12 月 1 日起）</a>
+              <span>：分批迁移、订阅规则与通知原因优先级</span>
+            </li>
+
+            <li>
+              <a href="https://github.blog/changelog/2026-11-23-usage-reports-will-include-a-user-id-column-starting-december-1/" target="_blank" rel="noreferrer">用量报表新增 user_id 列（12 月 1 日起）</a>
+              <span>：涉及的三类报表与列位移说明</span>
+            </li>
+
+            <li>
+              <a href="https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/" target="_blank" rel="noreferrer">pull_request_target 默认拦截（12 月 2 日起）</a>
+              <span>：范围、brownout 与准备步骤</span>
+            </li>
+
+            <li>
+              <a href="https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december/" target="_blank" rel="noreferrer">Copilot 模型 12 月 14 日下线</a>
+              <span>：六个模型与建议替代</span>
+            </li>
+
+            <li>
+              <a href="https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/" target="_blank" rel="noreferrer">代码评审计费默认改到组织（12 月 30 日起）</a>
+              <span>：适用对象与例外</span>
+            </li>
+
+            <li>
+              <a href="https://github.blog/changelog/2026-11-30-deprecating-redirect-uri-fragments-for-oauth-and-github-apps/" target="_blank" rel="noreferrer">OAuth 回调禁 fragment（2027 年 2 月 1 日起）</a>
+              <span>：RFC 6749 合规与排查方法</span>
+            </li>
+
+            <li>
+              <a href="https://github.blog/changelog/2026-11-16-vs-code-retires-the-local-harness-in-february-2027/" target="_blank" rel="noreferrer">VS Code 移除 Local harness（2027 年 2 月）</a>
+              <span>：迁移步骤与管理员例外</span>
+            </li>
+
+    </ul>
+
+    <h2>重点判断与使用建议</h2>
+    <ul><li>12 月 1 日：通知逻辑用约一周分批迁移，常规操作不再自动重订阅；用量报表 username 右侧新增 user_id，之后所有列右移一位</li><li>12 月 2 日：公开仓库默认拦截 pull_request_target，私有与内部仓库、GHES 不受影响；事件策略可按工作流文件精确放行</li><li>12 月 14 日：Claude Fable 5、Claude Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6、Kimi K3 在全部 Copilot 体验中下线</li><li>12 月 30 日：未选择代码评审计费方式的组织统一计到组织账，未启用付费用量等情况自动设为 Member</li><li>2027 年 2 月 1 日：带 fragment 的 redirect_uri 被拒绝；2 月内 VS Code 移除 Local harness，临时例外设置一并失效</li></ul>
+
+        <h2>一、把日期排成时间线</h2>
+
+        <ul><li>12 月 1 日：通知逻辑开始分批迁移；用量报表新增 user_id 列</li><li>12 月 2 日：公开仓库默认拦截 pull_request_target 事件</li><li>12 月 8 日：Dependabot 对过去一年无活动的仓库暂停告警（归档不删除）；Actions 结束 ARM32 Linux 与 Windows 作业支持</li><li>12 月 14 日：六个 Copilot 模型在全部体验中下线</li><li>12 月 30 日：未显式选择代码评审计费方式的组织，评审统一计到组织账</li><li>2027 年 1 月：以上线后的实际表现为准，复查 12 月的改动是否产生副作用</li><li>2027 年 2 月 1 日：GitHub 拒绝带 fragment 的 OAuth redirect_uri；同月 VS Code 移除 Local harness</li></ul>
+
+
+
+        <h2>二、12 月 1 日：通知迁移与用量报表列</h2>
+
+        <ul><li>通知：手动取消订阅后，评论、提交评审、改变线程状态、合并队列活动不再把你重新订阅，只有被提及、被指派、被请求评审才会</li><li>Subscriptions 页面只列手动订阅的线程，其余到收件箱管理；收件箱与邮件页脚的原因改为固定优先级：提及、团队提及、指派、请求评审、评论、手动、作者、状态变更、订阅</li><li>迁移用约一周分批进行，不同用户可能看到不同表现，不需要手动操作</li><li>用量报表：包含 username 列的详细用量、AI 用量、高级请求用量报表（含 REST API 导出）在 username 右侧新增 user_id，之后所有列右移一位，汇总报表不变</li><li>按列位置解析的脚本会直接错位；改成按表头名称取值，并在解析后校验列数与关键字段</li></ul>
+
+
+
+        <h2>三、12 月 2 日：pull_request_target 默认拦截</h2>
+
+        <ul><li>原因：pull_request_target 运行在 base 仓库上下文中并持有其 secrets，若执行来自 fork 的代码就会泄露密钥，Pwn Request 类攻击是 Actions 中最常被利用的问题之一</li><li>范围：github.com 的 Free、Team、Enterprise Cloud 公开仓库，且只影响没有自建事件策略的仓库；私有、内部仓库与 GHES 不受影响</li><li>默认规则先以评估模式运行，Insights 里能看到哪些运行会被拦截；11 月 9 日与 16 日 16:00–18:00 UTC 的两次 brownout 已经验证过一轮</li><li>多数场景改用 pull_request：只读 GITHUB_TOKEN、fork 需审批、运行合并分支，不需要 secrets</li><li>确实需要 base 上下文的（打标签、带凭据的状态上报）在事件策略里按工作流文件精确放行，保持最小权限，不检出或执行来自 fork 的代码</li><li>不要为了让面板变绿而全局放行，这等于把默认保护关掉</li></ul>
+
+
+
+        <h2>四、12 月 14 日：六个 Copilot 模型下线</h2>
+
+        <ul><li>下线清单与建议替代：Claude Fable 5 换 Fable 5.2，Claude Haiku 4.5 换 Haiku 5.5，Gemini 3.8 Flash 换 Gemini 4 Hydrogen，Gemini 4 Argon 换 Gemini 4 Carbon，Grok 4.6 换 Grok 4.7，Kimi K3 替代待公布</li><li>范围是全部 Copilot 体验：Chat、内联编辑、ask 与 agent 模式、代码补全</li><li>Claude Haiku 4.5 对个人年度订阅用户继续可用，不在此次下线范围内</li><li>默认模型启用下，Enterprise 与 Business 用户的替代模型自动启用，除非管理员关闭了全局默认或显式禁用</li><li>写死模型名的脚本、agent 配置与 IDE 设置要改成「跟随最新」或启动时读取可用模型列表</li><li>11 月 30 日 Claude Opus 4.8 (fast) 已经因 Anthropic 结束访问而单独下线，原理相同，可以一起处理</li></ul>
+
+
+
+        <h2>五、12 月 30 日：代码评审计费归属</h2>
+
+        <ul><li>如果组织或企业没有为持有 Copilot 许可证的成员选择代码评审计费方式，评审将计到拥有仓库的组织账上，而不是消耗成员个人额度</li><li>适用 Copilot Business 与 Copilot Enterprise；已选择 Member 或 Organization 的保持原设置</li><li>未启用 AI Credits 付费用量、存在账单锁定或没有可计费客户的账号会被自动设为 Member</li><li>组织计费需要启用 AI Credits 付费用量，可能提高组织支出，要提前和财务对口径</li><li>企业统一管理时由企业所有者做选择，组织层面的设置会被覆盖</li></ul>
+
+
+
+        <h2>六、2027 年 2 月 1 日：OAuth 回调禁 fragment</h2>
+
+        <ul><li>GitHub 将拒绝 redirect_uri 中含 URL fragment（# 及之后）的授权请求，GitHub App 与 OAuth App 都受影响</li><li>带 fragment 的回调地址不在 OAuth 2.0 规范（RFC 6749 第 3.1.2.3 节）内，且 fragment 可能被用来截获授权码或令牌</li><li>强制执行后不能再注册或使用带 fragment 的 redirect URI；此前应用设置页会显示警告，登录用户会看到提示</li><li>排查方法：逐个打开 App 设置，看 Callback URL 是否含 #；测试环境与旧集成最容易漏</li><li>改法：回调地址只留路径，把状态放进 state 参数，由后端再重定向到前端路由</li><li>适用于 github.com 的 Free、Team 与 Enterprise Cloud，不适用于 GHES</li></ul>
+
+
+
+        <h2>七、2027 年 2 月：VS Code 移除 Local harness</h2>
+
+        <ul><li>VS Code 1.146 已弃用 Copilot agent 会话的 Local harness，2027 年 2 月移除；替代的 Microsoft Copilot harness 自 1.143 起为新会话默认</li><li>Copilot harness 与 Copilot CLI、GitHub Copilot app 共享运行时，支持 Fusion 选模型、辅助权限、connectors 与 canvases，管理员可强制运行时权限与沙箱</li><li>文件不会上云，Copilot Free 等套餐继续可用，但新功能只进 Copilot harness</li><li>要做的事：新建会话时在 Session Target 选 Copilot；2 月前检查自定义项兼容性，切换不会自动转换所有自定义</li><li>管理员检查 vscode.temporaryDefaultToLocalHarness 例外，该设置会随 Local harness 一起移除，保留它没用</li><li>自己接本地模型或 BYOK 的工作流要尽早验证，官方指引没给出无 GitHub 登录场景的稳定路径</li></ul>
+
+
+
+        <h2>八、一张可执行的检查清单</h2>
+
+        <ul><li>今天：在 Insights 查公开仓库会被拦截的 pull_request_target 运行，决定改触发器还是写放行策略</li><li>今天：跑一遍用量报表解析脚本，确认按列名取值并校验列数</li><li>本周：检查收件箱过滤器、邮件规则与脚本对通知 reason 的依赖，改为按事件与仓库组合匹配</li><li>本周：全局搜索写死的模型名，改成跟随最新或动态读取</li><li>12 月 30 日前：在组织设置里显式选择代码评审计费方式，并核对预算</li><li>12 月内：逐个排查 GitHub App 与 OAuth App 的回调地址，去掉 fragment</li><li>12 月内：把日常 Copilot 任务切到 Copilot harness 跑一遍，记录阻断点</li><li>把以上事项按负责人写进日历，设好提醒</li></ul>
+
+
+
+        <h2>九、常见误区</h2>
+
+        <ul><li>「我们是私有仓库，不受影响」：通知迁移、报表列、模型下线与计费变更不分公开私有</li><li>「brownout 过了没事就行」：brownout 只覆盖两个两小时窗口，评估模式下的警告容易被忽略</li><li>「模型下线会自动换成替代」：只在默认模型启用策略下自动，写死模型名的脚本仍会失败</li><li>「回调地址是我自己填的，肯定没问题」：很多 fragment 是前端路由库自动加的，要实际看设置页</li><li>「计费默认改到组织更省事」：它只是换了付款方，成本还在，而且需要先启用付费用量</li></ul>
+
+
+
+        <h2>十、复盘与记录</h2>
+
+        <ul><li>把每一项的判断结论与动作记入变更日历，包括「不适用」的结论</li><li>记录受影响的工作流、脚本与配置，形成团队的平台变更清单</li><li>复盘从公告到处理的平均时长，目标是公告当天就能给出是否受影响的判断</li><li>把「按名称取值、不写死模型名、回调不带 fragment」写进团队规范</li><li>订阅 GitHub Changelog 与 Vercel Changelog 的 RSS，每月固定过一遍 Retired 类目</li></ul>
+
+
+
+
+        <div class="inline-promo">
+          <p class="label">更正与更新</p>
+          <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
+          <p>本站会核对一手来源后更新内容，不使用无来源转载填充文章。</p>
+          <a class="button button--secondary" href="../editorial.html">查看内容标准</a>
+        </div>
+      </article>
+      <aside class="article-sidebar">
+        <div class="sidebar-card">
+          <p class="label">本页标签</p>
+          <div class="tag-row"><span>GitHub</span><span>GitHub Actions</span><span>Copilot</span><span>Deprecation</span><span>变更管理</span><span>OAuth</span></div>
+        </div>
+        <div class="sidebar-card">
+          <p class="label">继续阅读</p>
+          <a href="mitel-micollab-kev-emergency-guide.html">Mitel MiCollab 五连漏洞应急：暴露面盘点、升级顺序与验证清单</a><a href="copilot-review-billing-usage-guide.html">Copilot 代码评审与用量治理：12 月三处变更的应对顺序</a><a href="guokao-kaoqian-zuihou-yitian-qingdan.html">国考考前最后一天：证件、踩点、答题节奏与状态管理清单</a><a href="github-coverage-rhel-runner-guide.html">CI 落地新变化：覆盖率格式校验、RHEL 运行镜像与 GHES 3.23 候选版要点</a>
+        </div>
+        <div class="sidebar-card sidebar-card--accent">
+          <p class="label">作者与方法</p>
+          <h3>了解本站如何选题、核验来源与处理更正。</h3>
+          <a class="button button--dark" href="../about.html">关于作者</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="page-shell footer__inner">
+      <div><strong>学习资源库</strong><p>分享知识 · 提升自己 · 成就未来</p></div>
+      <div>
+        <a href="../editorial.html">内容标准</a><br>
+        <a href="../privacy.html">隐私政策</a><br>
+        <a href="../contact.html">联系</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var button = document.querySelector("[data-menu-button]");
+      var nav = document.querySelector("[data-mobile-nav]");
+      if (!button || !nav) return;
+      button.addEventListener("click", function () {
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        nav.classList.toggle("site-nav--open", !expanded);
+      });
+    });
+  </script>
+  <script src="../assets/widgets.js?v=20261201-monthly-update" defer></script>
+</body>
+</html>

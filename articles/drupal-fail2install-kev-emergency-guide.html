@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drupal Fail2Install 在野利用应急：install.php 暴露面盘点、升级顺序与 user 1 核查清单 | 学习资源库</title>
+  <meta name="description" content="11 月 24 日 CISA 把 Drupal core 安装器漏洞 CVE-2026-132165（Fail2Install）列入 KEV：攻击者无需凭据，在特定条件下可借 install.php 对已运行的站点发起重装，导致站点接管或远程代码执行。Drupal 官方确认最早 11 月 19 日就有在野利用，11 月 25 日的后续公告又指出处于异常安装状态的站点打完补丁仍可能被接管。这篇按应急响应的顺序讲：确认暴露、升级或先封住安装器、核查 user 1 与日志、验证与复盘。所有操作仅限自有或授权站点。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://hello1yjx.github.io/articles/drupal-fail2install-kev-emergency-guide.html">
+  <link rel="icon" type="image/png" href="../assets/images/brand-book-line.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Drupal Fail2Install 在野利用应急：install.php 暴露面盘点、升级顺序与 user 1 核查清单","description":"11 月 24 日 CISA 把 Drupal core 安装器漏洞 CVE-2026-132165（Fail2Install）列入 KEV：攻击者无需凭据，在特定条件下可借 install.php 对已运行的站点发起重装，导致站点接管或远程代码执行。Drupal 官方确认最早 11 月 19 日就有在野利用，11 月 25 日的后续公告又指出处于异常安装状态的站点打完补丁仍可能被接管。这篇按应急响应的顺序讲：确认暴露、升级或先封住安装器、核查 user 1 与日志、验证与复盘。所有操作仅限自有或授权站点。","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Person","name":"Avery Lin","url":"https://hello1yjx.github.io/about.html"},"publisher":{"@type":"Organization","name":"学习资源库","url":"https://hello1yjx.github.io/"},"mainEntityOfPage":"https://hello1yjx.github.io/articles/drupal-fail2install-kev-emergency-guide.html","inLanguage":"zh-CN"}</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6621999105936318" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/styles.css?v=20261201-monthly-update">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell site-header__inner">
+      <a class="brand" href="../index.html" aria-label="返回首页">
+        <span class="brand-mark" aria-hidden="true"><img src="../assets/images/brand-book-line.png" alt="" width="36" height="33"></span>
+        <span class="brand-copy"><strong>学习资源库</strong><span>分享知识 · 提升自己 · 成就未来</span></span>
+      </a>
+      <button class="menu-button" data-menu-button aria-expanded="false" aria-label="切换导航菜单">☰</button>
+      <nav class="site-nav" data-mobile-nav>
+        <a href="../index.html">首页</a>
+        <a class="is-active" href="../posts.html" aria-current="page">教程</a>
+        <a href="../resources.html">资源下载</a>
+        <a href="../hotspots.html">技术资讯</a>
+        <a href="../projects.html">开源项目</a>
+        <a href="../vulns.html">漏洞分析</a>
+        <a href="../kaogong.html">考公专区</a>
+        <a href="../about.html">关于我们</a>
+      </nav>
+      <form class="header-search" action="../posts.html" method="get">
+        <input type="search" name="q" placeholder="搜索教程与资源">
+        <button type="submit" aria-label="搜索">/</button>
+      </form>
+      <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="" width="24" height="24">
+      </a>
+      <a class="header-cta" href="../posts.html">开始学习</a>
+    </div>
+  </header>
+
+  <main class="page-shell section article-page">
+    <header class="detail-hero">
+      <span class="pill">安全</span>
+      <h1>Drupal Fail2Install 在野利用应急：install.php 暴露面盘点、升级顺序与 user 1 核查清单</h1>
+      <div class="detail-hero__meta">
+        <time datetime="2026-12-01">2026年12月1日</time>
+        <span>11 分钟</span>
+        <span>作者：Avery Lin</span>
+      </div>
+      <p>11 月 24 日 CISA 把 Drupal core 安装器漏洞 CVE-2026-132165（Fail2Install）列入 KEV：攻击者无需凭据，在特定条件下可借 install.php 对已运行的站点发起重装，导致站点接管或远程代码执行。Drupal 官方确认最早 11 月 19 日就有在野利用，11 月 25 日的后续公告又指出处于异常安装状态的站点打完补丁仍可能被接管。这篇按应急响应的顺序讲：确认暴露、升级或先封住安装器、核查 user 1 与日志、验证与复盘。所有操作仅限自有或授权站点。</p>
+    </header>
+    <div class="article-layout">
+      <article class="article-body">
+        <div class="inline-promo">
+          <p class="label">来源与增量价值</p>
+          <h3>本文基于官方资料整理，并补充适用场景、限制条件和实践检查步骤。</h3>
+          <p>首要来源：<a href="https://www.drupal.org/sa-core-2026-017" target="_blank" rel="noreferrer">Drupal 安全公告 SA-CORE-2026-017</a>。事实以原始来源为准，本站建议需结合自己的环境验证。</p>
+        </div>
+
+    <p>内容管理系统的安装器是「装完就该消失」的东西，但它默认一直留在代码目录里。Fail2Install 的问题正是出在这里：安装器在特定条件下会对一个已经上线的站点重新跑安装流程，而安装流程天然带着写配置、建连接、初始化管理员的高权限。</p><p>这篇不讨论利用细节，只讲防守方在一周内该做什么：确认暴露面、决定升级还是先封路、核查是否已被接管、验证处置结果。</p>
+    <h2>这篇内容适合谁</h2>
+    <ul><li>维护 Drupal 站点的建站团队与运维人员</li><li>需要判断站点是否被接管的网络安全工程师</li><li>替客户托管 Drupal、要出处置报告的集成商</li></ul>
+    <h2>实践与验证步骤</h2>
+    <ul><li>确认 Drupal 版本与安装器是否对外可达</li><li>在 Web 服务器层拒绝 install.php</li><li>备份后升级到修复版本并运行 update.php</li><li>核查 user 1 的邮箱、密码与最近变更</li><li>检查日志中的安装器访问与异常写入</li><li>确认是否处于异常或不完整安装状态</li><li>验证版本、封路规则与监控告警</li><li>整理处置记录并复盘</li></ul>
+    <h2>官方资料入口</h2>
+
+    <ul>
+
+            <li>
+              <a href="https://www.drupal.org/sa-core-2026-017" target="_blank" rel="noreferrer">Drupal 安全公告 SA-CORE-2026-017</a>
+              <span>：主漏洞 CVE-2026-132165、影响与修复版本、安装器加固说明</span>
+            </li>
+
+            <li>
+              <a href="https://www.drupal.org/sa-core-2026-019" target="_blank" rel="noreferrer">Drupal 安全公告 SA-CORE-2026-019</a>
+              <span>：后续公告 CVE-2026-136716，补丁后仍可能被接管的安装状态</span>
+            </li>
+
+            <li>
+              <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noreferrer">CISA KEV 目录</a>
+              <span>：收录日期 11 月 24 日、修复期限 11 月 27 日</span>
+            </li>
+
+            <li>
+              <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-132165" target="_blank" rel="noreferrer">NVD CVE-2026-132165</a>
+              <span>：CVSS 3.1 8.1 与影响范围</span>
+            </li>
+
+    </ul>
+
+    <h2>重点判断与使用建议</h2>
+    <ul><li>主漏洞：CVE-2026-132165（Fail2Install），NVD CVSS 3.1 8.1，Drupal 自评 20/25，KEV 11 月 24 日收录、期限 11 月 27 日</li><li>后续公告：SA-CORE-2026-019（CVE-2026-136716，21/25），异常或不完整安装状态的站点打完补丁仍可能被接管，修复 10.6.23 / 11.3.23 / 11.4.14</li><li>影响范围：10.6.22 之前、11.0.0 至 11.3.22 之前、11.4.0 至 11.4.13 之前；Drupal 8、9、10.5 及以下、11.2 及以下已无安全维护</li><li>在野利用：官方更新称最早 11 月 19 日 19:00 UTC 已出现在真实站点；漏洞由 Anthropic 的 OSS Scanner 发现</li><li>处置原则：升级与封住安装器两件事都要做，并核查 user 1 是否被改</li></ul>
+
+        <h2>一、这次到底发生了什么</h2>
+
+        <ul><li>Drupal core 自带 install.php 用于安装，装完后这个文件默认仍留在代码目录里</li><li>CVE-2026-132165：在特定条件下，攻击者无需凭据即可让安装器对一个已运行的站点重新走安装流程，结果是站点接管或远程代码执行</li><li>NVD 评分 CVSS 3.1 8.1（AV:N/AC:H/PR:N/UI:N），攻击复杂度高但无需认证、影响完全；Drupal 自评 20/25 高危</li><li>Drupal 公告标注为 E:Exploit，并在更新中写明最早 11 月 19 日 19:00 UTC 已有在野利用，比补丁发布只晚一天</li><li>11 月 24 日进入 CISA KEV，修复期限 11 月 27 日；11 月 25 日 Drupal 再发 SA-CORE-2026-019，说明某些安装状态在打完补丁后仍可被接管</li><li>同一个公告日还有一条 SA-CORE-2026-018（CVE-2026-132166）描述 gadget chain，本身不可直接利用，但会放大其他反序列化漏洞的后果</li></ul>
+
+
+
+        <h2>二、为什么安装器会在上线后还留着</h2>
+
+        <ul><li>Drupal 的安装器是核心包的一部分，Composer 更新核心时会原样保留</li><li>很多团队靠「没人知道这个地址」来保证安全，而 install.php 的路径是固定的、公开的</li><li>安装流程需要写 settings.php、连接数据库、创建 user 1，这些都是最高权限的动作</li><li>Web 服务器不能写 settings.php 时部分利用路径会被缓解，但这只是缓解，官方明确要求升级之外还要加固安装器</li><li>处于「异常或不完整安装状态」的站点在界面上看不出来，这也是后续公告专门补一刀的原因</li></ul>
+
+
+
+        <h2>三、第一步：确认版本与安装器暴露</h2>
+
+        <ul><li>核对核心版本：10.6.22、11.3.22、11.4.13 之前的版本都在影响范围；为稳妥可直接升到 10.6.23、11.3.23、11.4.14</li><li>确认 Drupal 8、9、10.5 及以下、11.2 及以下这类已停止安全维护的站点，它们没有补丁，只能先封路再规划迁移</li><li>从外部网络访问站点的 install.php 与 /core/install.php，看是否返回安装页面而不是 403 或 404</li><li>把测试站、预发站、灾备站一并列入检查，这些环境往往没有 WAF 也没有人看日志</li><li>把结果写进站点清单：受影响、已封路、已升级三种状态分开标注</li></ul>
+
+
+
+        <h2>四、第二步：先封路再升级</h2>
+
+        <ul><li>封路是在 Web 服务器层直接拒绝 install.php 与 /core/install.php 的访问，对所有来源返回 403 或 404</li><li>Nginx 用 location 匹配路径后 return 403；Apache 用 Files 或 LocationMatch 搭配 Require all denied</li><li>如果站点前面有 CDN 或 WAF，同步加一条路径拦截规则，避免源站被直连绕过</li><li>封路不需要停机，几分钟就能生效，是升级窗口排期前最有效的止损动作</li><li>封路规则要进版本管理，避免下次改配置时被顺手删掉</li></ul>
+
+
+
+        <h2>五、第三步：升级与更新数据库</h2>
+
+        <ul><li>升级前备份数据库与文件系统，确认回滚路径可用</li><li>按 Drupal 官方的 Composer 流程更新核心到修复版本，不要跨大版本硬跳，11.2 及以下要先迁到受维护分支</li><li>升级后运行 update.php 或 drush updb 更新数据库结构，德国 BSI 的通告特别强调这一步，否则修复不算完整</li><li>在测试环境先跑一遍升级与 update.php，确认模块与自定义代码兼容后再上生产</li><li>升级完成前保持封路规则，升级完成后再评估是否长期保留（建议保留）</li></ul>
+
+
+
+        <h2>六、第四步：核查 user 1 与日志</h2>
+
+        <ul><li>user 1 是 Drupal 的超级用户，SA-CORE-2026-019 明确要求检查它：邮箱是否还是你控制的、最近是否被改过</li><li>重置 user 1 的密码，并确认它的邮箱地址不是任何人都能注册的域名</li><li>检查站点日志里对 install.php 与 /core/install.php 的访问记录，尤其是 11 月 18 日补丁发布之后、封路之前的时间段</li><li>检查是否有非预期的管理员账户创建、角色权限变更、新安装的模块或被修改的 settings.php</li><li>检查文件系统是否有安装器写入的新目录或配置文件</li><li>发现可疑痕迹时先隔离取证，不要急着重装把现场清掉</li></ul>
+
+
+
+        <h2>七、第五步：处理后续公告里的安装状态问题</h2>
+
+        <ul><li>SA-CORE-2026-019 说明：某些处于异常或不完整安装状态的站点，即使装了 2026-017 的补丁仍可能被接管，而且界面上看不出来</li><li>应对方法是升到 10.6.23、11.3.23、11.4.14，并确保安装器已被封路；已封路的站点不受这条影响</li><li>官方同时提醒：已经被入侵的站点可能不再处于那种异常状态，所以「看起来正常」不等于没被入侵</li><li>如果站点在补丁发布后到封路前安装器一直可达，按「可能已被接管」处理，做完整的取证与凭据轮换</li><li>把这次两条公告一起写进知识库，下次 Drupal 安装器相关更新时直接复用这套流程</li></ul>
+
+
+
+        <h2>八、第六步：验证处置是否到位</h2>
+
+        <ul><li>确认核心版本号是修复版本，且 update.php 已执行</li><li>从外网再次访问 install.php，确认被拒绝；用自有测试环境验证封路规则覆盖了两种路径写法</li><li>确认 user 1 的邮箱与密码已更新，并记录操作人与时间</li><li>确认日志监控覆盖安装器路径，有访问就告警</li><li>确认站点清单里每个 Drupal 站点都有状态标注，没有「待确认」的遗漏</li></ul>
+
+
+
+        <h2>九、常见误区</h2>
+
+        <ul><li>「我们的站点在 WAF 后面」：WAF 规则只能拦已知手法，封路与升级才是根本</li><li>「settings.php 不可写所以没事」：官方只说部分路径被缓解，不是全部</li><li>「打完补丁就好了」：后续公告证明安装状态问题会让补丁失效，必须封路并核查 user 1</li><li>「测试站无所谓」：测试站往往权限更松、日志没人看，是进入生产网的跳板</li><li>「先重装再说」：重装会清掉取证线索，应先确认是否被入侵再决定</li></ul>
+
+
+
+        <h2>十、复盘与记录</h2>
+
+        <ul><li>记录从发现公告到封路、升级完成的时间，作为下次的基线</li><li>把 install.php 的封路规则、升级与 update.php 的步骤整理成团队的标准操作</li><li>复盘为什么安装器一直可达：是没人负责，还是不知道它存在</li><li>把「安装类文件上线后必须封路」写进上线检查单，不止 Drupal</li><li>关注 Drupal 安全公告 RSS，后续若再有相关更新，按同一套清单执行</li></ul>
+
+
+
+
+        <div class="inline-promo">
+          <p class="label">更正与更新</p>
+          <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
+          <p>本站会核对一手来源后更新内容，不使用无来源转载填充文章。</p>
+          <a class="button button--secondary" href="../editorial.html">查看内容标准</a>
+        </div>
+      </article>
+      <aside class="article-sidebar">
+        <div class="sidebar-card">
+          <p class="label">本页标签</p>
+          <div class="tag-row"><span>Drupal</span><span>Fail2Install</span><span>CISA KEV</span><span>应急响应</span><span>CMS 安全</span><span>漏洞修复</span></div>
+        </div>
+        <div class="sidebar-card">
+          <p class="label">继续阅读</p>
+          <a href="mitel-micollab-kev-emergency-guide.html">Mitel MiCollab 五连漏洞应急：暴露面盘点、升级顺序与验证清单</a><a href="copilot-review-billing-usage-guide.html">Copilot 代码评审与用量治理：12 月三处变更的应对顺序</a><a href="guokao-kaoqian-zuihou-yitian-qingdan.html">国考考前最后一天：证件、踩点、答题节奏与状态管理清单</a><a href="github-coverage-rhel-runner-guide.html">CI 落地新变化：覆盖率格式校验、RHEL 运行镜像与 GHES 3.23 候选版要点</a>
+        </div>
+        <div class="sidebar-card sidebar-card--accent">
+          <p class="label">作者与方法</p>
+          <h3>了解本站如何选题、核验来源与处理更正。</h3>
+          <a class="button button--dark" href="../about.html">关于作者</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="page-shell footer__inner">
+      <div><strong>学习资源库</strong><p>分享知识 · 提升自己 · 成就未来</p></div>
+      <div>
+        <a href="../editorial.html">内容标准</a><br>
+        <a href="../privacy.html">隐私政策</a><br>
+        <a href="../contact.html">联系</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var button = document.querySelector("[data-menu-button]");
+      var nav = document.querySelector("[data-mobile-nav]");
+      if (!button || !nav) return;
+      button.addEventListener("click", function () {
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        nav.classList.toggle("site-nav--open", !expanded);
+      });
+    });
+  </script>
+  <script src="../assets/widgets.js?v=20261201-monthly-update" defer></script>
+</body>
+</html>

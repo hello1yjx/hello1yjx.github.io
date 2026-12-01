@@ -12,8 +12,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=20261128-daily-update">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="assets/styles.css?v=20261201-monthly-update">
 </head>
 <body>
   <header class="site-header">
@@ -37,7 +39,7 @@
         <a href="about.html">关于我们</a>
       </nav>
       <form class="header-search" data-site-search action="posts.html" method="get">
-        <input type="search" name="q" placeholder="搜索教程、资源、工具或关键词...">
+        <input type="search" name="q" placeholder="搜索教程与资源">
         <button type="submit" aria-label="搜索">/</button>
       </form>
       <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
@@ -69,6 +71,91 @@
       <div class="content-grid" data-post-list>
         <!-- STATIC_POSTS_START -->
 <article class="article-card reveal">
+      <a class="article-card__media article-card__media--github" href="articles/drupal-fail2install-kev-emergency-guide.html">
+        <span class="article-card__badge">推荐</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="安全 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>安全</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>安全</span>
+          <span>11 分钟</span>
+          <time datetime="2026-12-01">2026年12月1日</time>
+        </div>
+        <h3><a href="articles/drupal-fail2install-kev-emergency-guide.html">Drupal Fail2Install 在野利用应急：install.php 暴露面盘点、升级顺序与 user 1 核查清单</a></h3>
+        <p>11 月 24 日 CISA 把 Drupal core 安装器漏洞 CVE-2026-132165（Fail2Install）列入 KEV：攻击者无需凭据，在特定条件下可借 install.php 对已运行的站点发起重装，导致站点接管或远程代码执行。Drupal 官方确认最早 11 月 19 日就有在野利用，11 月 25 日的后续公告又指出处于异常安装状态的站点打完补丁仍可能被接管。这篇按应急响应的顺序讲：确认暴露、升级或先封住安装器、核查 user 1 与日志、验证与复盘。所有操作仅限自有或授权站点。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
+      <a class="article-card__media article-card__media--github" href="articles/optimizely-supply-chain-csp-defense-guide.html">
+        <span class="article-card__badge">建站安全</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" alt="建站安全 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>建站安全</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>建站安全</span>
+          <span>12 分钟</span>
+          <time datetime="2026-12-01">2026年12月1日</time>
+        </div>
+        <h3><a href="articles/optimizely-supply-chain-csp-defense-guide.html">Optimizely 供应链事件复盘：第三方脚本治理、CSP 与令牌轮换的防线清单</a></h3>
+        <p>11 月 16 日，攻击者利用 Optimizely Web Experimentation 旧版免费试用的注册流程，把恶意脚本写进客户项目的自定义 JavaScript，再经 cdn.optimizely.com 下发到 178 家机构的网站访客浏览器；11 月 24 日 CVE-2026-132224 进入 CISA KEV。这篇站在「页面上挂着第三方脚本的网站」角度复盘：怎么盘点第三方脚本、CSP 怎么从小步收紧、SRI 与令牌轮换怎么做，以及事后如何判断自己的用户是否受影响。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
+      <a class="article-card__media article-card__media--github" href="articles/vercel-workflow-5-8-flags-billing-guide.html">
+        <span class="article-card__badge">云端部署</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="云端部署 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>云端部署</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>云端部署</span>
+          <span>10 分钟</span>
+          <time datetime="2026-12-01">2026年12月1日</time>
+        </div>
+        <h3><a href="articles/vercel-workflow-5-8-flags-billing-guide.html">Vercel 11 月末更新实战：Workflow SDK 5.8 升级、Flags 免密钥、Pro 构建计费与 PrivateLink</a></h3>
+        <p>Vercel 在 11 月 24 到 25 日连发七条变更：Workflow SDK 5.8 换新执行引擎（步间开销 p75 从 85ms 降到 7ms）、支持按需删除运行数据、Flags SDK 不再强制 FLAGS_SECRET、既有 Pro 团队的 Standard 构建改按分钟计费、Secure Compute 支持 AWS PrivateLink、AI Gateway 新增 Inkling 2 Mini 并开放给 agent 经 MCP 管理。这篇按「先看账单、再升级 SDK、最后改架构」的顺序，把每条变更对应到具体动作。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
+      <a class="article-card__media article-card__media--git" href="articles/github-december-2026-deadlines-checklist.html">
+        <span class="article-card__badge">开发工具</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="开发工具 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>开发工具</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>开发工具</span>
+          <span>10 分钟</span>
+          <time datetime="2026-12-01">2026年12月1日</time>
+        </div>
+        <h3><a href="articles/github-december-2026-deadlines-checklist.html">GitHub 12 月生效变更清单：通知迁移、用量报表、pull_request_target 拦截、模型下线与 OAuth 回调</a></h3>
+        <p>GitHub 在 12 月有一串集中生效的变更：12 月 1 日通知逻辑分批迁移与用量报表新增 user_id 列，12 月 2 日公开仓库默认拦截 pull_request_target，12 月 14 日六个 Copilot 模型下线，12 月 30 日代码评审计费默认改到组织；再往前还有 2027 年 2 月 1 日 OAuth 回调禁 fragment 与 VS Code 移除 Local harness。这篇按日期排成一张检查清单，每项给出判断是否受影响的方法与对应动作。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
+      <a class="article-card__media article-card__media--github" href="articles/guokao-kaohou-shengkao-jieti-qingdan.html">
+        <span class="article-card__badge">考公</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="考公 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>考公</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>考公</span>
+          <span>9 分钟</span>
+          <time datetime="2026-12-01">2026年12月1日</time>
+        </div>
+        <h3><a href="articles/guokao-kaohou-shengkao-jieti-qingdan.html">国考考后到省考考前：1 月查成绩、面试准备与 12 月 6 日省考最后五天的两条线</a></h3>
+        <p>2027 国考公共科目笔试 11 月 29 日已结束，官方公告写明 2027 年 1 月登录专题网站查询笔试成绩与合格分数线，具体时间另行通知；广东省考准考证 12 月 2 日 9:00 开放下载，笔试 12 月 6 日举行。这篇把接下来一个月拆成两条线：国考线等成绩、备面试、保管好准考证号；省考线打印准考证、踩点、按 14:00 行测与 16:15 申论的时段调整作息。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
       <a class="article-card__media article-card__media--github" href="articles/mitel-micollab-kev-emergency-guide.html">
         <span class="article-card__badge">推荐</span>
         <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="安全 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
@@ -2109,6 +2196,7 @@
     </div>
   </footer>
 
-  <script src="assets/app.js?v=20261128-daily-update"></script>
+  <script src="assets/widgets.js?v=20261201-monthly-update" defer></script>
+  <script src="assets/app.js?v=20261201-monthly-update"></script>
 </body>
 </html>

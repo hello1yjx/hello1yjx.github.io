@@ -11,8 +11,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=20261128-daily-update">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="assets/styles.css?v=20261201-monthly-update">
 </head>
 <body>
   <header class="site-header">
@@ -36,7 +38,7 @@
         <a class="is-active" href="about.html" aria-current="page">关于我们</a>
       </nav>
       <form class="header-search" data-site-search action="posts.html" method="get">
-        <input type="search" name="q" placeholder="搜索教程、资源、工具或关键词...">
+        <input type="search" name="q" placeholder="搜索教程与资源">
         <button type="submit" aria-label="搜索">/</button>
       </form>
       <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
@@ -97,6 +99,7 @@
     </div>
   </footer>
 
-  <script src="assets/app.js?v=20261128-daily-update"></script>
+  <script src="assets/widgets.js?v=20261201-monthly-update" defer></script>
+  <script src="assets/app.js?v=20261201-monthly-update"></script>
 </body>
 </html>

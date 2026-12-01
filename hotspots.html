@@ -12,8 +12,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=20261128-daily-update">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="assets/styles.css?v=20261201-monthly-update">
 </head>
 <body>
   <header class="site-header">
@@ -37,7 +39,7 @@
         <a href="about.html">关于我们</a>
       </nav>
       <form class="header-search" data-site-search action="posts.html" method="get">
-        <input type="search" name="q" placeholder="搜索教程、资源、工具或关键词...">
+        <input type="search" name="q" placeholder="搜索教程与资源">
         <button type="submit" aria-label="搜索">/</button>
       </form>
       <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
@@ -79,6 +81,366 @@
         <!-- STATIC_HOTSPOTS_START -->
 <article class="hotspot-card reveal">
       <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="安全 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>安全</span>
+            <time datetime="2026-11-30">2026年11月30日</time>
+          </div>
+          <h3>GitHub 2027 年 2 月起拒绝带 fragment 的 OAuth 回调地址：GitHub App 与 OAuth App 都要排查</h3>
+        </div>
+      </div>
+      <p>GitHub 宣布从 2027 年 2 月 1 日起，拒绝 redirect_uri 中包含 URL fragment（# 及之后部分）的 OAuth 授权请求。带 fragment 的回调地址不属于 OAuth 2.0 规范（RFC 6749 第 3.1.2.3 节），而且 fragment 可能被用来在重定向过程中截获授权码或令牌。凡是 GitHub App 或 OAuth App 注册的 Callback URL 含 # 的都受影响；强制执行后开发者将无法再注册或使用带 fragment 的 redirect URI。在此之前，应用设置页会显示警告，通过该应用登录的用户也会看到提示。适用于 github.com 的 Free、Team 与 Enterprise Cloud，不适用于 GHES。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：留给你两个月的窗口。把前端路由（比如 #/callback）直接写进回调地址是常见写法，届时会直接登录失败。改法是回调地址只留路径，把状态放到 state 参数，由后端再重定向到前端路由；同时检查所有环境的 App 设置，测试环境最容易漏。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为教程《GitHub 12 月生效变更清单》</p>
+      <a class="text-link" href="https://github.blog/changelog/2026-11-30-deprecating-redirect-uri-fragments-for-oauth-and-github-apps/" target="_blank" rel="noreferrer">查看来源：GitHub Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="Copilot 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>Copilot</span>
+            <time datetime="2026-11-30">2026年11月30日</time>
+          </div>
+          <h3>Claude Opus 4.8 (fast) 在 Copilot 全线弃用：Anthropic 结束该模型访问，改用最新 Opus</h3>
+        </div>
+      </div>
+      <p>从 2026 年 11 月 30 日起，GitHub Copilot 在所有体验（Copilot Chat、内联编辑、ask 与 agent 模式、代码补全）中弃用 Claude Opus 4.8 (fast)，原因是 Anthropic 决定结束该模型的访问。模型选择器里已经找不到它，官方给出的替代是「最新的 Claude Opus 模型」。在默认模型启用策略下，Copilot Enterprise 与 Business 用户的替代模型会自动启用，除非管理员关闭了全局默认或显式禁用；被弃用的模型无需手动移除。这是 11 月 16 日那批下线之后的又一次单模型下线，12 月 14 日还有一批（Claude Fable 5、Claude Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6、Kimi K3）。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：把模型名写死在脚本、agent 配置或 IDE 设置里的工作流会直接失效。建议改成「跟随最新」或在启动时读取可用模型列表，并把 12 月 14 日排进检查日历，一次把依赖的模型清单过一遍。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为教程《GitHub 12 月生效变更清单》</p>
+      <a class="text-link" href="https://github.blog/changelog/2026-11-30-claude-opus-4-8-fast-deprecated-on-november-30-2026/" target="_blank" rel="noreferrer">查看来源：GitHub Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="云端部署 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>云端部署</span>
+            <time datetime="2026-11-25">2026年11月25日</time>
+          </div>
+          <h3>Vercel Workflow SDK 5.8 换新引擎：步间开销 85ms 降到 7ms，256 步扇出少算 14 倍函数时间</h3>
+        </div>
+      </div>
+      <p>Vercel Workflow SDK 5.8 把工作流跑在重新构建的执行引擎上。官方 5.2.0 对 5.8.0 的基准：步间开销 p75 从 85ms 降到 7ms；包含 102 秒步内工作的中位运行从 3.0 分钟降到 111 秒；256 步并行扇出的附加开销从 13.5 秒降到 2.5 秒，步外函数时间从 1,446 秒降到 105 秒（14 倍）；五回合 agent 循环的附加开销从 3.0 秒降到 0.9 秒；空闲 1 秒后恢复从 425ms 降到 184ms。升级到 workflow@5.8.0 后新运行默认走新引擎，已启动的旧运行会继续在旧版本上安全跑完；想继续用旧引擎可设 WORKFLOW_SPEC_VERSION=8；还在 4.x 的要先按升级指南升到 v5。官方建议步骤尽量写成幂等以充分受益。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：这些数字直接对应持久化 agent 的回合时延和算力账单。升级前先确认每个步骤的幂等与重试语义，新引擎的推测执行会把不幂等的步骤副作用放大。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为教程《Vercel 11 月末更新实战》</p>
+      <a class="text-link" href="https://vercel.com/changelog/workflows-speculative-execution" target="_blank" rel="noreferrer">查看来源：Vercel Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="云端部署 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>云端部署</span>
+            <time datetime="2026-11-25">2026年11月25日</time>
+          </div>
+          <h3>Vercel 既有 Pro 团队也改按构建分钟计费：Standard 构建每分钟 0.014 美元</h3>
+        </div>
+      </div>
+      <p>从 11 月 25 日的公告起，既有 Pro 团队不再包含 Standard 构建位，Standard 构建与其他构建机一样纳入按用量计费：每构建分钟 0.014 美元，月度用量额度可以抵扣构建用量，计费对团队内所有项目生效。可以在 Usage 页查看团队包含的与 Standard 的构建分钟，在团队设置或项目设置里选择构建机。这是 11 月 17 日「新建团队不再赠送 Standard 构建位」的延伸，现在覆盖到了老团队。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：老团队的账单结构变了。先去 Usage 页看过去一个月的构建分钟基线，乘以 0.014 得到新增成本；再决定是拆 monorepo 构建、加缓存，还是把非必要的预览部署关掉，顺手把预算告警打开。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为教程《Vercel 11 月末更新实战》</p>
+      <a class="text-link" href="https://vercel.com/changelog/standard-builds-for-existing-pro-teams-have-moved-to-usage-based-billing" target="_blank" rel="noreferrer">查看来源：Vercel Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="漏洞预警 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>漏洞预警</span>
+            <time datetime="2026-11-25">2026年11月25日</time>
+          </div>
+          <h3>Drupal 安装器漏洞 Fail2Install 进入 KEV：未授权重装接管站点，补丁后仍需加固 install.php</h3>
+        </div>
+      </div>
+      <p>CISA 于 11 月 24 日把 Drupal core 安装器漏洞 CVE-2026-132165（Fail2Install）列入 KEV，修复期限 11 月 27 日。攻击者无需凭据，在特定条件下可对已运行的站点通过 install.php 发起重装，导致站点接管或远程代码执行。NVD 评分 CVSS 3.1 8.1（AV:N/AC:H/PR:N/UI:N），Drupal 自评 20/25 高危，KEV 记录的弱点为 CWE-636。影响 10.6.22 之前、11.0.0 至 11.3.22 之前、11.4.0 至 11.4.13 之前；修复版本 10.6.22、11.3.22、11.4.13。官方在公告中更新：最早 11 月 19 日 19:00 UTC 已出现在野利用；漏洞由 Anthropic 的 OSS Scanner 发现。Web 服务器不能写 settings.php 可缓解部分利用路径，但官方要求升级之外还要加固安装器。11 月 25 日的后续公告 SA-CORE-2026-019（CVE-2026-136716，21/25）指出处于异常或不完整安装状态的站点即使装了前一个补丁仍可能被接管，且正在被利用，要求检查 user 1 账户、重置其密码并核对邮箱。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：大量 Drupal 站点装完后既没删也没屏蔽 install.php，这是「装完就忘」的典型。今天要做的三件事：升到修复版本、在 Web 服务器层拒绝 /core/install.php、检查 user 1 的邮箱与最近变更。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为漏洞页第一张卡与教程《Drupal Fail2Install 在野利用应急》</p>
+      <a class="text-link" href="https://www.drupal.org/sa-core-2026-017" target="_blank" rel="noreferrer">查看来源：CISA KEV / Drupal.org</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="漏洞预警 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>漏洞预警</span>
+            <time datetime="2026-11-25">2026年11月25日</time>
+          </div>
+          <h3>Juniper Session Smart Conductor 命令注入进 KEV：特制 salt minion ID 即可以 root 执行命令</h3>
+        </div>
+      </div>
+      <p>CVE-2026-103406 影响 Juniper Session Smart Conductor 的 AutomatedProvisioner 组件：存在 OS 命令注入（CWE-78），远程攻击者通过特制的 salt minion ID 即可以 root 身份执行任意命令，无需认证。CVSS 3.1 9.8（AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H），CNA 为 Juniper，公告 JSA112183。影响 Conductor 7.0.5 之前、7.1.0 至 7.1.7 之前、7.2.0 至 7.2.3 之前；修复版本 7.0.5、7.1.7、7.2.3。该 CVE 10 月 28 日公开，11 月 25 日进入 KEV、期限 11 月 28 日，KEV 条目同时覆盖 Session Smart Conductor 与 Session Smart Router。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：自动化开通组件通常只在运维网段可达，但「可达」就等于「无凭据拿 root」。先盘点 Conductor 版本，再把管理面收敛到跳板机，最后按公告升级；升级前检查 salt minion 相关日志里的异常 ID。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为漏洞页第三张卡</p>
+      <a class="text-link" href="https://supportportal.juniper.net/JSA112183" target="_blank" rel="noreferrer">查看来源：CISA KEV / Juniper</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="漏洞预警 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>漏洞预警</span>
+            <time datetime="2026-11-25">2026年11月25日</time>
+          </div>
+          <h3>Xen Orchestra 空对象令牌绕过认证进 KEV：一个空 JSON 就能以首个令牌所有者登录</h3>
+        </div>
+      </div>
+      <p>CVE-2026-133469 影响 Xen Orchestra（管理 XCP-ng 与 XenServer 的平台）的 REST 认证：cookie 解析会把 authenticationToken=j:%7B%7D 解成空对象 {}，认证流程把这个对象直接传给令牌提供者而不要求字符串，令牌集合把 {} 当作无条件查询返回首条令牌，只要该令牌未过期就以它的所有者身份完成认证，随后 /rest/v0/users/me/authentication_tokens 路由还能返回可复用的登录令牌 ID。CVSS 3.1 9.8（AV:N/AC:L/PR:N/UI:N），CWE-287 与 CWE-1287；修复版本 6.9.2 与 6.10.1。NVD 标注正在野利用，KEV 11 月 25 日收录、期限 11 月 28 日，CISA 的 SSVC 评估为可自动化利用、技术影响完全。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：虚拟化管理平台失守等于平台上所有虚拟机失守。当天动作：核对 Xen Orchestra 版本、把 REST 与 API 端口收回内网或 VPN、升级到修复版本并轮换现有认证令牌。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为漏洞页第四张卡</p>
+      <a class="text-link" href="https://docs.vates.tech/security-advisories/advisories/2026/vates-sa-2026-062/" target="_blank" rel="noreferrer">查看来源：CISA KEV / Vates</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" alt="漏洞预警 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>漏洞预警</span>
+            <time datetime="2026-11-24">2026年11月24日</time>
+          </div>
+          <h3>Optimizely 供应链事件进入 KEV：注册流程缺陷让恶意脚本经 CDN 下发到 178 家机构的网站</h3>
+        </div>
+      </div>
+      <p>CVE-2026-132224：Optimizely Web Experimentation 的账户注册流程处理不当，攻击者可冒充既有客户用户修改项目的 JavaScript（projectJS），恶意代码随 cdn.optimizely.com 的资源分发到客户网站的访客浏览器。NVD 评分 CVSS 4.0 7.1（高危），CWE-642，并标注为纯托管服务、2026-11-17 之前的版本受影响；KEV 11 月 24 日收录、期限 11 月 27 日。厂商说明：11 月 16 日攻击者利用旧版免费试用注册流程，以客户身份在若干项目的自定义 JavaScript 里加载攻击者服务器上的脚本；Report URI 的统计是 1,611 个片段中 188 个被感染，涉及 178 家机构；首个注入发生在 04:21 UTC，23:11 UTC 全部确认清除。风险最高的是在受影响站点自有表单里输入银行卡信息的访客，iframe 内的支付与 HttpOnly cookie 不受影响，严格 CSP 的站点防护更好。厂商已封堵路径、清除注入代码、终止活跃会话、吊销令牌，并请 Mandiant 做独立调查。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：这是第三方脚本供应链风险的教科书案例，受影响的不是部署了 Optimizely 的团队，而是所有访问者。每支前端团队都该借此盘点自己页面上的第三方脚本，并把 CSP、SRI 与令牌轮换写进上线检查单。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为漏洞页第二张卡与教程《Optimizely 供应链事件复盘》</p>
+      <a class="text-link" href="https://www.optimizely.com/field-notes/articles/web-experimentation-security-incident-update" target="_blank" rel="noreferrer">查看来源：CISA KEV / Optimizely</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="漏洞预警 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>漏洞预警</span>
+            <time datetime="2026-11-24">2026年11月24日</time>
+          </div>
+          <h3>停更 18 年的 ASP.NET 防 CSRF 库 Idunno.AntiCsrf 爆反序列化 RCE，无补丁只能替换</h3>
+        </div>
+      </div>
+      <p>CVE-2026-131914：Idunno.AntiCsrf 在 0.9.1 Beta 及更早版本（ASP.NET 上的双提交 cookie 防 CSRF 库）比对 cookie 与表单字段时反序列化不可信数据，未认证的远程攻击者可通过对象注入执行代码。CVSS 4.0 9.3（E:A），CWE-502，由 Mandiant 披露（MNDT-2026-0048）。该项目自 2008 年 12 月起停止维护，托管在 CodePlex 归档中，没有补丁。KEV 11 月 24 日收录、期限 11 月 27 日。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：老旧 .NET Framework 项目里这类古董依赖很常见，而且它本身就是一个安全组件，被绕过时更难察觉。动作是在全库搜索该程序集的引用，换成 ASP.NET Core 内置的 antiforgery 或框架自带的 CSRF 防护，同时顺手排查 Machine Key 与 ViewState 相关的反序列化面。</p>
+      </div>
+      <p class="hotspot-card__idea">待扩写：旧 .NET 项目的依赖清退</p>
+      <a class="text-link" href="https://github.com/mandiant/Vulnerability-Disclosures/blob/master/2026/MNDT-2026-0048.md" target="_blank" rel="noreferrer">查看来源：CISA KEV / Mandiant</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="云端部署 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>云端部署</span>
+            <time datetime="2026-11-24">2026年11月24日</time>
+          </div>
+          <h3>Vercel Secure Compute 支持 AWS PrivateLink 端点：Functions 与 Sandbox 走私有网络连 RDS、Snowflake</h3>
+        </div>
+      </div>
+      <p>使用 Secure Compute 的 Enterprise 团队现在可以在 Vercel 仪表盘直接创建和管理 AWS PrivateLink 端点。端点位于团队的专用 VPC、使用该网络的 AWS 区域，归网络所有并由已连接的项目环境共享；Vercel Functions、Vercel Sandbox 与连接到该网络的 builds 都可以经 AWS 私有网络访问 AWS 侧后端，前提是后端已经作为 PrivateLink 端点服务发布，例如 RDS、Aurora、Redshift、Snowflake、MongoDB Atlas 以及 Network Load Balancer 后面的内部服务。入口在 Team Settings → Networking → 打开 Secure Compute 网络 → PrivateLink 标签 → Add Endpoint。定价：每个 Secure Compute 网络包含 1 个端点，额外的每个每月 30 美元，PrivateLink 数据传输每 GB 0.04 美元。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：不用再自己维护 VPC 对等与防火墙规则，Serverless 也能直连私有数据库。做预算时把端点数量与跨区流量算进去，别只看函数的调用费。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为教程《Vercel 11 月末更新实战》</p>
+      <a class="text-link" href="https://vercel.com/changelog/aws-privatelink-endpoints-are-now-available-on-secure-compute" target="_blank" rel="noreferrer">查看来源：Vercel Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" alt="云端部署 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>云端部署</span>
+            <time datetime="2026-11-24">2026年11月24日</time>
+          </div>
+          <h3>Flags SDK 在 Vercel 上不再需要 FLAGS_SECRET：发现、覆盖与预计算改用平台托管密钥</h3>
+        </div>
+      </div>
+      <p>flags@4.5.0 起，Vercel 上的项目可以不配置 FLAGS_SECRET 就使用 Flags Explorer 与预计算：Vercel 为 Flags Explorer 的发现请求与覆盖签名，SDK 用 Vercel 的公钥加密 Toolbar 中显示的开关值。这省掉了新项目的一步配置，也不再需要在多个微前端之间同步共享密钥。已有项目只要环境变量仍然存在、或代码里显式传入了密钥，就继续按原方式工作，单纯升级不会自动切换；要改用托管密钥需删除环境变量和传密钥的代码，本地开发用 vercel env pull。不带密钥生成的预计算编码只在创建它的那个部署中有效；需要跨部署的预计算或预构建部署仍要用密钥，只给预计算用的话可以单独设 FLAGS_PRECOMPUTE_SECRET；用了构建缓存的要按预计算文档调整配置。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：微前端之间共享密钥是常见痛点，但迁移前要分清哪些预计算编码需要跨部署生效，否则会出现「本地好的、线上开关全关」的排查噩梦。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为教程《Vercel 11 月末更新实战》</p>
+      <a class="text-link" href="https://vercel.com/changelog/flags-sdk-now-works-on-vercel-without-flags-secret" target="_blank" rel="noreferrer">查看来源：Vercel Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="AI 基础设施 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>AI 基础设施</span>
+            <time datetime="2026-11-24">2026年11月24日</time>
+          </div>
+          <h3>Vercel MCP 让 agent 直接管理 AI Gateway：虚拟模型、路由规则与支出预算都能对话式配置</h3>
+        </div>
+      </div>
+      <p>现在可以让 agent 通过 Vercel MCP 用自然语言管理 AI Gateway：创建可复用的虚拟模型（保存好设置的模型 ID，可列出、查看、更新、恢复）；查看、添加与更新团队级的路由规则，把请求重定向到其他模型或直接拦截；查看与设置团队、项目、成员的支出预算并配置默认值。官方示例：让 agent 创建一个名为 coding-agent 的虚拟模型，使用 anthropic/claude-opus-5.5 并开启零数据保留，之后应用和编码 agent 都用 vmc/coding-agent 作为模型 ID，改模型或改设置不必更新客户端或重新部署。需要以团队级权限和相应的 AI Gateway 权限把 agent 接到 Vercel MCP，团队权限仍然生效。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：用虚拟模型 ID 把客户端和具体模型解耦，是成本治理与合规落地最省力的做法。把预算设置交给 agent 之前，先在团队里定好谁能批、上限多少。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为教程《Vercel 11 月末更新实战》</p>
+      <a class="text-link" href="https://vercel.com/changelog/agents-can-now-manage-ai-gateway-through-vercel-mcp" target="_blank" rel="noreferrer">查看来源：Vercel Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="云端部署 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>云端部署</span>
+            <time datetime="2026-11-24">2026年11月24日</time>
+          </div>
+          <h3>Workflow SDK 支持按需删除运行数据：输入、输出、hook 载荷与错误轨迹一次清掉，元数据保留</h3>
+        </div>
+      </div>
+      <p>Vercel Workflow SDK（workflow@5.7.0 起）允许按需删除已完成运行的数据，用于满足合规与安全上的数据清除要求：删除该运行及其相关实体的输入、输出、hook 载荷与错误轨迹，但保留运行元数据，运行在可观测性里仍然可见，步骤与事件的属性、hook token 与时间也仍可查看。入口有三个：Vercel 仪表盘；CLI 执行 pnpx workflow delete 运行 ID（Vercel 上的运行加 --backend vercel --env preview）；代码里调用 getRun(runId).delete() 删一个，或 deleteRuns 一次最多删 100 个。只对已完成的运行生效，进行中的会被跳过并继续运行；想在运行结束后立即清除载荷，改用保留策略而不是手动删除。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：处理用户敏感数据的 agent 工作流终于有了明确的数据删除路径。把「手动删除」与「保留策略」的分工写进数据治理文档，并确认删除操作本身有审计记录。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为教程《Vercel 11 月末更新实战》</p>
+      <a class="text-link" href="https://vercel.com/changelog/delete-run-data-workflow-sdk" target="_blank" rel="noreferrer">查看来源：Vercel Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="AI 基础设施 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>AI 基础设施</span>
+            <time datetime="2026-11-24">2026年11月24日</time>
+          </div>
+          <h3>Thinking Machines 的 Inkling 2 Mini 上线 Vercel AI Gateway：26.4B 总参数、1M 上下文</h3>
+        </div>
+      </div>
+      <p>Inkling 2 Mini 是面向 agentic coding、工具调用与知识工作的小型多模态推理模型，支持文本与图片输入、文本输出。总参数 26.4B、每 token 激活 3.4B，中间层会对每个 token 多跑一次，让它在落笔前多推理一步，通常用更少的推理 token 得到答案；与 Inkling 2 Small 一样最擅长长时间运行的 agent 任务。上下文窗口 1M token，推理强度从 none 到 max 可调。在 AI Gateway 上的模型名是 thinkingmachines/inkling-2-mini，可用 AI SDK 的 streamText 直接调用；要在 Claude Code、Codex、Cursor 里使用，安装最新 Vercel CLI 后运行 npx vercel ai-gateway setup，再在 agent 里选择该模型。AI Gateway 按供应商原价透传、不收平台费，包括 BYOK 请求。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：做多模型对比时又多了一个 1M 上下文的小参数选项，适合放在需要长文档、长会话但又对成本敏感的 agent 环节。先在 playground 用自己的任务跑一遍再决定路由。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为教程《Vercel 11 月末更新实战》</p>
+      <a class="text-link" href="https://vercel.com/changelog/inkling-2-mini-now-available-on-ai-gateway" target="_blank" rel="noreferrer">查看来源：Vercel Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="漏洞预警 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>漏洞预警</span>
+            <time datetime="2026-11-23">2026年11月23日</time>
+          </div>
+          <h3>N-able MailAssure LDAP 连接检查 SSRF 进 KEV：已认证 API 用户可探测并访问内网任意端口</h3>
+        </div>
+      </div>
+      <p>CVE-2026-134624：N-able MailAssure（SpamExperts）在配置中继时执行的 LDAP 同步连接检查没有限制目标地址，已认证的 API 用户可以让服务器连接任意内部主机与端口、判断哪些可达，并向内部服务发送构造数据（SSRF，CWE-918）。CVSS 4.0 9.3（AV:N/AC:L/PR:H），20261121.1943 之前的版本受影响，并在该版本修复。背景是 N-able 11 月 16 日发生安全事件，导致 Mail Assure 与 SpamExperts Hosted Cloud 服务中断，11 月 21 日 23:44 UTC 恢复，官方称利用局限于一台 N-able 托管服务器。KEV 11 月 23 日收录、期限 11 月 26 日。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：托管邮件安全服务处在能看见全部邮件流的位置。使用方要确认自己租户已更新到修复版本、核查 API 用户凭据有没有外泄；自建实例尽快升级并限制管理 API 的来源地址。</p>
+      </div>
+      <p class="hotspot-card__idea">待扩写：SSRF 在托管服务中的排查方法</p>
+      <a class="text-link" href="https://me.n-able.com/s/security-advisory/aArVy0000002mrlKAA" target="_blank" rel="noreferrer">查看来源：CISA KEV / N-able</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="漏洞预警 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>漏洞预警</span>
+            <time datetime="2026-11-23">2026年11月23日</time>
+          </div>
+          <h3>医学影像标注服务 MONAI Label 路径穿越进 KEV：未认证写文件即可 RCE，9 月起已被利用</h3>
+        </div>
+      </div>
+      <p>CVE-2026-133968：Project MONAI 的医学影像标注服务 MONAI Label 在 0.8.6 之前存在路径穿越（CWE-24），通过 PUT /datastore/image 接口的 image 参数可以在数据存储目录之外写入任意文件，进而导致远程代码执行，无需认证。CVSS 3.1 9.8（AV:N/AC:L/PR:N/UI:N）。NVD 记录最早 2026 年 9 月起已在野利用；KEV 11 月 23 日收录、期限 11 月 26 日，修复版本 0.8.6（GHSA-qc22-rmgc-vg94）。据 The Hacker News 报道，该漏洞的利用与一起由 AI 代理自动执行的攻击有关。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：医疗 AI 的研究环境常把标注服务直接暴露在内网甚至公网，科研工具同样要进资产清单。动作：升级到 0.8.6、限制 API 只对可信网段开放、核查 9 月以来数据目录之外的异常写入。</p>
+      </div>
+      <p class="hotspot-card__idea">待扩写：科研 AI 服务的暴露面治理</p>
+      <a class="text-link" href="https://github.com/Project-MONAI/MONAILabel/security/advisories/GHSA-qc22-rmgc-vg94" target="_blank" rel="noreferrer">查看来源：CISA KEV / Project MONAI</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="Copilot 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>Copilot</span>
+            <time datetime="2026-11-16">2026年11月16日</time>
+          </div>
+          <h3>VS Code 将在 2027 年 2 月移除 Copilot 的 Local harness：自定义工作流要提前迁到 Copilot harness</h3>
+        </div>
+      </div>
+      <p>VS Code 1.146 弃用了协调 GitHub Copilot agent 会话的旧组件 Local harness，并将在 2027 年 2 月移除。替代者是内置于 VS Code 的 Microsoft Copilot harness，自 1.143 起就是新会话的默认。它基于 Copilot SDK，与 Copilot CLI 和 GitHub Copilot app 共享编码代理运行时，会话可以在编辑器与 Agents 窗口之间延续（Agent Host 进程持续运行）；支持 Copilot Fusion 选模型、辅助权限（风险评估通过的调用免审批，其余仍需确认）、Copilot connectors（预览）与 canvases（预览）；管理员可以强制托管运行时权限与沙箱限制，但需单独配置。文件不会上云，Copilot Free 等套餐继续可用。过渡期约三个月、以组织策略允许为前提，新功能只会进 Copilot harness。要做的事：新建会话时在 Session Target 选 Copilot；2 月前检查自定义项的兼容性，切换不会自动转换所有自定义；管理员检查 vscode.temporaryDefaultToLocalHarness 例外，该设置会随 Local harness 一起移除。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：自己接本地模型或 BYOK、依赖特定 hooks 与 MCP 配置的工作流，2 月后要重新验证。从现在起把日常任务切到 Copilot harness 跑一遍，遇到阻断就按官方指引提 issue，别等到 2 月。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为教程《GitHub 12 月生效变更清单》</p>
+      <a class="text-link" href="https://github.blog/changelog/2026-11-16-vs-code-retires-the-local-harness-in-february-2027/" target="_blank" rel="noreferrer">查看来源：GitHub Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="安全 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>安全</span>
+            <time datetime="2026-11-02">2026年11月2日</time>
+          </div>
+          <h3>GitHub Actions 12 月 2 日起默认拦截公开仓库的 pull_request_target：Insights 先查，再决定放行还是换触发器</h3>
+        </div>
+      </div>
+      <p>从 2026 年 12 月 2 日起，GitHub Actions 会在所有公开仓库默认拦截 pull_request_target 事件，除非适用的 Actions 事件策略显式允许（原定 11 月 2 日执行，已推迟）。私有与内部仓库不受影响，也不适用于 GHES。这条默认规则来自 9 月 17 日正式可用的工作流执行保护，先以评估模式运行，Insights 里可以看到哪些运行会被拦截。11 月 9 日与 16 日 16:00–18:00 UTC 两次 brownout 期间，被拦截的尝试会生成带错误注解的失败运行且不执行。准备动作：用 Insights 查受影响的工作流；多数场景改用 pull_request（只读 GITHUB_TOKEN、fork 需审批、运行合并分支）；确实需要 base 仓库上下文的（打标签、带凭据的状态上报）在事件策略里按工作流文件精确放行，并保持最小权限、不检出或执行来自 fork 的代码。原因是 pull_request_target 运行在 base 仓库上下文中并持有其 secrets，Pwn Request 类攻击是 Actions 中最常被利用的问题之一。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：明天就生效。公开仓库的维护者今晚就该打开 Insights 看一眼：有依赖 pull_request_target 的自动化，要么改成 pull_request，要么写一条只针对那个工作流文件的放行策略；不要为了消除红色面板全局放开。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为教程《GitHub 12 月生效变更清单》</p>
+      <a class="text-link" href="https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/" target="_blank" rel="noreferrer">查看来源：GitHub Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
         <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="Copilot 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
         <div>
           <div class="hotspot-card__meta">
@@ -93,7 +455,7 @@
         <strong>为什么值得关注</strong>
         <p>为什么值得关注：这是一次默认值翻转，影响预算归属而不是功能。团队要在 12 月 30 日前明确谁付钱：希望继续用成员额度就显式选 Member，希望集中管控成本就选 Organization 并核对付费用量与预算上限。别等到账单出来才发现评审走了组织账。</p>
       </div>
-      <p class="hotspot-card__idea">待扩写：Copilot 计费归属与预算治理</p>
+      <p class="hotspot-card__idea">已扩写为教程《Copilot 代码评审与用量治理》</p>
       <a class="text-link" href="https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/" target="_blank" rel="noreferrer">查看来源：GitHub Changelog</a>
     </article>
 
@@ -113,7 +475,7 @@
         <strong>为什么值得关注</strong>
         <p>为什么值得关注：如果你用通知原因做过滤或自动化，这次改动的字段含义会变，规则可能失效或漏报。12 月前先检查收件箱过滤器、邮件规则与自建脚本里对 reason 的依赖，把按原因匹配改成按事件与仓库组合匹配更稳。</p>
       </div>
-      <p class="hotspot-card__idea">待扩写：通知过滤规则迁移</p>
+      <p class="hotspot-card__idea">已扩写为教程《GitHub 12 月生效变更清单》</p>
       <a class="text-link" href="https://github.blog/changelog/2026-11-24-more-predictable-notifications-on-github-com/" target="_blank" rel="noreferrer">查看来源：GitHub Changelog</a>
     </article>
 
@@ -173,7 +535,7 @@
         <strong>为什么值得关注</strong>
         <p>为什么值得关注：按列号读取的脚本会在 12 月 1 日直接错位，把用户名读成 ID 之类的错配很难第一时间发现。改法是按表头名称取值，并在解析后校验列数与关键字段。对账、成本分摊和审计联查都依赖这一列，建议提前在测试报表上跑一遍。</p>
       </div>
-      <p class="hotspot-card__idea">待扩写：用量报表解析改造</p>
+      <p class="hotspot-card__idea">已扩写为教程《GitHub 12 月生效变更清单》</p>
       <a class="text-link" href="https://github.blog/changelog/2026-11-23-usage-reports-will-include-a-user-id-column-starting-december-1/" target="_blank" rel="noreferrer">查看来源：GitHub Changelog</a>
     </article>
 
@@ -193,7 +555,7 @@
         <strong>为什么值得关注</strong>
         <p>为什么值得关注：统一通信设备通常同时连通互联网与内网目录，一旦失守影响面很大。优先做两件事：盘点公网暴露的 AWV 入口并下线非必要入口；按公告一次性升级到修复版本，不要只补 10.0 那一个。11 月 28 日是 CISA 给出的期限。</p>
       </div>
-      <p class="hotspot-card__idea">已扩写为漏洞页第一张卡</p>
+      <p class="hotspot-card__idea">已扩写为漏洞页第五张卡</p>
       <a class="text-link" href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noreferrer">查看来源：CISA KEV / Mitel</a>
     </article>
 
@@ -213,7 +575,7 @@
         <strong>为什么值得关注</strong>
         <p>为什么值得关注：工控与冷链设备的补丁节奏通常落后 IT 设备，且常由集成商代管。先把资产找出来（谁在公网、谁用默认口令），再谈升级；无法升级的先隔离网络、限制来源地址。温度与化霜阈值被篡改的后果是货物损失，不只是数据泄露。</p>
       </div>
-      <p class="hotspot-card__idea">已扩写为漏洞页第二张卡</p>
+      <p class="hotspot-card__idea">已扩写为漏洞页第六张卡</p>
       <a class="text-link" href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noreferrer">查看来源：CISA KEV / Danfoss</a>
     </article>
 
@@ -6995,6 +7357,7 @@
     </div>
   </footer>
 
-  <script src="assets/app.js?v=20261128-daily-update"></script>
+  <script src="assets/widgets.js?v=20261201-monthly-update" defer></script>
+  <script src="assets/app.js?v=20261201-monthly-update"></script>
 </body>
 </html>

@@ -12,8 +12,10 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6621999105936318" crossorigin="anonymous"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/styles.css?v=20261128-daily-update">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/styles.css?v=20261201-monthly-update">
 </head>
 <body>
   <header class="site-header">
@@ -34,7 +36,7 @@
         <a href="../about.html">关于我们</a>
       </nav>
       <form class="header-search" action="../posts.html" method="get">
-        <input type="search" name="q" placeholder="搜索教程、资源、工具或关键词...">
+        <input type="search" name="q" placeholder="搜索教程与资源">
         <button type="submit" aria-label="搜索">/</button>
       </form>
       <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
@@ -182,7 +184,7 @@
         </div>
         <div class="sidebar-card">
           <p class="label">继续阅读</p>
-          <a href="mitel-micollab-kev-emergency-guide.html">Mitel MiCollab 五连漏洞应急：暴露面盘点、升级顺序与验证清单</a><a href="copilot-review-billing-usage-guide.html">Copilot 代码评审与用量治理：12 月三处变更的应对顺序</a><a href="guokao-kaoqian-zuihou-yitian-qingdan.html">国考考前最后一天：证件、踩点、答题节奏与状态管理清单</a><a href="github-coverage-rhel-runner-guide.html">CI 落地新变化：覆盖率格式校验、RHEL 运行镜像与 GHES 3.23 候选版要点</a>
+          <a href="drupal-fail2install-kev-emergency-guide.html">Drupal Fail2Install 在野利用应急：install.php 暴露面盘点、升级顺序与 user 1 核查清单</a><a href="optimizely-supply-chain-csp-defense-guide.html">Optimizely 供应链事件复盘：第三方脚本治理、CSP 与令牌轮换的防线清单</a><a href="vercel-workflow-5-8-flags-billing-guide.html">Vercel 11 月末更新实战：Workflow SDK 5.8 升级、Flags 免密钥、Pro 构建计费与 PrivateLink</a><a href="github-december-2026-deadlines-checklist.html">GitHub 12 月生效变更清单：通知迁移、用量报表、pull_request_target 拦截、模型下线与 OAuth 回调</a>
         </div>
         <div class="sidebar-card sidebar-card--accent">
           <p class="label">作者与方法</p>
@@ -215,5 +217,6 @@
       });
     });
   </script>
+  <script src="../assets/widgets.js?v=20261201-monthly-update" defer></script>
 </body>
 </html>

@@ -29,6 +29,795 @@ const siteData = {
   },
   posts: [
     {
+      id: "drupal-fail2install-kev-emergency-guide",
+      title: "Drupal Fail2Install 在野利用应急：install.php 暴露面盘点、升级顺序与 user 1 核查清单",
+      date: "2026-12-01",
+      category: "安全",
+      readTime: "11 分钟",
+      excerpt: "11 月 24 日 CISA 把 Drupal core 安装器漏洞 CVE-2026-132165（Fail2Install）列入 KEV：攻击者无需凭据，在特定条件下可借 install.php 对已运行的站点发起重装，导致站点接管或远程代码执行。Drupal 官方确认最早 11 月 19 日就有在野利用，11 月 25 日的后续公告又指出处于异常安装状态的站点打完补丁仍可能被接管。这篇按应急响应的顺序讲：确认暴露、升级或先封住安装器、核查 user 1 与日志、验证与复盘。所有操作仅限自有或授权站点。",
+      tags: ["Drupal", "Fail2Install", "CISA KEV", "应急响应", "CMS 安全", "漏洞修复"],
+      featured: true,
+      intro: [
+        "内容管理系统的安装器是「装完就该消失」的东西，但它默认一直留在代码目录里。Fail2Install 的问题正是出在这里：安装器在特定条件下会对一个已经上线的站点重新跑安装流程，而安装流程天然带着写配置、建连接、初始化管理员的高权限。",
+        "这篇不讨论利用细节，只讲防守方在一周内该做什么：确认暴露面、决定升级还是先封路、核查是否已被接管、验证处置结果。"
+      ],
+      audience: [
+        "维护 Drupal 站点的建站团队与运维人员",
+        "需要判断站点是否被接管的网络安全工程师",
+        "替客户托管 Drupal、要出处置报告的集成商"
+      ],
+      format: [
+        "按「确认 → 封路 → 升级 → 核查 → 验证 → 复盘」组织，版本与评分取自 Drupal 官方公告、CISA KEV 与 NVD",
+        "不提供利用步骤与工具，只讲防御侧动作"
+      ],
+      roadmap: [
+        "确认 Drupal 版本与安装器是否对外可达",
+        "在 Web 服务器层拒绝 install.php",
+        "备份后升级到修复版本并运行 update.php",
+        "核查 user 1 的邮箱、密码与最近变更",
+        "检查日志中的安装器访问与异常写入",
+        "确认是否处于异常或不完整安装状态",
+        "验证版本、封路规则与监控告警",
+        "整理处置记录并复盘"
+      ],
+      officialLinks: [
+        { label: "Drupal 安全公告 SA-CORE-2026-017", url: "https://www.drupal.org/sa-core-2026-017", note: "主漏洞 CVE-2026-132165、影响与修复版本、安装器加固说明" },
+        { label: "Drupal 安全公告 SA-CORE-2026-019", url: "https://www.drupal.org/sa-core-2026-019", note: "后续公告 CVE-2026-136716，补丁后仍可能被接管的安装状态" },
+        { label: "CISA KEV 目录", url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", note: "收录日期 11 月 24 日、修复期限 11 月 27 日" },
+        { label: "NVD CVE-2026-132165", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-132165", note: "CVSS 3.1 8.1 与影响范围" }
+      ],
+      curatedLinks: [
+        "主漏洞：CVE-2026-132165（Fail2Install），NVD CVSS 3.1 8.1，Drupal 自评 20/25，KEV 11 月 24 日收录、期限 11 月 27 日",
+        "后续公告：SA-CORE-2026-019（CVE-2026-136716，21/25），异常或不完整安装状态的站点打完补丁仍可能被接管，修复 10.6.23 / 11.3.23 / 11.4.14",
+        "影响范围：10.6.22 之前、11.0.0 至 11.3.22 之前、11.4.0 至 11.4.13 之前；Drupal 8、9、10.5 及以下、11.2 及以下已无安全维护",
+        "在野利用：官方更新称最早 11 月 19 日 19:00 UTC 已出现在真实站点；漏洞由 Anthropic 的 OSS Scanner 发现",
+        "处置原则：升级与封住安装器两件事都要做，并核查 user 1 是否被改"
+      ],
+      downloadIdeas: [
+        "做一张 Drupal 站点清单：域名、核心版本、安装器是否可达、user 1 邮箱、责任人",
+        "准备一页应急处置记录模板：发现时间、封路时间、升级版本、核查结果、残留风险"
+      ],
+      extraSections: [
+        {
+          title: "一、这次到底发生了什么",
+          items: [
+            "Drupal core 自带 install.php 用于安装，装完后这个文件默认仍留在代码目录里",
+            "CVE-2026-132165：在特定条件下，攻击者无需凭据即可让安装器对一个已运行的站点重新走安装流程，结果是站点接管或远程代码执行",
+            "NVD 评分 CVSS 3.1 8.1（AV:N/AC:H/PR:N/UI:N），攻击复杂度高但无需认证、影响完全；Drupal 自评 20/25 高危",
+            "Drupal 公告标注为 E:Exploit，并在更新中写明最早 11 月 19 日 19:00 UTC 已有在野利用，比补丁发布只晚一天",
+            "11 月 24 日进入 CISA KEV，修复期限 11 月 27 日；11 月 25 日 Drupal 再发 SA-CORE-2026-019，说明某些安装状态在打完补丁后仍可被接管",
+            "同一个公告日还有一条 SA-CORE-2026-018（CVE-2026-132166）描述 gadget chain，本身不可直接利用，但会放大其他反序列化漏洞的后果"
+          ]
+        },
+        {
+          title: "二、为什么安装器会在上线后还留着",
+          items: [
+            "Drupal 的安装器是核心包的一部分，Composer 更新核心时会原样保留",
+            "很多团队靠「没人知道这个地址」来保证安全，而 install.php 的路径是固定的、公开的",
+            "安装流程需要写 settings.php、连接数据库、创建 user 1，这些都是最高权限的动作",
+            "Web 服务器不能写 settings.php 时部分利用路径会被缓解，但这只是缓解，官方明确要求升级之外还要加固安装器",
+            "处于「异常或不完整安装状态」的站点在界面上看不出来，这也是后续公告专门补一刀的原因"
+          ]
+        },
+        {
+          title: "三、第一步：确认版本与安装器暴露",
+          items: [
+            "核对核心版本：10.6.22、11.3.22、11.4.13 之前的版本都在影响范围；为稳妥可直接升到 10.6.23、11.3.23、11.4.14",
+            "确认 Drupal 8、9、10.5 及以下、11.2 及以下这类已停止安全维护的站点，它们没有补丁，只能先封路再规划迁移",
+            "从外部网络访问站点的 install.php 与 /core/install.php，看是否返回安装页面而不是 403 或 404",
+            "把测试站、预发站、灾备站一并列入检查，这些环境往往没有 WAF 也没有人看日志",
+            "把结果写进站点清单：受影响、已封路、已升级三种状态分开标注"
+          ]
+        },
+        {
+          title: "四、第二步：先封路再升级",
+          items: [
+            "封路是在 Web 服务器层直接拒绝 install.php 与 /core/install.php 的访问，对所有来源返回 403 或 404",
+            "Nginx 用 location 匹配路径后 return 403；Apache 用 Files 或 LocationMatch 搭配 Require all denied",
+            "如果站点前面有 CDN 或 WAF，同步加一条路径拦截规则，避免源站被直连绕过",
+            "封路不需要停机，几分钟就能生效，是升级窗口排期前最有效的止损动作",
+            "封路规则要进版本管理，避免下次改配置时被顺手删掉"
+          ]
+        },
+        {
+          title: "五、第三步：升级与更新数据库",
+          items: [
+            "升级前备份数据库与文件系统，确认回滚路径可用",
+            "按 Drupal 官方的 Composer 流程更新核心到修复版本，不要跨大版本硬跳，11.2 及以下要先迁到受维护分支",
+            "升级后运行 update.php 或 drush updb 更新数据库结构，德国 BSI 的通告特别强调这一步，否则修复不算完整",
+            "在测试环境先跑一遍升级与 update.php，确认模块与自定义代码兼容后再上生产",
+            "升级完成前保持封路规则，升级完成后再评估是否长期保留（建议保留）"
+          ]
+        },
+        {
+          title: "六、第四步：核查 user 1 与日志",
+          items: [
+            "user 1 是 Drupal 的超级用户，SA-CORE-2026-019 明确要求检查它：邮箱是否还是你控制的、最近是否被改过",
+            "重置 user 1 的密码，并确认它的邮箱地址不是任何人都能注册的域名",
+            "检查站点日志里对 install.php 与 /core/install.php 的访问记录，尤其是 11 月 18 日补丁发布之后、封路之前的时间段",
+            "检查是否有非预期的管理员账户创建、角色权限变更、新安装的模块或被修改的 settings.php",
+            "检查文件系统是否有安装器写入的新目录或配置文件",
+            "发现可疑痕迹时先隔离取证，不要急着重装把现场清掉"
+          ]
+        },
+        {
+          title: "七、第五步：处理后续公告里的安装状态问题",
+          items: [
+            "SA-CORE-2026-019 说明：某些处于异常或不完整安装状态的站点，即使装了 2026-017 的补丁仍可能被接管，而且界面上看不出来",
+            "应对方法是升到 10.6.23、11.3.23、11.4.14，并确保安装器已被封路；已封路的站点不受这条影响",
+            "官方同时提醒：已经被入侵的站点可能不再处于那种异常状态，所以「看起来正常」不等于没被入侵",
+            "如果站点在补丁发布后到封路前安装器一直可达，按「可能已被接管」处理，做完整的取证与凭据轮换",
+            "把这次两条公告一起写进知识库，下次 Drupal 安装器相关更新时直接复用这套流程"
+          ]
+        },
+        {
+          title: "八、第六步：验证处置是否到位",
+          items: [
+            "确认核心版本号是修复版本，且 update.php 已执行",
+            "从外网再次访问 install.php，确认被拒绝；用自有测试环境验证封路规则覆盖了两种路径写法",
+            "确认 user 1 的邮箱与密码已更新，并记录操作人与时间",
+            "确认日志监控覆盖安装器路径，有访问就告警",
+            "确认站点清单里每个 Drupal 站点都有状态标注，没有「待确认」的遗漏"
+          ]
+        },
+        {
+          title: "九、常见误区",
+          items: [
+            "「我们的站点在 WAF 后面」：WAF 规则只能拦已知手法，封路与升级才是根本",
+            "「settings.php 不可写所以没事」：官方只说部分路径被缓解，不是全部",
+            "「打完补丁就好了」：后续公告证明安装状态问题会让补丁失效，必须封路并核查 user 1",
+            "「测试站无所谓」：测试站往往权限更松、日志没人看，是进入生产网的跳板",
+            "「先重装再说」：重装会清掉取证线索，应先确认是否被入侵再决定"
+          ]
+        },
+        {
+          title: "十、复盘与记录",
+          items: [
+            "记录从发现公告到封路、升级完成的时间，作为下次的基线",
+            "把 install.php 的封路规则、升级与 update.php 的步骤整理成团队的标准操作",
+            "复盘为什么安装器一直可达：是没人负责，还是不知道它存在",
+            "把「安装类文件上线后必须封路」写进上线检查单，不止 Drupal",
+            "关注 Drupal 安全公告 RSS，后续若再有相关更新，按同一套清单执行"
+          ]
+        }
+      ]
+    },
+    {
+      id: "optimizely-supply-chain-csp-defense-guide",
+      title: "Optimizely 供应链事件复盘：第三方脚本治理、CSP 与令牌轮换的防线清单",
+      date: "2026-12-01",
+      category: "建站安全",
+      readTime: "12 分钟",
+      excerpt: "11 月 16 日，攻击者利用 Optimizely Web Experimentation 旧版免费试用的注册流程，把恶意脚本写进客户项目的自定义 JavaScript，再经 cdn.optimizely.com 下发到 178 家机构的网站访客浏览器；11 月 24 日 CVE-2026-132224 进入 CISA KEV。这篇站在「页面上挂着第三方脚本的网站」角度复盘：怎么盘点第三方脚本、CSP 怎么从小步收紧、SRI 与令牌轮换怎么做，以及事后如何判断自己的用户是否受影响。",
+      tags: ["Optimizely", "供应链攻击", "CSP", "第三方脚本", "前端安全", "CISA KEV"],
+      featured: false,
+      intro: [
+        "绝大多数网站都在页面里挂着一串第三方脚本：统计、A/B 测试、客服、营销自动化。它们和自家代码跑在同一个页面、拥有同样的权限，但部署路径完全不在你的掌控里。一旦供应商侧被入侵，恶意代码就会借着它的 CDN 送到你的用户面前。",
+        "这篇以 Optimizely 事件为样本，讲清楚一条防线怎么搭：先知道页面上有谁，再用 CSP 划边界，最后把账户与令牌管起来。"
+      ],
+      audience: [
+        "负责网站前端与上线流程的开发者",
+        "需要评估第三方脚本风险的安全工程师",
+        "管理营销与统计工具账号的运营人员"
+      ],
+      format: [
+        "按「时间线 → 盘点 → CSP → SRI → 令牌 → 影响判断 → 变更管理」组织，事件事实取自厂商公告、NVD 与 CISA KEV",
+        "不提供攻击复现方法，只讲防守侧的工程与流程动作"
+      ],
+      roadmap: [
+        "读厂商公告与 KEV 条目，确认事件窗口",
+        "盘点页面上所有第三方脚本及其加载域",
+        "用报告模式跑 CSP，收集违规再逐条收紧",
+        "对自托管脚本加 SRI，对第三方脚本设域白名单",
+        "轮换所有有写权限的用户与 API 令牌",
+        "判断用户在事件窗口内输入的数据是否暴露",
+        "把第三方脚本纳入变更管理与上线检查",
+        "整理复盘记录"
+      ],
+      officialLinks: [
+        { label: "Optimizely 事件说明", url: "https://www.optimizely.com/field-notes/articles/web-experimentation-security-incident-update", note: "厂商对事件、修复、影响范围与建议的公开说明" },
+        { label: "NVD CVE-2026-132224", url: "https://nvd.nist.gov/vuln/detail/CVE-2026-132224", note: "CVSS 4.0 7.1、CWE-642、纯托管服务" },
+        { label: "CISA KEV 目录", url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", note: "11 月 24 日收录、期限 11 月 27 日" },
+        { label: "Report URI 的事件分析", url: "https://blog.report-uri.com/worlds-largest-brands-infected-with-malware-via-optimizely/", note: "感染片段统计、指标与时间线" }
+      ],
+      curatedLinks: [
+        "时间线：首个注入 11 月 16 日 04:21 UTC，23:11 UTC 全部确认清除；NVD 11 月 18 日发布，KEV 11 月 24 日收录",
+        "规模：Report URI 抓取的 1,611 个片段中 188 个被感染，涉及 178 家机构；严格 CSP 的站点防护明显更好",
+        "入口：旧版免费试用注册流程的处理缺陷，攻击者以客户身份修改项目自定义 JavaScript（projectJS）",
+        "影响：在受影响站点自有表单输入银行卡信息的访客风险最高；iframe 内支付与 HttpOnly cookie 不受影响",
+        "处置原则：检查自定义脚本、轮换所有有写权限的令牌、用 CSP 与 HttpOnly 把影响面压到最小"
+      ],
+      downloadIdeas: [
+        "做一张第三方脚本清单：域名、用途、负责人、加载方式、是否有 SRI、是否进 CSP 白名单",
+        "准备一页第三方脚本上线检查单：变更来源、审批人、回滚方式、CSP 验证结果"
+      ],
+      extraSections: [
+        {
+          title: "一、事件时间线：十九个小时里发生了什么",
+          items: [
+            "11 月 16 日 04:21 UTC，首批恶意代码出现在客户项目的自定义 JavaScript 中",
+            "恶意代码从攻击者控制的服务器加载第二阶段脚本，随 cdn.optimizely.com 的资源下发到客户网站的访客浏览器",
+            "厂商在数小时内封堵了有缺陷的注册路径、清除注入代码、终止活跃会话并吊销令牌",
+            "23:11 UTC，Report URI 确认其抓取到的感染片段已全部清除，整个窗口不到十九个小时",
+            "11 月 18 日 NVD 发布 CVE-2026-132224；11 月 24 日 CISA 将其列入 KEV，修复期限 11 月 27 日",
+            "厂商请 Mandiant 做独立调查，最终报告预计数周后公布"
+          ]
+        },
+        {
+          title: "二、为什么受影响的是访客而不是客户",
+          items: [
+            "被攻破的是 Optimizely 平台上的账户注册流程，客户自己的服务器与代码没有被碰",
+            "但 A/B 测试脚本的设计就是在客户页面上执行任意 JavaScript，所以注入的代码拥有与自家脚本同等的权限",
+            "它能读取页面 DOM、读取非 HttpOnly 的 cookie、截屏，并替换或监听表单",
+            "托管在 iframe 里的支付组件受同源策略保护，脚本碰不到；标记为 HttpOnly 的 cookie 脚本也读不到",
+            "严格的 Content Security Policy 能阻止从非白名单域加载脚本，这是这次事件里少数几条真正起作用的防线"
+          ]
+        },
+        {
+          title: "三、第一步：盘点页面上的第三方脚本",
+          items: [
+            "用浏览器的开发者工具按域过滤网络请求，列出所有 script 标签与动态注入的脚本来源",
+            "对每个脚本记录：用途、负责人、加载域、是否有子资源完整性校验、是否能移除",
+            "区分「必需」与「惯性」：很多脚本早已没人看数据，却仍然在每个页面上跑",
+            "检查营销与测试工具的自定义代码区，这次事件里被改的就是项目自定义 JavaScript",
+            "把清单放进版本管理，脚本增删走评审，而不是谁想加就加"
+          ]
+        },
+        {
+          title: "四、第二步：用 CSP 给脚本划边界",
+          items: [
+            "先用 Content-Security-Policy-Report-Only 发一条只含 script-src 与 report-uri 的策略，跑一到两周收集违规报告",
+            "根据报告把脚本来源收敛成白名单：自家域、CDN 域与少量必要的第三方域，其余一律不放行",
+            "对自家内联脚本改为 nonce 或 hash 方案，逐步去掉 unsafe-inline；对第三方域避免用通配符",
+            "内联事件处理器与 eval 类用法是收紧时最常见的阻力，先处理它们再谈全站生效",
+            "报告模式验证无业务阻断后，把同一条策略切到强制模式，并保留报告以便持续发现新来源",
+            "移动端与旧浏览器单独验证，CSP 不生效的环境要有降级认知"
+          ]
+        },
+        {
+          title: "五、第三步：SRI 与脚本加载方式",
+          items: [
+            "子资源完整性校验对自托管或同域的脚本最有用：文件被篡改时浏览器直接拒绝执行",
+            "第三方脚本经常动态更新内容，SRI 哈希会失效，这类脚本更适合用 CSP 域白名单而非 SRI",
+            "给脚本标签加上明确的加载方式：统计类可异步延迟加载，营销类可等用户交互后再注入",
+            "减少「主脚本再拉一串子脚本」的链式加载，每一层都是新的信任面",
+            "把 CSP 与 SRI 的验证结果写进上线检查单，任何脚本变更都要重新过一遍"
+          ]
+        },
+        {
+          title: "六、第四步：账户与令牌轮换",
+          items: [
+            "检查所有对第三方平台有写权限的用户账户与 API 令牌，尤其是能修改自定义脚本的权限",
+            "全部轮换一遍，并改为最小权限：只给需要的人编辑权限，其余只读",
+            "开启平台提供的登录保护与异地提醒，营销工具的账号往往是共享的，这是最大的缺口",
+            "删除离职人员与旧集成的令牌，它们通常拥有比当前业务需要更高的权限",
+            "把令牌轮换做成定期任务，而不是出事才做"
+          ]
+        },
+        {
+          title: "七、第五步：判断用户数据是否受影响",
+          items: [
+            "确认你的站点在事件窗口内是否加载了受影响的脚本，可以用 CDN 日志或页面快照反推",
+            "如果站点自有表单在窗口期内收集过支付信息，按可能泄露处理，通知支付渠道并评估换卡流程",
+            "iframe 内的托管支付与 HttpOnly cookie 不在影响范围内，可以据此缩小通知范围",
+            "检查站点是否使用严格 CSP，若是，脚本大概率没有执行，但仍要核对报告",
+            "把判断依据与结论记录下来，监管与客户问起时有据可查"
+          ]
+        },
+        {
+          title: "八、第六步：把第三方脚本纳入变更管理",
+          items: [
+            "第三方脚本的变更也是生产变更，走同样的审批与回滚流程",
+            "为每个脚本准备「一键移除」方案：配置开关或标签管理器的发布开关",
+            "与供应商约定安全通知渠道，确认你能第一时间收到事件通告",
+            "定期做一次「第三方脚本断供演练」，验证移除某个脚本后页面功能是否正常",
+            "把 CSP 报告纳入日常监控，异常的新来源就是最早的预警"
+          ]
+        },
+        {
+          title: "九、常见误区",
+          items: [
+            "「大厂供应商不会出事」：这次被攻破的正是成熟平台，供应链风险不看规模",
+            "「我们的支付在 iframe 里所以没事」：支付只是影响之一，cookie 与表单同样敏感",
+            "「上了 CSP 就安全」：写成 unsafe-inline 加通配符的 CSP 几乎等于没有",
+            "「令牌在我们自己手里」：能改脚本的往往不止你们，共享账号与旧集成是盲区",
+            "「事后没有异常就过去了」：恶意脚本的目标是访客，你们的日志里本来就不会有痕迹"
+          ]
+        },
+        {
+          title: "十、复盘与记录",
+          items: [
+            "把脚本清单、CSP 策略、令牌轮换记录归档，作为下一次供应商事件的模板",
+            "复盘从看到新闻到确认自身影响用了多久，目标是当天给出结论",
+            "评估是否需要把营销与测试类脚本移到沙箱化的 iframe 中运行",
+            "把「新接第三方脚本必须过 CSP 与权限评审」写进团队规范",
+            "关注 Mandiant 的最终报告与 KEV 更新，补充新的指标到监控里"
+          ]
+        }
+      ]
+    },
+    {
+      id: "vercel-workflow-5-8-flags-billing-guide",
+      title: "Vercel 11 月末更新实战：Workflow SDK 5.8 升级、Flags 免密钥、Pro 构建计费与 PrivateLink",
+      date: "2026-12-01",
+      category: "云端部署",
+      readTime: "10 分钟",
+      excerpt: "Vercel 在 11 月 24 到 25 日连发七条变更：Workflow SDK 5.8 换新执行引擎（步间开销 p75 从 85ms 降到 7ms）、支持按需删除运行数据、Flags SDK 不再强制 FLAGS_SECRET、既有 Pro 团队的 Standard 构建改按分钟计费、Secure Compute 支持 AWS PrivateLink、AI Gateway 新增 Inkling 2 Mini 并开放给 agent 经 MCP 管理。这篇按「先看账单、再升级 SDK、最后改架构」的顺序，把每条变更对应到具体动作。",
+      tags: ["Vercel", "Workflow SDK", "Flags SDK", "AI Gateway", "PrivateLink", "成本优化"],
+      featured: false,
+      intro: [
+        "平台方的更新日志一次来七条，最常见的处理方式是全部收藏然后忘掉。但其中至少有一条会改变这个月的账单，有一条会让明年的合规审计好过很多，还有一条能让 agent 的回合快上一个数量级。",
+        "这篇把 Vercel 11 月末的七条变更按影响分成三组：钱、升级、架构，每组给出能立刻执行的动作与验证方法。"
+      ],
+      audience: [
+        "在 Vercel 上部署应用的独立开发者与小团队",
+        "负责云成本与合规的工程负责人",
+        "用 Workflow SDK 或 AI Gateway 搭 agent 工作流的开发者"
+      ],
+      format: [
+        "按「账单 → SDK 升级 → 架构选项 → 验证」组织，所有数字取自 Vercel Changelog 原文",
+        "每条变更配一个可以在当天完成的小动作，不追求一次全改"
+      ],
+      roadmap: [
+        "打开 Usage 页记录当前构建分钟基线",
+        "升级 workflow 到 5.8.0 并确认步骤幂等",
+        "用 deleteRuns 清理一次含敏感数据的旧运行",
+        "评估 Flags SDK 是否切到托管密钥",
+        "按需配置 Secure Compute 的 PrivateLink 端点",
+        "用虚拟模型 ID 接入 Inkling 2 Mini",
+        "逐项验证并记录",
+        "整理变更记录"
+      ],
+      officialLinks: [
+        { label: "Workflow SDK 5.8 新引擎", url: "https://vercel.com/changelog/workflows-speculative-execution", note: "基准数据、升级方式与 WORKFLOW_SPEC_VERSION 说明" },
+        { label: "按需删除运行数据", url: "https://vercel.com/changelog/delete-run-data-workflow-sdk", note: "deleteRuns 接口、CLI 与保留策略的分工" },
+        { label: "Flags SDK 无需 FLAGS_SECRET", url: "https://vercel.com/changelog/flags-sdk-now-works-on-vercel-without-flags-secret", note: "迁移条件与预计算的例外" },
+        { label: "既有 Pro 团队构建计费", url: "https://vercel.com/changelog/standard-builds-for-existing-pro-teams-have-moved-to-usage-based-billing", note: "每分钟 0.014 美元与用量额度" },
+        { label: "Secure Compute 支持 AWS PrivateLink", url: "https://vercel.com/changelog/aws-privatelink-endpoints-are-now-available-on-secure-compute", note: "配置入口与定价" },
+        { label: "Inkling 2 Mini 上线 AI Gateway", url: "https://vercel.com/changelog/inkling-2-mini-now-available-on-ai-gateway", note: "参数规模、上下文与调用方式" },
+        { label: "agent 经 Vercel MCP 管理 AI Gateway", url: "https://vercel.com/changelog/agents-can-now-manage-ai-gateway-through-vercel-mcp", note: "虚拟模型、路由规则与预算" }
+      ],
+      curatedLinks: [
+        "Workflow SDK 5.8：步间开销 p75 85ms 降到 7ms，256 步扇出的步外函数时间 1,446 秒降到 105 秒；旧运行继续在旧版本上跑完",
+        "运行数据删除：删除输入、输出、hook 载荷与错误轨迹，保留元数据；只对已完成的运行生效，需 5.7.0 以上",
+        "Flags SDK 4.5.0：已有项目只要环境变量还在就按旧方式工作；不带密钥的预计算编码只在创建它的部署中有效",
+        "Pro 构建计费：Standard 构建每分钟 0.014 美元，月度用量额度可抵扣，对团队内所有项目生效",
+        "PrivateLink 定价：每个网络含 1 个端点，额外每个每月 30 美元，传输每 GB 0.04 美元"
+      ],
+      downloadIdeas: [
+        "做一张 Vercel 月成本拆解表：函数、构建、带宽、PrivateLink 端点与流量分别列",
+        "准备一页 Workflow 升级检查单：版本、幂等性、重试语义、回滚开关 WORKFLOW_SPEC_VERSION=8"
+      ],
+      extraSections: [
+        {
+          title: "一、七条变更一句话各是什么",
+          items: [
+            "Workflow SDK 5.8 换新引擎，步间延迟降一个数量级，agent 回合更快、算力更省",
+            "Workflow SDK 支持按需删除运行数据，输入输出与错误轨迹一次清掉，元数据保留",
+            "Flags SDK 4.5.0 在 Vercel 上不再需要 FLAGS_SECRET，发现、覆盖与预计算改用平台托管密钥",
+            "既有 Pro 团队不再包含 Standard 构建位，Standard 构建按每分钟 0.014 美元计费",
+            "Secure Compute 可以在仪表盘直接管理 AWS PrivateLink 端点，Functions 与 Sandbox 走私有网络",
+            "AI Gateway 新增 Thinking Machines 的 Inkling 2 Mini，26.4B 总参数、1M 上下文",
+            "agent 可以经 Vercel MCP 管理 AI Gateway 的虚拟模型、路由规则与支出预算"
+          ]
+        },
+        {
+          title: "二、先看账单：Pro 构建计费怎么算",
+          items: [
+            "打开团队的 Usage 页，找到构建部分，记录过去一个月的 Standard 构建分钟数",
+            "用分钟数乘以 0.014 美元得到新增成本，再看月度用量额度能抵扣多少",
+            "这是 11 月 17 日「新建团队不再赠送构建位」的延伸，老团队现在也纳入同一套计费",
+            "降本的三条路：给 monorepo 加构建缓存、关掉非必要分支的预览部署、把重构建拆成并行任务",
+            "设置预算告警，构建分钟是最容易被忽视的线性增长项"
+          ]
+        },
+        {
+          title: "三、Workflow SDK 5.8 升级步骤",
+          items: [
+            "确认当前版本：4.x 要先按官方升级指南升到 5，5.x 直接升到 5.8.0",
+            "升级前检查每个步骤的幂等性，新引擎的推测执行会放大不幂等步骤的副作用",
+            "升级后新建的运行默认走新引擎，已启动的旧运行会安全地在旧版本上跑完，不需要停机",
+            "想暂时保留旧引擎，设置环境变量 WORKFLOW_SPEC_VERSION=8",
+            "用官方基准里的三个场景自测：多步串行、大规模扇出、五回合 agent 循环，对比升级前后的耗时与函数时间",
+            "关注恢复时延：空闲 1 秒后恢复从 425ms 降到 184ms，对交互式 agent 的体感影响明显"
+          ]
+        },
+        {
+          title: "四、运行数据删除与保留策略的分工",
+          items: [
+            "按需删除解决的是「这一批运行的载荷现在就要清」：合规请求、用户删除权、误传的敏感数据",
+            "删除范围是输入、输出、hook 载荷与错误轨迹，运行本身仍可在可观测性里看到",
+            "三种入口：仪表盘、CLI 的 workflow delete 命令、代码里的 getRun(runId).delete() 或 deleteRuns 批量最多 100 个",
+            "进行中的运行会被跳过并继续执行，不要指望用它来中断任务",
+            "想在运行结束后自动清除载荷，用保留策略，而不是写定时任务去删"
+          ]
+        },
+        {
+          title: "五、Flags SDK 免密钥迁移的三个坑",
+          items: [
+            "坑一：升级到 4.5.0 不等于自动切换，只要环境变量还在或代码里显式传了密钥，就还是旧方式",
+            "坑二：不带密钥生成的预计算编码只在创建它的那个部署中有效，需要跨部署的预计算或预构建部署仍要用密钥",
+            "坑三：用了构建缓存的要按预计算文档调整配置，否则开关值会被缓存成旧状态",
+            "只给预计算用密钥的场景，可以单独设置 FLAGS_PRECOMPUTE_SECRET，其他功能继续用托管密钥",
+            "本地开发用 vercel env pull 拉取系统环境变量，不要把生产密钥复制到本地"
+          ]
+        },
+        {
+          title: "六、PrivateLink：什么时候值得开",
+          items: [
+            "适用场景：Functions、Sandbox 或 builds 需要访问 RDS、Aurora、Redshift、Snowflake、MongoDB Atlas 或 NLB 后的内部服务，且不想走公网",
+            "前提是后端已经作为 AWS PrivateLink 端点服务发布，Vercel 这边只是消费方",
+            "端点位于团队的专用 VPC、使用该网络的 AWS 区域，由已连接的项目环境共享，不需要每个项目配一次",
+            "入口在 Team Settings → Networking → Secure Compute 网络 → PrivateLink 标签 → Add Endpoint",
+            "算成本：每个网络含 1 个端点，额外每个每月 30 美元，传输每 GB 0.04 美元，跨区流量要单独评估",
+            "这是 Enterprise 套餐 Secure Compute 的能力，其他套餐先看是否有替代方案"
+          ]
+        },
+        {
+          title: "七、AI Gateway：虚拟模型与 Inkling 2 Mini 的用法",
+          items: [
+            "虚拟模型是保存好设置的模型 ID，客户端只认这个 ID，换模型或改零数据保留等设置不必改客户端或重新部署",
+            "通过 Vercel MCP 可以让 agent 用自然语言创建虚拟模型、配置团队级路由规则、设置团队与项目的支出预算",
+            " Inkling 2 Mini 的模型名是 thinkingmachines/inkling-2-mini，每 token 激活 3.4B 参数，1M 上下文，推理强度从 none 到 max 可调",
+            "它最擅长长时间运行的 agent 任务，适合放在需要长会话、长文档但又对成本敏感的环节",
+            "要在 Claude Code、Codex、Cursor 里用，安装最新 Vercel CLI 后运行 npx vercel ai-gateway setup 再选择模型",
+            "AI Gateway 按供应商原价透传、不收平台费，BYOK 请求也一样"
+          ]
+        },
+        {
+          title: "八、验证清单：升级后逐项确认",
+          items: [
+            "Usage 页能看到 Standard 构建分钟的明细，预算告警已开启",
+            "新运行的步间开销明显下降，旧运行正常跑完没有报错",
+            "用 deleteRuns 删一个测试运行，确认可观测性里元数据仍在、载荷已清",
+            "Flags Explorer 在没有 FLAGS_SECRET 的预览部署上能正常发现与覆盖开关",
+            "PrivateLink 端点状态为可用，函数能连到私有数据库",
+            "虚拟模型 ID 在客户端可调用，预算上限已设置"
+          ]
+        },
+        {
+          title: "九、常见误区",
+          items: [
+            "「升级 SDK 就能拿到所有提升」：不幂等的步骤在新引擎下风险更高，先改代码再升级",
+            "「删了运行数据就等于删了记录」：元数据会保留，合规口径要写清楚",
+            "「Flags 不需要密钥了就把环境变量删掉」：需要跨部署的预计算会失效，先看文档",
+            "「PrivateLink 是免费的」：端点与流量都计费，跨区尤其贵",
+            "「构建计费只影响新团队」：这次覆盖的就是既有 Pro 团队"
+          ]
+        },
+        {
+          title: "十、复盘与记录",
+          items: [
+            "把七条变更按「已处理、待排期、不适用」三类记入团队的变更日志",
+            "记录升级前后的耗时与函数时间，作为下次平台更新的对比基线",
+            "把运行数据删除与保留策略的分工写进数据治理文档",
+            "评估 PrivateLink 的成本与收益，列出去留的判断依据",
+            "关注 Vercel Changelog 的后续条目，新引擎与 Flags 托管密钥可能还有补充说明"
+          ]
+        }
+      ]
+    },
+    {
+      id: "github-december-2026-deadlines-checklist",
+      title: "GitHub 12 月生效变更清单：通知迁移、用量报表、pull_request_target 拦截、模型下线与 OAuth 回调",
+      date: "2026-12-01",
+      category: "开发工具",
+      readTime: "10 分钟",
+      excerpt: "GitHub 在 12 月有一串集中生效的变更：12 月 1 日通知逻辑分批迁移与用量报表新增 user_id 列，12 月 2 日公开仓库默认拦截 pull_request_target，12 月 14 日六个 Copilot 模型下线，12 月 30 日代码评审计费默认改到组织；再往前还有 2027 年 2 月 1 日 OAuth 回调禁 fragment 与 VS Code 移除 Local harness。这篇按日期排成一张检查清单，每项给出判断是否受影响的方法与对应动作。",
+      tags: ["GitHub", "GitHub Actions", "Copilot", "Deprecation", "变更管理", "OAuth"],
+      featured: false,
+      intro: [
+        "平台变更最贵的不是改代码，而是不知道它已经发生：按列位置解析的报表突然错位、依赖某个触发器的工作流悄悄失败、写死模型名的脚本一夜之间报错。这些在变更日志里都提前几个月写得清清楚楚。",
+        "这篇把 GitHub 12 月前后集中生效的变更按日期排好，每一项都回答三个问题：我受不受影响、怎么判断、做什么。"
+      ],
+      audience: [
+        "维护公开仓库与 GitHub Actions 工作流的开源维护者",
+        "用 Copilot 做日常开发的个人与团队管理员",
+        "依赖 GitHub 用量报表或 OAuth 登录做内部系统的工程师"
+      ],
+      format: [
+        "按生效日期排列，每项给出判断方法与动作，所有日期与规则取自 GitHub Changelog 原文",
+        "只列已经公告的变更，不做推测；未公告具体日期的标注「另行通知」"
+      ],
+      roadmap: [
+        "列出自己负责的公开仓库与工作流",
+        "在 Insights 查会被拦截的 pull_request_target 运行",
+        "检查用量报表脚本是否按列名取值",
+        "检查通知过滤规则对 reason 字段的依赖",
+        "清理写死模型名的脚本与配置",
+        "确认 Copilot 代码评审计费方式已显式选择",
+        "排查 GitHub App 与 OAuth App 的回调地址",
+        "把 2027 年 2 月的两项写入日历"
+      ],
+      officialLinks: [
+        { label: "通知行为变更（12 月 1 日起）", url: "https://github.blog/changelog/2026-11-24-more-predictable-notifications-on-github-com/", note: "分批迁移、订阅规则与通知原因优先级" },
+        { label: "用量报表新增 user_id 列（12 月 1 日起）", url: "https://github.blog/changelog/2026-11-23-usage-reports-will-include-a-user-id-column-starting-december-1/", note: "涉及的三类报表与列位移说明" },
+        { label: "pull_request_target 默认拦截（12 月 2 日起）", url: "https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/", note: "范围、brownout 与准备步骤" },
+        { label: "Copilot 模型 12 月 14 日下线", url: "https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december/", note: "六个模型与建议替代" },
+        { label: "代码评审计费默认改到组织（12 月 30 日起）", url: "https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/", note: "适用对象与例外" },
+        { label: "OAuth 回调禁 fragment（2027 年 2 月 1 日起）", url: "https://github.blog/changelog/2026-11-30-deprecating-redirect-uri-fragments-for-oauth-and-github-apps/", note: "RFC 6749 合规与排查方法" },
+        { label: "VS Code 移除 Local harness（2027 年 2 月）", url: "https://github.blog/changelog/2026-11-16-vs-code-retires-the-local-harness-in-february-2027/", note: "迁移步骤与管理员例外" }
+      ],
+      curatedLinks: [
+        "12 月 1 日：通知逻辑用约一周分批迁移，常规操作不再自动重订阅；用量报表 username 右侧新增 user_id，之后所有列右移一位",
+        "12 月 2 日：公开仓库默认拦截 pull_request_target，私有与内部仓库、GHES 不受影响；事件策略可按工作流文件精确放行",
+        "12 月 14 日：Claude Fable 5、Claude Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6、Kimi K3 在全部 Copilot 体验中下线",
+        "12 月 30 日：未选择代码评审计费方式的组织统一计到组织账，未启用付费用量等情况自动设为 Member",
+        "2027 年 2 月 1 日：带 fragment 的 redirect_uri 被拒绝；2 月内 VS Code 移除 Local harness，临时例外设置一并失效"
+      ],
+      downloadIdeas: [
+        "做一张「GitHub 变更日历」：日期、变更、是否受影响、动作、负责人",
+        "准备一页报表解析改造清单：涉及报表、解析方式、是否按列名取值、校验规则"
+      ],
+      extraSections: [
+        {
+          title: "一、把日期排成时间线",
+          items: [
+            "12 月 1 日：通知逻辑开始分批迁移；用量报表新增 user_id 列",
+            "12 月 2 日：公开仓库默认拦截 pull_request_target 事件",
+            "12 月 8 日：Dependabot 对过去一年无活动的仓库暂停告警（归档不删除）；Actions 结束 ARM32 Linux 与 Windows 作业支持",
+            "12 月 14 日：六个 Copilot 模型在全部体验中下线",
+            "12 月 30 日：未显式选择代码评审计费方式的组织，评审统一计到组织账",
+            "2027 年 1 月：以上线后的实际表现为准，复查 12 月的改动是否产生副作用",
+            "2027 年 2 月 1 日：GitHub 拒绝带 fragment 的 OAuth redirect_uri；同月 VS Code 移除 Local harness"
+          ]
+        },
+        {
+          title: "二、12 月 1 日：通知迁移与用量报表列",
+          items: [
+            "通知：手动取消订阅后，评论、提交评审、改变线程状态、合并队列活动不再把你重新订阅，只有被提及、被指派、被请求评审才会",
+            "Subscriptions 页面只列手动订阅的线程，其余到收件箱管理；收件箱与邮件页脚的原因改为固定优先级：提及、团队提及、指派、请求评审、评论、手动、作者、状态变更、订阅",
+            "迁移用约一周分批进行，不同用户可能看到不同表现，不需要手动操作",
+            "用量报表：包含 username 列的详细用量、AI 用量、高级请求用量报表（含 REST API 导出）在 username 右侧新增 user_id，之后所有列右移一位，汇总报表不变",
+            "按列位置解析的脚本会直接错位；改成按表头名称取值，并在解析后校验列数与关键字段"
+          ]
+        },
+        {
+          title: "三、12 月 2 日：pull_request_target 默认拦截",
+          items: [
+            "原因：pull_request_target 运行在 base 仓库上下文中并持有其 secrets，若执行来自 fork 的代码就会泄露密钥，Pwn Request 类攻击是 Actions 中最常被利用的问题之一",
+            "范围：github.com 的 Free、Team、Enterprise Cloud 公开仓库，且只影响没有自建事件策略的仓库；私有、内部仓库与 GHES 不受影响",
+            "默认规则先以评估模式运行，Insights 里能看到哪些运行会被拦截；11 月 9 日与 16 日 16:00–18:00 UTC 的两次 brownout 已经验证过一轮",
+            "多数场景改用 pull_request：只读 GITHUB_TOKEN、fork 需审批、运行合并分支，不需要 secrets",
+            "确实需要 base 上下文的（打标签、带凭据的状态上报）在事件策略里按工作流文件精确放行，保持最小权限，不检出或执行来自 fork 的代码",
+            "不要为了让面板变绿而全局放行，这等于把默认保护关掉"
+          ]
+        },
+        {
+          title: "四、12 月 14 日：六个 Copilot 模型下线",
+          items: [
+            "下线清单与建议替代：Claude Fable 5 换 Fable 5.2，Claude Haiku 4.5 换 Haiku 5.5，Gemini 3.8 Flash 换 Gemini 4 Hydrogen，Gemini 4 Argon 换 Gemini 4 Carbon，Grok 4.6 换 Grok 4.7，Kimi K3 替代待公布",
+            "范围是全部 Copilot 体验：Chat、内联编辑、ask 与 agent 模式、代码补全",
+            "Claude Haiku 4.5 对个人年度订阅用户继续可用，不在此次下线范围内",
+            "默认模型启用下，Enterprise 与 Business 用户的替代模型自动启用，除非管理员关闭了全局默认或显式禁用",
+            "写死模型名的脚本、agent 配置与 IDE 设置要改成「跟随最新」或启动时读取可用模型列表",
+            "11 月 30 日 Claude Opus 4.8 (fast) 已经因 Anthropic 结束访问而单独下线，原理相同，可以一起处理"
+          ]
+        },
+        {
+          title: "五、12 月 30 日：代码评审计费归属",
+          items: [
+            "如果组织或企业没有为持有 Copilot 许可证的成员选择代码评审计费方式，评审将计到拥有仓库的组织账上，而不是消耗成员个人额度",
+            "适用 Copilot Business 与 Copilot Enterprise；已选择 Member 或 Organization 的保持原设置",
+            "未启用 AI Credits 付费用量、存在账单锁定或没有可计费客户的账号会被自动设为 Member",
+            "组织计费需要启用 AI Credits 付费用量，可能提高组织支出，要提前和财务对口径",
+            "企业统一管理时由企业所有者做选择，组织层面的设置会被覆盖"
+          ]
+        },
+        {
+          title: "六、2027 年 2 月 1 日：OAuth 回调禁 fragment",
+          items: [
+            "GitHub 将拒绝 redirect_uri 中含 URL fragment（# 及之后）的授权请求，GitHub App 与 OAuth App 都受影响",
+            "带 fragment 的回调地址不在 OAuth 2.0 规范（RFC 6749 第 3.1.2.3 节）内，且 fragment 可能被用来截获授权码或令牌",
+            "强制执行后不能再注册或使用带 fragment 的 redirect URI；此前应用设置页会显示警告，登录用户会看到提示",
+            "排查方法：逐个打开 App 设置，看 Callback URL 是否含 #；测试环境与旧集成最容易漏",
+            "改法：回调地址只留路径，把状态放进 state 参数，由后端再重定向到前端路由",
+            "适用于 github.com 的 Free、Team 与 Enterprise Cloud，不适用于 GHES"
+          ]
+        },
+        {
+          title: "七、2027 年 2 月：VS Code 移除 Local harness",
+          items: [
+            "VS Code 1.146 已弃用 Copilot agent 会话的 Local harness，2027 年 2 月移除；替代的 Microsoft Copilot harness 自 1.143 起为新会话默认",
+            "Copilot harness 与 Copilot CLI、GitHub Copilot app 共享运行时，支持 Fusion 选模型、辅助权限、connectors 与 canvases，管理员可强制运行时权限与沙箱",
+            "文件不会上云，Copilot Free 等套餐继续可用，但新功能只进 Copilot harness",
+            "要做的事：新建会话时在 Session Target 选 Copilot；2 月前检查自定义项兼容性，切换不会自动转换所有自定义",
+            "管理员检查 vscode.temporaryDefaultToLocalHarness 例外，该设置会随 Local harness 一起移除，保留它没用",
+            "自己接本地模型或 BYOK 的工作流要尽早验证，官方指引没给出无 GitHub 登录场景的稳定路径"
+          ]
+        },
+        {
+          title: "八、一张可执行的检查清单",
+          items: [
+            "今天：在 Insights 查公开仓库会被拦截的 pull_request_target 运行，决定改触发器还是写放行策略",
+            "今天：跑一遍用量报表解析脚本，确认按列名取值并校验列数",
+            "本周：检查收件箱过滤器、邮件规则与脚本对通知 reason 的依赖，改为按事件与仓库组合匹配",
+            "本周：全局搜索写死的模型名，改成跟随最新或动态读取",
+            "12 月 30 日前：在组织设置里显式选择代码评审计费方式，并核对预算",
+            "12 月内：逐个排查 GitHub App 与 OAuth App 的回调地址，去掉 fragment",
+            "12 月内：把日常 Copilot 任务切到 Copilot harness 跑一遍，记录阻断点",
+            "把以上事项按负责人写进日历，设好提醒"
+          ]
+        },
+        {
+          title: "九、常见误区",
+          items: [
+            "「我们是私有仓库，不受影响」：通知迁移、报表列、模型下线与计费变更不分公开私有",
+            "「brownout 过了没事就行」：brownout 只覆盖两个两小时窗口，评估模式下的警告容易被忽略",
+            "「模型下线会自动换成替代」：只在默认模型启用策略下自动，写死模型名的脚本仍会失败",
+            "「回调地址是我自己填的，肯定没问题」：很多 fragment 是前端路由库自动加的，要实际看设置页",
+            "「计费默认改到组织更省事」：它只是换了付款方，成本还在，而且需要先启用付费用量"
+          ]
+        },
+        {
+          title: "十、复盘与记录",
+          items: [
+            "把每一项的判断结论与动作记入变更日历，包括「不适用」的结论",
+            "记录受影响的工作流、脚本与配置，形成团队的平台变更清单",
+            "复盘从公告到处理的平均时长，目标是公告当天就能给出是否受影响的判断",
+            "把「按名称取值、不写死模型名、回调不带 fragment」写进团队规范",
+            "订阅 GitHub Changelog 与 Vercel Changelog 的 RSS，每月固定过一遍 Retired 类目"
+          ]
+        }
+      ]
+    },
+    {
+      id: "guokao-kaohou-shengkao-jieti-qingdan",
+      title: "国考考后到省考考前：1 月查成绩、面试准备与 12 月 6 日省考最后五天的两条线",
+      date: "2026-12-01",
+      category: "考公",
+      readTime: "9 分钟",
+      excerpt: "2027 国考公共科目笔试 11 月 29 日已结束，官方公告写明 2027 年 1 月登录专题网站查询笔试成绩与合格分数线，具体时间另行通知；广东省考准考证 12 月 2 日 9:00 开放下载，笔试 12 月 6 日举行。这篇把接下来一个月拆成两条线：国考线等成绩、备面试、保管好准考证号；省考线打印准考证、踩点、按 14:00 行测与 16:15 申论的时段调整作息。",
+      tags: ["国考", "广东省考", "成绩查询", "面试准备", "准考证", "考前冲刺"],
+      featured: false,
+      intro: [
+        "国考笔试结束的那天下午，很多人会有一种「终于结束了」的松弛感，但对同时报了省考的人来说，五天后就是第二场。两条线并行时最怕的不是累，而是把两条线的事情混在一起做。",
+        "这篇按时间顺序拆成国考线与省考线：国考线在成绩出来前能做的准备其实不多但很关键，省考线则是一份考前五天的执行清单。"
+      ],
+      audience: [
+        "同时报考 2027 国考与广东省考的考生",
+        "国考结束后想提前了解面试与后续流程的人",
+        "需要在五天内安排准考证、踩点与冲刺节奏的省考考生"
+      ],
+      format: [
+        "所有时间与规则取自国家公务员局公告、广东官方入口与央视新闻转载的考前提醒，未公布的事项标注「另行通知」",
+        "按两条时间线组织，每条给出当天就能做的动作，不写空泛的心态建议"
+      ],
+      roadmap: [
+        "保存好国考准考证号与身份证信息",
+        "确认省考准考证下载入口与时间",
+        "12 月 2 日下载并打印多份准考证",
+        "核对考点、规划路线并踩点",
+        "按行测与申论的考试时段调整作息",
+        "整理两条线的时间表与提醒",
+        "国考线准备面试的通用材料",
+        "考后复盘"
+      ],
+      officialLinks: [
+        { label: "国家公务员局 2027 年度考试录用公务员专题网站", url: "http://bm.scs.gov.cn/kl2027", note: "成绩查询、合格分数线与后续公告的发布入口" },
+        { label: "广东省公务员考试录用管理系统", url: "https://ggfw.hrss.gd.gov.cn/gwyks/index.do", note: "准考证下载与成绩查询" },
+        { label: "广东人事考试网", url: "https://rsks.gd.gov.cn/", note: "省考公告与考务安排" },
+        { label: "广东组织工作网", url: "https://www.gdzz.gov.cn/", note: "招录公告与政策文件" }
+      ],
+      curatedLinks: [
+        "国考成绩：2027 年 1 月登录专题网站查询笔试成绩与合格分数线，具体时间另行通知；需要身份证号与准考证号",
+        "成绩合成：一般职位行测、申论各占 50%；公安类 40%、30%、30%；金融监管与证监会 25%、25%、50%；非通用语 25%、25%、50%",
+        "成绩单：本次考试不下发成绩单，确需证明的可在 2027 年 2 月 28 日前向省级考试机构申请",
+        "省考：准考证 12 月 2 日 9:00 开放下载；笔试 12 月 6 日，行测 14:00–15:30，申论 16:15–18:45，招录 10293 名",
+        "国考规模：2027 年度计划招录 3.57 万人，较上年度减少约 2400 人，2.69 万个计划补充到县区级及以下"
+      ],
+      downloadIdeas: [
+        "做一张两条线时间表：国考查成绩、面试准备节点与省考准考证、踩点、笔试时间并列",
+        "准备一份考前物品清单：准考证多份、身份证、文具、路线截图、考点注意事项"
+      ],
+      extraSections: [
+        {
+          title: "一、两条时间线：国考线与省考线",
+          items: [
+            "国考线：11 月 29 日公共科目笔试已结束，2027 年 1 月查成绩与合格分数线，面试、体检、考察由各招录机关按公告安排",
+            "省考线：12 月 2 日 9:00 开放准考证下载，12 月 6 日笔试，行测 14:00–15:30、申论 16:15–18:45",
+            "两条线在 12 月的第一周完全重叠：省考冲刺的同时，国考线能做的只有保存信息与准备通用材料",
+            "把两条线写在同一张时间表上，比记在脑子里可靠得多",
+            "国考面试的具体时间以专题网站与招录机关通知为准，公告里没有给出月份"
+          ]
+        },
+        {
+          title: "二、国考线：查成绩前要准备什么",
+          items: [
+            "保存好准考证号与身份证信息，查成绩需要这两项；准考证电子版也留一份",
+            "记下专题网站地址 bm.scs.gov.cn/kl2027，1 月的成绩查询与合格分数线都从这里进入",
+            "了解合成规则：一般职位行测与申论各占 50%；公安机关人民警察职位按 40%、30%、30% 合成行测、申论与专业科目",
+            "金融监管总局、证监会职位按行测 25%、申论 25%、专业科目 50% 合成；8 个非通用语职位的外语水平测试占 50%",
+            "本次考试不下发成绩单，确实需要成绩证明的，可在 2027 年 2 月 28 日前向省级考试机构申请",
+            "关注专题网站的通知，具体查分时间「另行通知」，不要相信任何预测日期"
+          ]
+        },
+        {
+          title: "三、国考线：成绩出来后的三种情况",
+          items: [
+            "超过合格分数线且排名靠前：按招录机关通知进入面试，准备资格复审材料",
+            "过了分数线但排名不理想：关注调剂公告，国考通常会在成绩公布后发布调剂职位",
+            "未过分数线：把重心完全转到省考线，国考线的材料留到下一年复用",
+            "合格分数线由中央公务员主管部门确定，对西部地区、艰苦边远地区、基层职位与特殊专业职位会适当倾斜",
+            "无论哪种情况，成绩公布当天先截图保存，避免后续查询通道变化"
+          ]
+        },
+        {
+          title: "四、国考线：面试的通用准备",
+          items: [
+            "面试由各招录机关组织，形式、时间与地点以招录机关公告为准，公告里只写「另行通知」",
+            "可以提前准备的是通用材料：学历学位证书、报名时填写的经历证明、获奖与资格证书",
+            "面试考察的核心是表达与逻辑，日常练习可以用省考申论的答题思路做口头复述",
+            "不要因为等成绩而中断练习，省考结束后再启动会更从容",
+            "留意招录机关的电话与短信，保持报名时填写的手机号畅通"
+          ]
+        },
+        {
+          title: "五、省考线：12 月 2 日起打印准考证",
+          items: [
+            "12 月 2 日 9:00 起登录广东省公务员考试录用管理系统下载准考证，不要拖到最后一天",
+            "打印至少三份：一份随身、一份放包里、一份放家里，并保存 PDF 版本",
+            "核对准考证上的考点名称、地址、考场号与座位号，有疑问立即联系考务部门",
+            "仔细阅读准考证上的考场规则与注意事项，入场时间等要求以准考证为准",
+            "把考点地址复制到地图里看路线，提前判断需要多长时间",
+            "顺手核对身份证是否在有效期内，临期证件尽早补办"
+          ]
+        },
+        {
+          title: "六、省考线：考前五天的复盘节奏",
+          items: [
+            "12 月 2 日：下载准考证、核对信息、规划路线",
+            "12 月 3 日：按模块整理错题，只看高频易错点，不再开新题",
+            "12 月 4 日：行测做一套完整限时练习，按 14:00–15:30 的时段进行",
+            "12 月 5 日：申论做一套限时练习，按 16:15–18:45 的时段进行，并到大纲级的复盘",
+            "考前一晚：准备物品、早点休息，不再刷题",
+            "每天的复盘只记三件事：错因、时间分配、明天要改的一个动作"
+          ]
+        },
+        {
+          title: "七、省考线：12 月 6 日当天的时段安排",
+          items: [
+            "上午：留足到达考点的时间，提前到场熟悉环境，避免临考奔跑",
+            "14:00–15:30 行测：先做有把握的模块，数量关系一类难题果断跳过，留出涂卡时间",
+            "15:30–16:15 的间隙：休息、补水、不要再对答案",
+            "16:15–18:45 申论：先花几分钟通读材料与题目，再分配写作时间，留出检查",
+            "考试结束后不讨论答案，把注意力放到下一条线上",
+            "具体入场与离场规则以准考证为准，不同考点可能不同"
+          ]
+        },
+        {
+          title: "八、两条线并行时的精力分配",
+          items: [
+            "12 月 6 日之前，省考线优先，国考线只做「保存信息」这类零成本动作",
+            "12 月 6 日之后到 1 月成绩公布前，把面试通用材料准备好，同时休息调整",
+            "1 月成绩公布后，根据结果重新分配：进面则面试优先，否则全力省考后续环节",
+            "两条线的复习内容有重叠：申论的答题结构与面试的表达逻辑可以互相迁移",
+            "给自己留出至少两天的完全休息，连续作战的边际收益下降很快"
+          ]
+        },
+        {
+          title: "九、常见误区",
+          items: [
+            "「准考证明天再打」：下载通道开放首日与最后一天最容易拥堵，首日就打",
+            "「国考考完就等成绩」：面试材料可以提前准备，成绩公布后再准备会很仓促",
+            "「省考只考行测」：申论 16:15 开始，作息要按下午的时段调整",
+            "「考完对答案」：对答案不影响成绩，只会影响下一场的心态",
+            "「查分时间网上有预测」：公告写的是另行通知，只认专题网站"
+          ]
+        },
+        {
+          title: "十、复盘与记录",
+          items: [
+            "把两条线的关键日期写进日历并设提醒，特别是 12 月 2 日与 12 月 6 日",
+            "考后记录每场的时间分配与失误点，为下一次考试或面试复盘留依据",
+            "把准考证、身份证与成绩截图归档到一个文件夹，后续资格复审会用到",
+            "省考结束后整理一次面试通用材料，无论哪条线进面都能直接用",
+            "关注专题网站与广东官方入口的公告，所有时间以官方发布为准"
+          ]
+        }
+      ]
+    },
+    {
       id: "mitel-micollab-kev-emergency-guide",
       title: "Mitel MiCollab 五连漏洞应急：暴露面盘点、升级顺序与验证清单",
       date: "2026-11-28",
@@ -13555,6 +14344,186 @@ git push origin main`,
   ],
   hotspots: [
     {
+      date: "2026-11-30",
+      tag: "安全",
+      title: "GitHub 2027 年 2 月起拒绝带 fragment 的 OAuth 回调地址：GitHub App 与 OAuth App 都要排查",
+      summary: "GitHub 宣布从 2027 年 2 月 1 日起，拒绝 redirect_uri 中包含 URL fragment（# 及之后部分）的 OAuth 授权请求。带 fragment 的回调地址不属于 OAuth 2.0 规范（RFC 6749 第 3.1.2.3 节），而且 fragment 可能被用来在重定向过程中截获授权码或令牌。凡是 GitHub App 或 OAuth App 注册的 Callback URL 含 # 的都受影响；强制执行后开发者将无法再注册或使用带 fragment 的 redirect URI。在此之前，应用设置页会显示警告，通过该应用登录的用户也会看到提示。适用于 github.com 的 Free、Team 与 Enterprise Cloud，不适用于 GHES。",
+      why: "为什么值得关注：留给你两个月的窗口。把前端路由（比如 #/callback）直接写进回调地址是常见写法，届时会直接登录失败。改法是回调地址只留路径，把状态放到 state 参数，由后端再重定向到前端路由；同时检查所有环境的 App 设置，测试环境最容易漏。",
+      sourceLabel: "GitHub Changelog",
+      sourceUrl: "https://github.blog/changelog/2026-11-30-deprecating-redirect-uri-fragments-for-oauth-and-github-apps/",
+      articleIdea: "已扩写为教程《GitHub 12 月生效变更清单》"
+    },
+    {
+      date: "2026-11-30",
+      tag: "Copilot",
+      title: "Claude Opus 4.8 (fast) 在 Copilot 全线弃用：Anthropic 结束该模型访问，改用最新 Opus",
+      summary: "从 2026 年 11 月 30 日起，GitHub Copilot 在所有体验（Copilot Chat、内联编辑、ask 与 agent 模式、代码补全）中弃用 Claude Opus 4.8 (fast)，原因是 Anthropic 决定结束该模型的访问。模型选择器里已经找不到它，官方给出的替代是「最新的 Claude Opus 模型」。在默认模型启用策略下，Copilot Enterprise 与 Business 用户的替代模型会自动启用，除非管理员关闭了全局默认或显式禁用；被弃用的模型无需手动移除。这是 11 月 16 日那批下线之后的又一次单模型下线，12 月 14 日还有一批（Claude Fable 5、Claude Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6、Kimi K3）。",
+      why: "为什么值得关注：把模型名写死在脚本、agent 配置或 IDE 设置里的工作流会直接失效。建议改成「跟随最新」或在启动时读取可用模型列表，并把 12 月 14 日排进检查日历，一次把依赖的模型清单过一遍。",
+      sourceLabel: "GitHub Changelog",
+      sourceUrl: "https://github.blog/changelog/2026-11-30-claude-opus-4-8-fast-deprecated-on-november-30-2026/",
+      articleIdea: "已扩写为教程《GitHub 12 月生效变更清单》"
+    },
+    {
+      date: "2026-11-25",
+      tag: "云端部署",
+      title: "Vercel Workflow SDK 5.8 换新引擎：步间开销 85ms 降到 7ms，256 步扇出少算 14 倍函数时间",
+      summary: "Vercel Workflow SDK 5.8 把工作流跑在重新构建的执行引擎上。官方 5.2.0 对 5.8.0 的基准：步间开销 p75 从 85ms 降到 7ms；包含 102 秒步内工作的中位运行从 3.0 分钟降到 111 秒；256 步并行扇出的附加开销从 13.5 秒降到 2.5 秒，步外函数时间从 1,446 秒降到 105 秒（14 倍）；五回合 agent 循环的附加开销从 3.0 秒降到 0.9 秒；空闲 1 秒后恢复从 425ms 降到 184ms。升级到 workflow@5.8.0 后新运行默认走新引擎，已启动的旧运行会继续在旧版本上安全跑完；想继续用旧引擎可设 WORKFLOW_SPEC_VERSION=8；还在 4.x 的要先按升级指南升到 v5。官方建议步骤尽量写成幂等以充分受益。",
+      why: "为什么值得关注：这些数字直接对应持久化 agent 的回合时延和算力账单。升级前先确认每个步骤的幂等与重试语义，新引擎的推测执行会把不幂等的步骤副作用放大。",
+      sourceLabel: "Vercel Changelog",
+      sourceUrl: "https://vercel.com/changelog/workflows-speculative-execution",
+      articleIdea: "已扩写为教程《Vercel 11 月末更新实战》"
+    },
+    {
+      date: "2026-11-25",
+      tag: "云端部署",
+      title: "Vercel 既有 Pro 团队也改按构建分钟计费：Standard 构建每分钟 0.014 美元",
+      summary: "从 11 月 25 日的公告起，既有 Pro 团队不再包含 Standard 构建位，Standard 构建与其他构建机一样纳入按用量计费：每构建分钟 0.014 美元，月度用量额度可以抵扣构建用量，计费对团队内所有项目生效。可以在 Usage 页查看团队包含的与 Standard 的构建分钟，在团队设置或项目设置里选择构建机。这是 11 月 17 日「新建团队不再赠送 Standard 构建位」的延伸，现在覆盖到了老团队。",
+      why: "为什么值得关注：老团队的账单结构变了。先去 Usage 页看过去一个月的构建分钟基线，乘以 0.014 得到新增成本；再决定是拆 monorepo 构建、加缓存，还是把非必要的预览部署关掉，顺手把预算告警打开。",
+      sourceLabel: "Vercel Changelog",
+      sourceUrl: "https://vercel.com/changelog/standard-builds-for-existing-pro-teams-have-moved-to-usage-based-billing",
+      articleIdea: "已扩写为教程《Vercel 11 月末更新实战》"
+    },
+    {
+      date: "2026-11-25",
+      tag: "漏洞预警",
+      title: "Drupal 安装器漏洞 Fail2Install 进入 KEV：未授权重装接管站点，补丁后仍需加固 install.php",
+      summary: "CISA 于 11 月 24 日把 Drupal core 安装器漏洞 CVE-2026-132165（Fail2Install）列入 KEV，修复期限 11 月 27 日。攻击者无需凭据，在特定条件下可对已运行的站点通过 install.php 发起重装，导致站点接管或远程代码执行。NVD 评分 CVSS 3.1 8.1（AV:N/AC:H/PR:N/UI:N），Drupal 自评 20/25 高危，KEV 记录的弱点为 CWE-636。影响 10.6.22 之前、11.0.0 至 11.3.22 之前、11.4.0 至 11.4.13 之前；修复版本 10.6.22、11.3.22、11.4.13。官方在公告中更新：最早 11 月 19 日 19:00 UTC 已出现在野利用；漏洞由 Anthropic 的 OSS Scanner 发现。Web 服务器不能写 settings.php 可缓解部分利用路径，但官方要求升级之外还要加固安装器。11 月 25 日的后续公告 SA-CORE-2026-019（CVE-2026-136716，21/25）指出处于异常或不完整安装状态的站点即使装了前一个补丁仍可能被接管，且正在被利用，要求检查 user 1 账户、重置其密码并核对邮箱。",
+      why: "为什么值得关注：大量 Drupal 站点装完后既没删也没屏蔽 install.php，这是「装完就忘」的典型。今天要做的三件事：升到修复版本、在 Web 服务器层拒绝 /core/install.php、检查 user 1 的邮箱与最近变更。",
+      sourceLabel: "CISA KEV / Drupal.org",
+      sourceUrl: "https://www.drupal.org/sa-core-2026-017",
+      articleIdea: "已扩写为漏洞页第一张卡与教程《Drupal Fail2Install 在野利用应急》"
+    },
+    {
+      date: "2026-11-25",
+      tag: "漏洞预警",
+      title: "Juniper Session Smart Conductor 命令注入进 KEV：特制 salt minion ID 即可以 root 执行命令",
+      summary: "CVE-2026-103406 影响 Juniper Session Smart Conductor 的 AutomatedProvisioner 组件：存在 OS 命令注入（CWE-78），远程攻击者通过特制的 salt minion ID 即可以 root 身份执行任意命令，无需认证。CVSS 3.1 9.8（AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H），CNA 为 Juniper，公告 JSA112183。影响 Conductor 7.0.5 之前、7.1.0 至 7.1.7 之前、7.2.0 至 7.2.3 之前；修复版本 7.0.5、7.1.7、7.2.3。该 CVE 10 月 28 日公开，11 月 25 日进入 KEV、期限 11 月 28 日，KEV 条目同时覆盖 Session Smart Conductor 与 Session Smart Router。",
+      why: "为什么值得关注：自动化开通组件通常只在运维网段可达，但「可达」就等于「无凭据拿 root」。先盘点 Conductor 版本，再把管理面收敛到跳板机，最后按公告升级；升级前检查 salt minion 相关日志里的异常 ID。",
+      sourceLabel: "CISA KEV / Juniper",
+      sourceUrl: "https://supportportal.juniper.net/JSA112183",
+      articleIdea: "已扩写为漏洞页第三张卡"
+    },
+    {
+      date: "2026-11-25",
+      tag: "漏洞预警",
+      title: "Xen Orchestra 空对象令牌绕过认证进 KEV：一个空 JSON 就能以首个令牌所有者登录",
+      summary: "CVE-2026-133469 影响 Xen Orchestra（管理 XCP-ng 与 XenServer 的平台）的 REST 认证：cookie 解析会把 authenticationToken=j:%7B%7D 解成空对象 {}，认证流程把这个对象直接传给令牌提供者而不要求字符串，令牌集合把 {} 当作无条件查询返回首条令牌，只要该令牌未过期就以它的所有者身份完成认证，随后 /rest/v0/users/me/authentication_tokens 路由还能返回可复用的登录令牌 ID。CVSS 3.1 9.8（AV:N/AC:L/PR:N/UI:N），CWE-287 与 CWE-1287；修复版本 6.9.2 与 6.10.1。NVD 标注正在野利用，KEV 11 月 25 日收录、期限 11 月 28 日，CISA 的 SSVC 评估为可自动化利用、技术影响完全。",
+      why: "为什么值得关注：虚拟化管理平台失守等于平台上所有虚拟机失守。当天动作：核对 Xen Orchestra 版本、把 REST 与 API 端口收回内网或 VPN、升级到修复版本并轮换现有认证令牌。",
+      sourceLabel: "CISA KEV / Vates",
+      sourceUrl: "https://docs.vates.tech/security-advisories/advisories/2026/vates-sa-2026-062/",
+      articleIdea: "已扩写为漏洞页第四张卡"
+    },
+    {
+      date: "2026-11-24",
+      tag: "漏洞预警",
+      title: "Optimizely 供应链事件进入 KEV：注册流程缺陷让恶意脚本经 CDN 下发到 178 家机构的网站",
+      summary: "CVE-2026-132224：Optimizely Web Experimentation 的账户注册流程处理不当，攻击者可冒充既有客户用户修改项目的 JavaScript（projectJS），恶意代码随 cdn.optimizely.com 的资源分发到客户网站的访客浏览器。NVD 评分 CVSS 4.0 7.1（高危），CWE-642，并标注为纯托管服务、2026-11-17 之前的版本受影响；KEV 11 月 24 日收录、期限 11 月 27 日。厂商说明：11 月 16 日攻击者利用旧版免费试用注册流程，以客户身份在若干项目的自定义 JavaScript 里加载攻击者服务器上的脚本；Report URI 的统计是 1,611 个片段中 188 个被感染，涉及 178 家机构；首个注入发生在 04:21 UTC，23:11 UTC 全部确认清除。风险最高的是在受影响站点自有表单里输入银行卡信息的访客，iframe 内的支付与 HttpOnly cookie 不受影响，严格 CSP 的站点防护更好。厂商已封堵路径、清除注入代码、终止活跃会话、吊销令牌，并请 Mandiant 做独立调查。",
+      why: "为什么值得关注：这是第三方脚本供应链风险的教科书案例，受影响的不是部署了 Optimizely 的团队，而是所有访问者。每支前端团队都该借此盘点自己页面上的第三方脚本，并把 CSP、SRI 与令牌轮换写进上线检查单。",
+      sourceLabel: "CISA KEV / Optimizely",
+      sourceUrl: "https://www.optimizely.com/field-notes/articles/web-experimentation-security-incident-update",
+      articleIdea: "已扩写为漏洞页第二张卡与教程《Optimizely 供应链事件复盘》"
+    },
+    {
+      date: "2026-11-24",
+      tag: "漏洞预警",
+      title: "停更 18 年的 ASP.NET 防 CSRF 库 Idunno.AntiCsrf 爆反序列化 RCE，无补丁只能替换",
+      summary: "CVE-2026-131914：Idunno.AntiCsrf 在 0.9.1 Beta 及更早版本（ASP.NET 上的双提交 cookie 防 CSRF 库）比对 cookie 与表单字段时反序列化不可信数据，未认证的远程攻击者可通过对象注入执行代码。CVSS 4.0 9.3（E:A），CWE-502，由 Mandiant 披露（MNDT-2026-0048）。该项目自 2008 年 12 月起停止维护，托管在 CodePlex 归档中，没有补丁。KEV 11 月 24 日收录、期限 11 月 27 日。",
+      why: "为什么值得关注：老旧 .NET Framework 项目里这类古董依赖很常见，而且它本身就是一个安全组件，被绕过时更难察觉。动作是在全库搜索该程序集的引用，换成 ASP.NET Core 内置的 antiforgery 或框架自带的 CSRF 防护，同时顺手排查 Machine Key 与 ViewState 相关的反序列化面。",
+      sourceLabel: "CISA KEV / Mandiant",
+      sourceUrl: "https://github.com/mandiant/Vulnerability-Disclosures/blob/master/2026/MNDT-2026-0048.md",
+      articleIdea: "待扩写：旧 .NET 项目的依赖清退"
+    },
+    {
+      date: "2026-11-24",
+      tag: "云端部署",
+      title: "Vercel Secure Compute 支持 AWS PrivateLink 端点：Functions 与 Sandbox 走私有网络连 RDS、Snowflake",
+      summary: "使用 Secure Compute 的 Enterprise 团队现在可以在 Vercel 仪表盘直接创建和管理 AWS PrivateLink 端点。端点位于团队的专用 VPC、使用该网络的 AWS 区域，归网络所有并由已连接的项目环境共享；Vercel Functions、Vercel Sandbox 与连接到该网络的 builds 都可以经 AWS 私有网络访问 AWS 侧后端，前提是后端已经作为 PrivateLink 端点服务发布，例如 RDS、Aurora、Redshift、Snowflake、MongoDB Atlas 以及 Network Load Balancer 后面的内部服务。入口在 Team Settings → Networking → 打开 Secure Compute 网络 → PrivateLink 标签 → Add Endpoint。定价：每个 Secure Compute 网络包含 1 个端点，额外的每个每月 30 美元，PrivateLink 数据传输每 GB 0.04 美元。",
+      why: "为什么值得关注：不用再自己维护 VPC 对等与防火墙规则，Serverless 也能直连私有数据库。做预算时把端点数量与跨区流量算进去，别只看函数的调用费。",
+      sourceLabel: "Vercel Changelog",
+      sourceUrl: "https://vercel.com/changelog/aws-privatelink-endpoints-are-now-available-on-secure-compute",
+      articleIdea: "已扩写为教程《Vercel 11 月末更新实战》"
+    },
+    {
+      date: "2026-11-24",
+      tag: "云端部署",
+      title: "Flags SDK 在 Vercel 上不再需要 FLAGS_SECRET：发现、覆盖与预计算改用平台托管密钥",
+      summary: "flags@4.5.0 起，Vercel 上的项目可以不配置 FLAGS_SECRET 就使用 Flags Explorer 与预计算：Vercel 为 Flags Explorer 的发现请求与覆盖签名，SDK 用 Vercel 的公钥加密 Toolbar 中显示的开关值。这省掉了新项目的一步配置，也不再需要在多个微前端之间同步共享密钥。已有项目只要环境变量仍然存在、或代码里显式传入了密钥，就继续按原方式工作，单纯升级不会自动切换；要改用托管密钥需删除环境变量和传密钥的代码，本地开发用 vercel env pull。不带密钥生成的预计算编码只在创建它的那个部署中有效；需要跨部署的预计算或预构建部署仍要用密钥，只给预计算用的话可以单独设 FLAGS_PRECOMPUTE_SECRET；用了构建缓存的要按预计算文档调整配置。",
+      why: "为什么值得关注：微前端之间共享密钥是常见痛点，但迁移前要分清哪些预计算编码需要跨部署生效，否则会出现「本地好的、线上开关全关」的排查噩梦。",
+      sourceLabel: "Vercel Changelog",
+      sourceUrl: "https://vercel.com/changelog/flags-sdk-now-works-on-vercel-without-flags-secret",
+      articleIdea: "已扩写为教程《Vercel 11 月末更新实战》"
+    },
+    {
+      date: "2026-11-24",
+      tag: "AI 基础设施",
+      title: "Vercel MCP 让 agent 直接管理 AI Gateway：虚拟模型、路由规则与支出预算都能对话式配置",
+      summary: "现在可以让 agent 通过 Vercel MCP 用自然语言管理 AI Gateway：创建可复用的虚拟模型（保存好设置的模型 ID，可列出、查看、更新、恢复）；查看、添加与更新团队级的路由规则，把请求重定向到其他模型或直接拦截；查看与设置团队、项目、成员的支出预算并配置默认值。官方示例：让 agent 创建一个名为 coding-agent 的虚拟模型，使用 anthropic/claude-opus-5.5 并开启零数据保留，之后应用和编码 agent 都用 vmc/coding-agent 作为模型 ID，改模型或改设置不必更新客户端或重新部署。需要以团队级权限和相应的 AI Gateway 权限把 agent 接到 Vercel MCP，团队权限仍然生效。",
+      why: "为什么值得关注：用虚拟模型 ID 把客户端和具体模型解耦，是成本治理与合规落地最省力的做法。把预算设置交给 agent 之前，先在团队里定好谁能批、上限多少。",
+      sourceLabel: "Vercel Changelog",
+      sourceUrl: "https://vercel.com/changelog/agents-can-now-manage-ai-gateway-through-vercel-mcp",
+      articleIdea: "已扩写为教程《Vercel 11 月末更新实战》"
+    },
+    {
+      date: "2026-11-24",
+      tag: "云端部署",
+      title: "Workflow SDK 支持按需删除运行数据：输入、输出、hook 载荷与错误轨迹一次清掉，元数据保留",
+      summary: "Vercel Workflow SDK（workflow@5.7.0 起）允许按需删除已完成运行的数据，用于满足合规与安全上的数据清除要求：删除该运行及其相关实体的输入、输出、hook 载荷与错误轨迹，但保留运行元数据，运行在可观测性里仍然可见，步骤与事件的属性、hook token 与时间也仍可查看。入口有三个：Vercel 仪表盘；CLI 执行 pnpx workflow delete 运行 ID（Vercel 上的运行加 --backend vercel --env preview）；代码里调用 getRun(runId).delete() 删一个，或 deleteRuns 一次最多删 100 个。只对已完成的运行生效，进行中的会被跳过并继续运行；想在运行结束后立即清除载荷，改用保留策略而不是手动删除。",
+      why: "为什么值得关注：处理用户敏感数据的 agent 工作流终于有了明确的数据删除路径。把「手动删除」与「保留策略」的分工写进数据治理文档，并确认删除操作本身有审计记录。",
+      sourceLabel: "Vercel Changelog",
+      sourceUrl: "https://vercel.com/changelog/delete-run-data-workflow-sdk",
+      articleIdea: "已扩写为教程《Vercel 11 月末更新实战》"
+    },
+    {
+      date: "2026-11-24",
+      tag: "AI 基础设施",
+      title: "Thinking Machines 的 Inkling 2 Mini 上线 Vercel AI Gateway：26.4B 总参数、1M 上下文",
+      summary: "Inkling 2 Mini 是面向 agentic coding、工具调用与知识工作的小型多模态推理模型，支持文本与图片输入、文本输出。总参数 26.4B、每 token 激活 3.4B，中间层会对每个 token 多跑一次，让它在落笔前多推理一步，通常用更少的推理 token 得到答案；与 Inkling 2 Small 一样最擅长长时间运行的 agent 任务。上下文窗口 1M token，推理强度从 none 到 max 可调。在 AI Gateway 上的模型名是 thinkingmachines/inkling-2-mini，可用 AI SDK 的 streamText 直接调用；要在 Claude Code、Codex、Cursor 里使用，安装最新 Vercel CLI 后运行 npx vercel ai-gateway setup，再在 agent 里选择该模型。AI Gateway 按供应商原价透传、不收平台费，包括 BYOK 请求。",
+      why: "为什么值得关注：做多模型对比时又多了一个 1M 上下文的小参数选项，适合放在需要长文档、长会话但又对成本敏感的 agent 环节。先在 playground 用自己的任务跑一遍再决定路由。",
+      sourceLabel: "Vercel Changelog",
+      sourceUrl: "https://vercel.com/changelog/inkling-2-mini-now-available-on-ai-gateway",
+      articleIdea: "已扩写为教程《Vercel 11 月末更新实战》"
+    },
+    {
+      date: "2026-11-23",
+      tag: "漏洞预警",
+      title: "N-able MailAssure LDAP 连接检查 SSRF 进 KEV：已认证 API 用户可探测并访问内网任意端口",
+      summary: "CVE-2026-134624：N-able MailAssure（SpamExperts）在配置中继时执行的 LDAP 同步连接检查没有限制目标地址，已认证的 API 用户可以让服务器连接任意内部主机与端口、判断哪些可达，并向内部服务发送构造数据（SSRF，CWE-918）。CVSS 4.0 9.3（AV:N/AC:L/PR:H），20261121.1943 之前的版本受影响，并在该版本修复。背景是 N-able 11 月 16 日发生安全事件，导致 Mail Assure 与 SpamExperts Hosted Cloud 服务中断，11 月 21 日 23:44 UTC 恢复，官方称利用局限于一台 N-able 托管服务器。KEV 11 月 23 日收录、期限 11 月 26 日。",
+      why: "为什么值得关注：托管邮件安全服务处在能看见全部邮件流的位置。使用方要确认自己租户已更新到修复版本、核查 API 用户凭据有没有外泄；自建实例尽快升级并限制管理 API 的来源地址。",
+      sourceLabel: "CISA KEV / N-able",
+      sourceUrl: "https://me.n-able.com/s/security-advisory/aArVy0000002mrlKAA",
+      articleIdea: "待扩写：SSRF 在托管服务中的排查方法"
+    },
+    {
+      date: "2026-11-23",
+      tag: "漏洞预警",
+      title: "医学影像标注服务 MONAI Label 路径穿越进 KEV：未认证写文件即可 RCE，9 月起已被利用",
+      summary: "CVE-2026-133968：Project MONAI 的医学影像标注服务 MONAI Label 在 0.8.6 之前存在路径穿越（CWE-24），通过 PUT /datastore/image 接口的 image 参数可以在数据存储目录之外写入任意文件，进而导致远程代码执行，无需认证。CVSS 3.1 9.8（AV:N/AC:L/PR:N/UI:N）。NVD 记录最早 2026 年 9 月起已在野利用；KEV 11 月 23 日收录、期限 11 月 26 日，修复版本 0.8.6（GHSA-qc22-rmgc-vg94）。据 The Hacker News 报道，该漏洞的利用与一起由 AI 代理自动执行的攻击有关。",
+      why: "为什么值得关注：医疗 AI 的研究环境常把标注服务直接暴露在内网甚至公网，科研工具同样要进资产清单。动作：升级到 0.8.6、限制 API 只对可信网段开放、核查 9 月以来数据目录之外的异常写入。",
+      sourceLabel: "CISA KEV / Project MONAI",
+      sourceUrl: "https://github.com/Project-MONAI/MONAILabel/security/advisories/GHSA-qc22-rmgc-vg94",
+      articleIdea: "待扩写：科研 AI 服务的暴露面治理"
+    },
+    {
+      date: "2026-11-16",
+      tag: "Copilot",
+      title: "VS Code 将在 2027 年 2 月移除 Copilot 的 Local harness：自定义工作流要提前迁到 Copilot harness",
+      summary: "VS Code 1.146 弃用了协调 GitHub Copilot agent 会话的旧组件 Local harness，并将在 2027 年 2 月移除。替代者是内置于 VS Code 的 Microsoft Copilot harness，自 1.143 起就是新会话的默认。它基于 Copilot SDK，与 Copilot CLI 和 GitHub Copilot app 共享编码代理运行时，会话可以在编辑器与 Agents 窗口之间延续（Agent Host 进程持续运行）；支持 Copilot Fusion 选模型、辅助权限（风险评估通过的调用免审批，其余仍需确认）、Copilot connectors（预览）与 canvases（预览）；管理员可以强制托管运行时权限与沙箱限制，但需单独配置。文件不会上云，Copilot Free 等套餐继续可用。过渡期约三个月、以组织策略允许为前提，新功能只会进 Copilot harness。要做的事：新建会话时在 Session Target 选 Copilot；2 月前检查自定义项的兼容性，切换不会自动转换所有自定义；管理员检查 vscode.temporaryDefaultToLocalHarness 例外，该设置会随 Local harness 一起移除。",
+      why: "为什么值得关注：自己接本地模型或 BYOK、依赖特定 hooks 与 MCP 配置的工作流，2 月后要重新验证。从现在起把日常任务切到 Copilot harness 跑一遍，遇到阻断就按官方指引提 issue，别等到 2 月。",
+      sourceLabel: "GitHub Changelog",
+      sourceUrl: "https://github.blog/changelog/2026-11-16-vs-code-retires-the-local-harness-in-february-2027/",
+      articleIdea: "已扩写为教程《GitHub 12 月生效变更清单》"
+    },
+    {
+      date: "2026-11-02",
+      tag: "安全",
+      title: "GitHub Actions 12 月 2 日起默认拦截公开仓库的 pull_request_target：Insights 先查，再决定放行还是换触发器",
+      summary: "从 2026 年 12 月 2 日起，GitHub Actions 会在所有公开仓库默认拦截 pull_request_target 事件，除非适用的 Actions 事件策略显式允许（原定 11 月 2 日执行，已推迟）。私有与内部仓库不受影响，也不适用于 GHES。这条默认规则来自 9 月 17 日正式可用的工作流执行保护，先以评估模式运行，Insights 里可以看到哪些运行会被拦截。11 月 9 日与 16 日 16:00–18:00 UTC 两次 brownout 期间，被拦截的尝试会生成带错误注解的失败运行且不执行。准备动作：用 Insights 查受影响的工作流；多数场景改用 pull_request（只读 GITHUB_TOKEN、fork 需审批、运行合并分支）；确实需要 base 仓库上下文的（打标签、带凭据的状态上报）在事件策略里按工作流文件精确放行，并保持最小权限、不检出或执行来自 fork 的代码。原因是 pull_request_target 运行在 base 仓库上下文中并持有其 secrets，Pwn Request 类攻击是 Actions 中最常被利用的问题之一。",
+      why: "为什么值得关注：明天就生效。公开仓库的维护者今晚就该打开 Insights 看一眼：有依赖 pull_request_target 的自动化，要么改成 pull_request，要么写一条只针对那个工作流文件的放行策略；不要为了消除红色面板全局放开。",
+      sourceLabel: "GitHub Changelog",
+      sourceUrl: "https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/",
+      articleIdea: "已扩写为教程《GitHub 12 月生效变更清单》"
+    },
+    {
       date: "2026-11-25",
       tag: "Copilot",
       title: "Copilot 代码评审计费默认改到组织：12 月 30 日起未设置的组织统一承担",
@@ -13562,7 +14531,7 @@ git push origin main`,
       why: "为什么值得关注：这是一次默认值翻转，影响预算归属而不是功能。团队要在 12 月 30 日前明确谁付钱：希望继续用成员额度就显式选 Member，希望集中管控成本就选 Organization 并核对付费用量与预算上限。别等到账单出来才发现评审走了组织账。",
       sourceLabel: "GitHub Changelog",
       sourceUrl: "https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/",
-      articleIdea: "待扩写：Copilot 计费归属与预算治理"
+      articleIdea: "已扩写为教程《Copilot 代码评审与用量治理》"
     },
     {
       date: "2026-11-24",
@@ -13572,7 +14541,7 @@ git push origin main`,
       why: "为什么值得关注：如果你用通知原因做过滤或自动化，这次改动的字段含义会变，规则可能失效或漏报。12 月前先检查收件箱过滤器、邮件规则与自建脚本里对 reason 的依赖，把按原因匹配改成按事件与仓库组合匹配更稳。",
       sourceLabel: "GitHub Changelog",
       sourceUrl: "https://github.blog/changelog/2026-11-24-more-predictable-notifications-on-github-com/",
-      articleIdea: "待扩写：通知过滤规则迁移"
+      articleIdea: "已扩写为教程《GitHub 12 月生效变更清单》"
     },
     {
       date: "2026-11-23",
@@ -13602,7 +14571,7 @@ git push origin main`,
       why: "为什么值得关注：按列号读取的脚本会在 12 月 1 日直接错位，把用户名读成 ID 之类的错配很难第一时间发现。改法是按表头名称取值，并在解析后校验列数与关键字段。对账、成本分摊和审计联查都依赖这一列，建议提前在测试报表上跑一遍。",
       sourceLabel: "GitHub Changelog",
       sourceUrl: "https://github.blog/changelog/2026-11-23-usage-reports-will-include-a-user-id-column-starting-december-1/",
-      articleIdea: "待扩写：用量报表解析改造"
+      articleIdea: "已扩写为教程《GitHub 12 月生效变更清单》"
     },
     {
       date: "2026-11-25",
@@ -13612,7 +14581,7 @@ git push origin main`,
       why: "为什么值得关注：统一通信设备通常同时连通互联网与内网目录，一旦失守影响面很大。优先做两件事：盘点公网暴露的 AWV 入口并下线非必要入口；按公告一次性升级到修复版本，不要只补 10.0 那一个。11 月 28 日是 CISA 给出的期限。",
       sourceLabel: "CISA KEV / Mitel",
       sourceUrl: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-      articleIdea: "已扩写为漏洞页第一张卡"
+      articleIdea: "已扩写为漏洞页第五张卡"
     },
     {
       date: "2026-11-25",
@@ -13622,7 +14591,7 @@ git push origin main`,
       why: "为什么值得关注：工控与冷链设备的补丁节奏通常落后 IT 设备，且常由集成商代管。先把资产找出来（谁在公网、谁用默认口令），再谈升级；无法升级的先隔离网络、限制来源地址。温度与化霜阈值被篡改的后果是货物损失，不只是数据泄露。",
       sourceLabel: "CISA KEV / Danfoss",
       sourceUrl: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-      articleIdea: "已扩写为漏洞页第二张卡"
+      articleIdea: "已扩写为漏洞页第六张卡"
     },
     {
       date: "2026-11-24",

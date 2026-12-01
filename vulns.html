@@ -11,8 +11,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=20261128-daily-update">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="assets/styles.css?v=20261201-monthly-update">
   <style>
     .vuln-banner { background: linear-gradient(135deg,#11151c,#1f2937); color:#fff; border-radius:18px; padding:26px 28px; display:flex; flex-wrap:wrap; gap:18px; align-items:center; justify-content:space-between; border:1px solid #374151; }
     .vuln-banner h3 { color:#fff; margin:6px 0; font-size:1.35rem; }
@@ -70,7 +72,7 @@
         <a href="about.html">关于我们</a>
       </nav>
       <form class="header-search" data-site-search action="posts.html" method="get">
-        <input type="search" name="q" placeholder="搜索教程、资源、工具或关键词...">
+        <input type="search" name="q" placeholder="搜索教程与资源">
         <button type="submit" aria-label="搜索">/</button>
       </form>
       <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
@@ -92,25 +94,249 @@
     <section class="section">
       <div class="vuln-banner reveal">
         <div>
-          <p class="eyebrow" style="color:#fca5a5;">CISA KEV · 11 月 25 日新批次</p>
-          <h3>Mitel MiCollab 会议组件五个漏洞同批在野利用，Danfoss 制冷控制器三个漏洞一并进入 KEV</h3>
-          <p>CISA 于 11 月 25 日新增一批：Mitel MiCollab 的 AWV 会议组件有五个漏洞被同时利用，其中 CVE-2026-133323 为 CVSS 10.0 的未授权命令注入，CVE-2026-133303 为 9.8 的 XML 注入，均可在无凭据情况下执行任意命令，修复期限 11 月 28 日。同批还收录 Danfoss AK-SM 800A 制冷控制器的三个漏洞：认证后命令执行（8.8）、路径穿越与认证不当，影响 3.3 之前及 3.3 至 4.1.x 的固件，工控设备首次在本期成为重点。</p>
+          <p class="eyebrow" style="color:#fca5a5;">CISA KEV · 11 月 23 日至 25 日批次</p>
+          <h3>Drupal 安装器 Fail2Install 补丁次日即遭在野利用，Optimizely 被篡改脚本下发到 178 家机构，Juniper 与 Xen Orchestra 同批进入 KEV</h3>
+          <p>11 月 23 日至 25 日 CISA 连续收录三批：Drupal core 安装器漏洞 CVE-2026-132165（Fail2Install）在补丁发布次日就出现在野利用，无需凭据即可重装已运行的站点，Drupal 自评 20/25，11 月 25 日的后续公告 CVE-2026-136716 又补上「异常安装状态下补丁仍可被绕过」的问题，修复期限 11 月 27 日。同批的 Optimizely Web Experimentation 事件（CVE-2026-132224）是第三方脚本供应链的典型：攻击者借旧版试用注册流程篡改客户项目脚本，经 CDN 下发到 178 家机构的网站访客，卡片窃取与 iOS 漏洞利用套件一并投递。11 月 25 日批次还收录 Juniper Session Smart Conductor 的未授权 root 命令注入（CVSS 9.8）与 Xen Orchestra 的空对象令牌认证绕过（CVSS 9.8），两者都可在无凭据条件下完全接管设备，修复期限 11 月 28 日。Mitel MiCollab 与 Danfoss 的条目顺延至第五、六章。</p>
         </div>
         <a class="button" href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noreferrer">查看 CISA KEV</a>
       </div>
       <div class="vuln-stat-grid">
-        <div class="vuln-stat"><strong>25</strong><span>本期分析 CVE 数量</span></div>
+        <div class="vuln-stat"><strong>30</strong><span>本期分析 CVE 数量</span></div>
         <div class="vuln-stat"><strong>10.0</strong><span>MiCollab 未授权命令注入</span></div>
-        <div class="vuln-stat"><strong>9.8</strong><span>MiCollab XML 注入 / Axis / REDCap</span></div>
-        <div class="vuln-stat"><strong>8.8</strong><span>Danfoss 命令执行 / LiteLLM</span></div>
+        <div class="vuln-stat"><strong>9.8</strong><span>Xen Orchestra 认证绕过 / Juniper 命令注入</span></div>
+        <div class="vuln-stat"><strong>8.1</strong><span>Drupal 安装器 RCE（Fail2Install）</span></div>
+      </div>
+      <nav class="vuln-toc reveal" aria-label="章节目录">
+        <p class="vuln-toc__title">章节目录 · 16 章可直达</p>
+        <ol>
+          <li><a href="#vuln-1"><b>一</b>Drupal Fail2Install</a></li>
+          <li><a href="#vuln-2"><b>二</b>Optimizely 供应链</a></li>
+          <li><a href="#vuln-3"><b>三</b>Juniper 命令注入</a></li>
+          <li><a href="#vuln-4"><b>四</b>Xen Orchestra 认证绕过</a></li>
+          <li><a href="#vuln-5"><b>五</b>Mitel MiCollab</a></li>
+          <li><a href="#vuln-6"><b>六</b>Danfoss 制冷控制器</a></li>
+          <li><a href="#vuln-7"><b>七</b>PHP 运行时 RCE</a></li>
+          <li><a href="#vuln-8"><b>八</b>网络设备与安全产品</a></li>
+          <li><a href="#vuln-9"><b>九</b>GitLab / Sophos UTM</a></li>
+          <li><a href="#vuln-10"><b>十</b>协作与远程访问工具</a></li>
+          <li><a href="#vuln-11"><b>十一</b>WordPress / Ivanti</a></li>
+          <li><a href="#vuln-12"><b>十二</b>OpenSSH / Zyxel</a></li>
+          <li><a href="#vuln-13"><b>十三</b>GPUStack / FreeSWITCH</a></li>
+          <li><a href="#vuln-14"><b>十四</b>UnrealIRCd / Check Point</a></li>
+          <li><a href="#vuln-15"><b>十五</b>LiteLLM / Axis / Synology</a></li>
+          <li><a href="#vuln-16"><b>十六</b>学习路径与合规提醒</a></li>
+        </ol>
+      </nav>
+    </section>
+
+    <section class="section" id="vuln-1">
+      <div class="section-heading reveal">
+        <div>
+          <p class="eyebrow">Drupal Core · 未授权 RCE / 站点接管</p>
+          <h2>一、Drupal 安装器 Fail2Install 在野利用（CVE-2026-132165 / CVE-2026-136716）</h2>
+        </div>
+        <p>来源：Drupal 安全公告 SA-CORE-2026-017 与 SA-CORE-2026-019、CISA KEV、NVD，2026-11-24 / 11-25 收录。</p>
+      </div>
+
+      <div class="vuln-card reveal">
+        <div class="vuln-card__head">
+          <span class="vuln-card__id">CVE-2026-132165</span>
+          <span><span class="vuln-badge vuln-badge--crit">Drupal 自评 20/25</span> <span class="vuln-badge vuln-badge--high">CVSS 3.1 8.1</span> <span class="vuln-badge vuln-badge--kev">KEV 在野利用</span></span>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">1</span>漏洞判断 / 类型</h4>
+          <p>未授权远程代码执行与站点接管，业内称 <strong>Fail2Install</strong>。Drupal core 自带的安装器 <strong>install.php</strong> 在特定条件下可以对一个已经运行的站点重新发起安装流程，结果是站点被接管或在服务器上执行任意代码。攻击者不需要任何凭据，也不需要用户交互。NVD 给出的 CVSS 3.1 评分为 <strong>8.1</strong>，向量为 AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H；Drupal 安全团队按自己的量表评为 <strong>20/25 Highly critical</strong>（AC:Complex/A:None/CI:All/II:All/E:Exploit/TD:Uncommon）。KEV 条目记录的弱点类型为 CWE-636（未安全失败），CERT Santé 等机构则归类为 CWE-306（关键功能缺失认证）。</p>
+          <p>影响 <strong>10.6.22 之前、11.0.0 至 11.3.22 之前、11.4.0 至 11.4.13 之前</strong>的核心版本；Drupal 8、9、10.5 及以下、11.2 及以下已无安全维护。官方在公告中更新：最早 <strong>2026-11-19 19:00 UTC</strong> 已出现在真实站点上的利用，距补丁发布仅一天。该漏洞由 Anthropic 的 OSS Scanner 发现（编号 ANT-2026-GMRPK0BU）。</p>
+          <ul>
+            <li><strong>CVE-2026-136716</strong>（SA-CORE-2026-019，21/25）：11 月 25 日的后续公告，指出处于异常或不完整安装状态的站点即使装了前一个补丁仍可能被接管，且正在被利用，界面上看不出来</li>
+            <li><strong>CVE-2026-132166</strong>（SA-CORE-2026-018，14/25）：核心中的一条 gadget chain，本身不可直接利用，但会被其他反序列化漏洞当作跳板</li>
+          </ul>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">2</span>漏洞成因</h4>
+          <p>安装器是核心包的一部分，Composer 更新核心时会原样保留，装完之后它仍然留在代码目录里，而路径是固定的、公开的。安装流程本身需要写 settings.php、建立数据库连接、初始化 user 1，这些都是站点里权限最高的动作。</p>
+          <p>问题在于安装器没有在所有状态下拒绝「对已存在站点重装」这一操作，只依赖某些环境条件（例如 Web 服务器能否写 settings.php）间接阻止。厂商明确说明 Web 服务器不能写 settings.php 只能缓解部分利用路径，不等于安全；后续公告补上的正是那些「异常或不完整安装状态」下仍然开放的重装路径。</p>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">3</span>利用方法 / 场景</h4>
+          <ul>
+            <li>前提只有一个：攻击者能访问到站点的 install.php。互联网不必可达，内网、测试环境、灾备站点同样算暴露面。</li>
+            <li>补丁发布次日就出现在野利用，说明攻击者在批量扫描固定路径，而不是针对单个站点。</li>
+            <li>接管站点后，攻击者可以植入管理员账户、修改配置、持久化，后续公告特别提醒核查 user 1 的邮箱与密码。</li>
+            <li>使用 Drupal Steward 服务的站点对已知攻击路径有保护，但厂商仍建议尽快升级，以防新的路径被发现。</li>
+            <li>已经被入侵的站点可能不再处于异常安装状态，「看起来正常」不能作为未被入侵的依据。</li>
+            <li>本条仅用于防御与排查，禁止对未授权站点进行任何测试。</li>
+          </ul>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">4</span>修复方案</h4>
+          <ul>
+            <li>升级核心：10.6.x 升到 <strong>10.6.22</strong>、11.3.x 升到 <strong>11.3.22</strong>、11.4.x 升到 <strong>11.4.13</strong>；要同时覆盖后续公告，直接升到 10.6.23 / 11.3.23 / 11.4.14。</li>
+            <li>升级后运行 update.php（或 drush updb）更新数据库结构，德国 BSI 的通告特别强调这一步，否则修复不完整。</li>
+            <li>加固安装器：在 Web 服务器层直接拒绝 install.php 与 /core/install.php 的访问（Nginx 用 location 匹配后 return 403，Apache 用 Files 或 LocationMatch 搭配 Require all denied），已加固的站点不受后续公告影响。</li>
+            <li>不要依赖「settings.php 不可写」作为唯一措施，它只缓解部分路径。</li>
+            <li>核查 user 1：邮箱是否由你控制、最近是否被改，必要时重置密码；检查日志中对安装器的访问与异常写入。</li>
+            <li>已停止安全维护的分支没有补丁，先封路再规划迁移到受维护分支。</li>
+            <li>CISA 给出的修复期限为 2026-11-27，属于「公开暴露且可完全控制」优先级别。</li>
+          </ul>
+          <p class="vuln-note">合规提醒：以上内容仅用于授权环境、靶场或自有设备的防御排查，未授权测试与攻击属于违法行为。</p>
+        </div>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="vuln-2">
+      <div class="section-heading reveal">
+        <div>
+          <p class="eyebrow">Optimizely Web Experimentation · 第三方脚本供应链</p>
+          <h2>二、Optimizely 事件：被篡改的项目脚本经 CDN 下发到客户网站（CVE-2026-132224）</h2>
+        </div>
+        <p>来源：Optimizely 事件说明、NVD、CISA KEV、Report URI 分析，2026-11-24 收录。</p>
+      </div>
+
+      <div class="vuln-card reveal">
+        <div class="vuln-card__head">
+          <span class="vuln-card__id">CVE-2026-132224</span>
+          <span><span class="vuln-badge vuln-badge--high">高危 · CVSS 4.0 7.1</span> <span class="vuln-badge vuln-badge--high">供应链脚本注入</span> <span class="vuln-badge vuln-badge--kev">KEV 在野利用</span></span>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">1</span>漏洞判断 / 类型</h4>
+          <p>外部控制关键状态数据（<strong>CWE-642</strong>）。Optimizely Web Experimentation 的账户注册流程处理不当，攻击者可以冒充既有的客户用户，修改客户项目里的自定义 JavaScript（projectJS），恶意代码随后随 <strong>cdn.optimizely.com</strong> 的资源分发到客户网站的访客浏览器。NVD 评分 CVSS 4.0 <strong>7.1（High）</strong>，向量为 AV:N/AC:H/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:H/SI:H/SA:N，并标注为纯托管服务、2026-11-17 之前的版本受影响。KEV 11 月 24 日收录，修复期限 11 月 27 日。</p>
+          <p>厂商说明的规模：11 月 16 日攻击者利用旧版免费试用的注册流程，以客户身份在若干项目的自定义 JavaScript 中加载攻击者服务器上的脚本；Report URI 的统计是 1,611 个片段中 188 个被感染，涉及 178 家机构，首个注入在 04:21 UTC，23:11 UTC 全部确认清除。</p>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">2</span>漏洞成因</h4>
+          <p>入口是平台侧的一个旧注册流程：它没有正确校验「注册者是否有权代表既有客户」，于是新注册的账户可以接管老客户的项目。被改写的 projectJS 字段本来就是给客户写任意脚本用的，CDN 只是忠实地下发了它被给予的内容，这不是缓存投毒。</p>
+          <p>客户侧几乎没有防线：A/B 测试脚本与自家代码跑在同一页面、拥有同样权限，而大多数站点没有严格的 Content Security Policy，也没有人管第三方脚本的生命周期。</p>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">3</span>利用方法 / 场景</h4>
+          <ul>
+            <li>注入的脚本是典型的卡片窃取器：读取页面 DOM、读取非 HttpOnly 的 cookie、截屏，并监听访客在站点自有表单里输入的银行卡信息。</li>
+            <li>托管在 iframe 里的支付组件受同源策略保护，脚本碰不到；标记为 HttpOnly 的 cookie 也读不到；严格的 CSP 能直接阻止从非白名单域加载脚本。</li>
+            <li>脚本还会向 iPhone 与 iPad 投递第二阶段漏洞利用套件，厂商称仍在调查这一影响。</li>
+            <li>据 Report URI 统计，受影响站点里只有 24 个的 CSP 实际拦住了脚本，说明严格 CSP 在现实中非常少见。</li>
+            <li>客户的日志里不会有痕迹，因为恶意代码运行在访客浏览器，而不是客户服务器。</li>
+            <li>本条仅用于防御与排查，禁止复现或传播相关脚本。</li>
+          </ul>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">4</span>修复方案</h4>
+          <ul>
+            <li>客户侧：检查 Web Experimentation 项目中的自定义 JavaScript 是否被注入，发现可疑代码按入侵处理并联系厂商支持。</li>
+            <li>轮换所有对该平台有写权限的用户账户与 API 令牌，改为最小权限，开启登录保护。</li>
+            <li>如果站点自有表单在事件窗口内收集过支付信息，按可能泄露处理并通知支付渠道；iframe 内支付与 HttpOnly cookie 不受影响，可据此缩小范围。</li>
+            <li>用报告模式跑 Content-Security-Policy，收敛脚本来源为白名单，自家内联脚本改为 nonce 或 hash，逐步去掉 unsafe-inline。</li>
+            <li>会话 cookie 一律标记 HttpOnly；支付交给托管 iframe；统计与营销类脚本延迟加载。</li>
+            <li>厂商已封堵路径、清除注入代码、终止活跃会话、吊销令牌并增加边缘防护，Mandiant 的独立调查报告将稍后发布。</li>
+            <li>CISA 给出的修复期限为 2026-11-27。</li>
+          </ul>
+          <p class="vuln-note">合规提醒：以上内容仅用于授权环境、靶场或自有设备的防御排查，未授权测试与攻击属于违法行为。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="vuln-3">
+      <div class="section-heading reveal">
+        <div>
+          <p class="eyebrow">Juniper Session Smart · 未授权 root 命令注入</p>
+          <h2>三、Juniper Session Smart Conductor 自动化开通组件命令注入（CVE-2026-103406）</h2>
+        </div>
+        <p>来源：Juniper 公告 JSA112183、CVE 记录、NVD、CISA KEV，2026-11-25 收录。</p>
+      </div>
+
+      <div class="vuln-card reveal">
+        <div class="vuln-card__head">
+          <span class="vuln-card__id">CVE-2026-103406</span>
+          <span><span class="vuln-badge vuln-badge--crit">严重 · CVSS 9.8</span> <span class="vuln-badge vuln-badge--high">未授权 root RCE</span> <span class="vuln-badge vuln-badge--kev">KEV 在野利用</span></span>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">1</span>漏洞判断 / 类型</h4>
+          <p>OS 命令注入（<strong>CWE-78</strong>）。Juniper Session Smart Conductor 的 AutomatedProvisioner 组件在密钥管理过程中，会把节点提供的 salt minion ID 未加中和地拼进系统命令，远程攻击者用特制的 minion ID 即可以 <strong>root</strong> 身份执行任意命令，整个过程不需要认证。CVE 记录由 Juniper 作为 CNA 发布，CVSS 3.1 <strong>9.8</strong>，向量为 AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H。</p>
+          <p>影响 Conductor <strong>7.0.5 之前、7.1.0 至 7.1.7 之前、7.2.0 至 7.2.3 之前</strong>的版本，修复版本为 7.0.5、7.1.7、7.2.3。该 CVE 10 月 28 日公开，11 月 25 日进入 KEV、修复期限 11 月 28 日，KEV 条目同时覆盖 Session Smart Conductor 与 Session Smart Router。</p>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">2</span>漏洞成因</h4>
+          <p>自动化开通组件天然要接受来自被纳管节点的标识信息，而 minion ID 正是节点侧可控的输入。组件把它当作可信数据直接拼进命令行，又以 root 运行，输入与权限两端都没有约束，任一可达网络的人都能触发。</p>
+          <p>这类组件通常被认为「只在运维网段内可达」而放松校验，但 SD-WAN 与零信任接入产品的运维面往往并不像想象中那么封闭。</p>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">3</span>利用方法 / 场景</h4>
+          <ul>
+            <li>前提是能访问到 Conductor 的自动化开通接口；一旦可达，无需凭据即可拿到 root。</li>
+            <li>Conductor 负责路由编排与密钥分发，失守后影响的不只是一台设备，而是其管理的整张网络。</li>
+            <li>公开仓库中已有对该 CVE 的技术分析，攻击面细节不再是秘密，但 KEV 收录本身已说明存在在野利用。</li>
+            <li>多家漏洞库给出的 EPSS 在 1% 到 2% 之间，数值不高，但 KEV 的在野利用标记比预测分数更有分量。</li>
+            <li>本条仅用于防御与排查，禁止对未授权设备进行任何测试。</li>
+          </ul>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">4</span>修复方案</h4>
+          <ul>
+            <li>按公告 JSA112183 升级到 7.0.5、7.1.7 或 7.2.3，三条分支各有对应版本，不要混用。</li>
+            <li>把 Conductor 的管理面与自动化开通接口收敛到跳板机或专用运维网段，不要直接暴露在办公网。</li>
+            <li>检查 salt minion 注册记录与系统日志中的异常 ID、异常 root 进程，判断是否已被利用。</li>
+            <li>如果曾经暴露过管理面，升级后轮换相关密钥与凭据。</li>
+            <li>CISA 给出的修复期限为 2026-11-28。</li>
+          </ul>
+          <p class="vuln-note">合规提醒：以上内容仅用于授权环境、靶场或自有设备的防御排查，未授权测试与攻击属于违法行为。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="vuln-4">
+      <div class="section-heading reveal">
+        <div>
+          <p class="eyebrow">Vates Xen Orchestra · 认证绕过</p>
+          <h2>四、Xen Orchestra 空对象令牌绕过认证（CVE-2026-133469）</h2>
+        </div>
+        <p>来源：Vates 公告 VSA-2026-062、GitHub 安全公告 GHSA-2r3w-c2vx-fv5g、NVD、CISA KEV，2026-11-25 收录。</p>
+      </div>
+
+      <div class="vuln-card reveal">
+        <div class="vuln-card__head">
+          <span class="vuln-card__id">CVE-2026-133469</span>
+          <span><span class="vuln-badge vuln-badge--crit">严重 · CVSS 9.8</span> <span class="vuln-badge vuln-badge--high">空对象令牌绕过认证</span> <span class="vuln-badge vuln-badge--kev">KEV 在野利用</span></span>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">1</span>漏洞判断 / 类型</h4>
+          <p>认证绕过（<strong>CWE-287</strong>）叠加输入类型校验不当（<strong>CWE-1287</strong>）。Xen Orchestra（管理 XCP-ng 与 XenServer 的平台）的 REST 认证在解析 cookie 时，会把 <strong>authenticationToken=j:%7B%7D</strong> 这样一个 JSON 编码的空对象解成 {}，认证流程没有要求它必须是字符串，直接交给令牌提供者；令牌集合把 {} 当作无条件查询，返回集合里的第一条令牌，只要它未过期就以它的所有者身份完成认证。登录后，/rest/v0/users/me/authentication_tokens 路由还能返回可复用的登录令牌 ID。</p>
+          <p>NVD 给出的 CVSS 3.1 评分为 <strong>9.8</strong>，向量为 AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H，CNA 为 GitHub；CISA 的 SSVC 评估为「正在被利用、可自动化、技术影响完全」。修复版本为 <strong>6.9.2 与 6.10.1</strong>；NVD 列出的受影响配置为 xen-orchestra 6.10.0 与 xo-server 5.213.0。KEV 11 月 25 日收录，修复期限 11 月 28 日。</p>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">2</span>漏洞成因</h4>
+          <p>三个环节各自缺了一道校验：cookie 解析允许 JSON 对象而不是只接受字符串；令牌提供者没有拒绝非字符串输入；令牌集合把空对象当成「无条件」查询而不是报错。任何一处拦住都不会成链，三处都放开就成了无凭据登录。</p>
+          <p>这是典型的「类型混淆叠加宽松查询」：攻击者不需要伪造令牌，只需要让程序自己挑一条现成的令牌出来。</p>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">3</span>利用方法 / 场景</h4>
+          <ul>
+            <li>前提是 Xen Orchestra 的 REST 接口可达，攻击者不需要账号。</li>
+            <li>以被挑中的令牌所有者身份登录后，若该账户是管理员，攻击者就控制了平台上的全部虚拟机、主机与备份。</li>
+            <li>SSVC 标记为可自动化利用，意味着可以批量扫描；媒体早在 11 月 10 日就报道过利用该问题劫持虚拟机服务器的事件。</li>
+            <li>返回的是可复用的登录令牌 ID，即使最初的 cookie 被丢弃，攻击者仍可能保持访问。</li>
+            <li>本条仅用于防御与排查，禁止对未授权系统进行任何测试。</li>
+          </ul>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">4</span>修复方案</h4>
+          <ul>
+            <li>升级到 6.9.2 或 6.10.1（修复提交与 PR 10748 对应）。</li>
+            <li>把 REST 与 API 端口收回内网或 VPN，管理平台不应直接面向互联网。</li>
+            <li>升级后轮换现有认证令牌，审计用户列表与令牌列表，清理不再需要的长期令牌。</li>
+            <li>检查访问日志中对 /rest/v0/users/me/authentication_tokens 的调用，尤其是升级前的异常来源。</li>
+            <li>核对受影响主机与虚拟机是否有非预期的快照、导出或配置变更。</li>
+            <li>CISA 给出的修复期限为 2026-11-28。</li>
+          </ul>
+          <p class="vuln-note">合规提醒：以上内容仅用于授权环境、靶场或自有设备的防御排查，未授权测试与攻击属于违法行为。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="vuln-5">
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">Mitel MiCollab · 未授权 RCE</p>
-          <h2>一、Mitel MiCollab AWV 组件五个漏洞同批进入 KEV（CVE-2026-133323 等）</h2>
+          <h2>五、Mitel MiCollab AWV 组件五个漏洞同批进入 KEV（CVE-2026-133323 等）</h2>
         </div>
         <p>来源：Mitel 安全公告 MISA-2026-0012、CISA KEV、NVD，2026-11-25 收录。</p>
       </div>
@@ -160,11 +386,11 @@
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="vuln-6">
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">Danfoss AK-SM 800A · 工控</p>
-          <h2>二、Danfoss 制冷控制器三个漏洞进入 KEV：命令执行、路径穿越与认证不当</h2>
+          <h2>六、Danfoss 制冷控制器三个漏洞进入 KEV：命令执行、路径穿越与认证不当</h2>
         </div>
         <p>来源：Danfoss 安全公告 DSA-2023-08-01、CISA KEV、NVD，2026-11-25 收录。</p>
       </div>
@@ -213,11 +439,11 @@
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="vuln-7">
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">PHP2Shell · RCE</p>
-          <h2>三、PHP 运行时两个未授权远程代码执行漏洞（CVE-2026-109618 / CVE-2026-109619）</h2>
+          <h2>七、PHP 运行时两个未授权远程代码执行漏洞（CVE-2026-109618 / CVE-2026-109619）</h2>
         </div>
         <p>来源：PHP 官方安全公告、The Hacker News、BleepingComputer，2026-10-21。</p>
       </div>
@@ -302,11 +528,11 @@ fatal_error_backtraces = 0</div>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="vuln-8">
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">Network Appliance</p>
-          <h2>四、网络设备与安全产品漏洞（Citrix NetScaler / Fortinet FortiMail / Cisco NX-OS / Aruba AOS）</h2>
+          <h2>八、网络设备与安全产品漏洞（Citrix NetScaler / Fortinet FortiMail / Cisco NX-OS / Aruba AOS）</h2>
         </div>
         <p>来源：Citrix 官方公告、FortiGuard PSIRT、NVD、CISA KEV。</p>
       </div>
@@ -434,11 +660,11 @@ fatal_error_backtraces = 0</div>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="vuln-9">
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">DevOps Platform & Security Gateway</p>
-          <h2>五、协作平台与安全网关漏洞（GitLab / Sophos UTM）</h2>
+          <h2>九、协作平台与安全网关漏洞（GitLab / Sophos UTM）</h2>
         </div>
         <p>来源：GitLab 官方公告、HackerOne、Sophos 安全公告、Ruby 官方、NVD。</p>
       </div>
@@ -507,11 +733,11 @@ fatal_error_backtraces = 0</div>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="vuln-10">
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">Remote Access & Collaboration</p>
-          <h2>六、远程协作与访问工具漏洞（Collabora CODE Server / AnyDesk）</h2>
+          <h2>十、远程协作与访问工具漏洞（Collabora CODE Server / AnyDesk）</h2>
         </div>
         <p>来源：NVD、MITRE、Nextcloud 官方帮助、AnyDesk 官方更新日志。</p>
       </div>
@@ -571,11 +797,11 @@ fatal_error_backtraces = 0</div>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="vuln-11">
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">Web App & Remote Gateway</p>
-          <h2>七、Web 应用与远程网关漏洞（WordPress / Ivanti Connect Secure）</h2>
+          <h2>十一、Web 应用与远程网关漏洞（WordPress / Ivanti Connect Secure）</h2>
         </div>
         <p>来源：CISA KEV、WordPress 7.1.4 发布说明、Picus、BleepingComputer、Ivanti 公告、Volexity、Shadowserver。</p>
       </div>
@@ -638,11 +864,11 @@ fatal_error_backtraces = 0</div>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="vuln-12">
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">System Service & Network Device</p>
-          <h2>八、系统服务与网络设备漏洞（OpenSSH / Zyxel GS1900）</h2>
+          <h2>十二、系统服务与网络设备漏洞（OpenSSH / Zyxel GS1900）</h2>
         </div>
         <p>来源：NVD、腾讯云安全通告、Cloudflare Radar Zero Wire、Help Net Security、Binarly、GreyNoise、Zyxel 安全公告，2026-11-05 至 11-06。</p>
       </div>
@@ -708,11 +934,11 @@ fatal_error_backtraces = 0</div>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="vuln-13">
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">CISA KEV · 2026-11-09</p>
-          <h2>九、AI 基础设施与通信平台漏洞（GPUStack / FreeSWITCH / IBM Aspera Faspex）</h2>
+          <h2>十三、AI 基础设施与通信平台漏洞（GPUStack / FreeSWITCH / IBM Aspera Faspex）</h2>
         </div>
         <p>来源：CISA KEV 公告、厂商安全公告、The Hacker News、eSecurity Planet，2026-11-09 至 11-10。</p>
       </div>
@@ -808,11 +1034,11 @@ fatal_error_backtraces = 0</div>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="vuln-14">
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">CISA KEV · 2026-11-13</p>
-          <h2>十、通信服务与安全网关漏洞（UnrealIRCd / Check Point）</h2>
+          <h2>十四、通信服务与安全网关漏洞（UnrealIRCd / Check Point）</h2>
         </div>
         <p>来源：CISA KEV 公告、Security Affairs、NVD、UnrealIRCd 与 Check Point 官方公告，2026-11-13 至 11-14。</p>
       </div>
@@ -879,11 +1105,11 @@ fatal_error_backtraces = 0</div>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="vuln-15">
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">CISA KEV · 2026-11-19</p>
-          <h2>十一、AI 网关、协作平台与存储设备（LiteLLM / Axis / Synology / REDCap）</h2>
+          <h2>十五、AI 网关、协作平台与存储设备（LiteLLM / Axis / Synology / REDCap）</h2>
         </div>
         <p>来源：CISA KEV 公告、The Hacker News、Security Affairs、Google Threat Intelligence Group、Rapid7、Safe Security 与厂商公告，2026-11-19 至 11-20。</p>
       </div>
@@ -1007,11 +1233,11 @@ fatal_error_backtraces = 0</div>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="vuln-16">
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">Learning & Compliance</p>
-          <h2>十二、学习路径与合规提醒</h2>
+          <h2>十六、学习路径与合规提醒</h2>
         </div>
       </div>
       <div class="vuln-card reveal">
@@ -1033,5 +1259,6 @@ fatal_error_backtraces = 0</div>
     </section>
 
   </main>
+<script src="assets/widgets.js?v=20261201-monthly-update" defer></script>
 </body>
 </html>

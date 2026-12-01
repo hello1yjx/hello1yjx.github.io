@@ -4,7 +4,7 @@ const vm = require("vm");
 
 const root = path.resolve(__dirname, "..");
 const appPath = path.join(root, "assets", "app.js");
-const version = "20261128-daily-update";
+const version = "20261201-monthly-update";
 const siteUrl = "https://hello1yjx.github.io";
 
 function loadSiteRuntime() {
@@ -87,7 +87,8 @@ function refreshRootAssetVersions() {
     const source = fs.readFileSync(filePath, "utf8");
     const updated = source
       .replace(/(assets\/styles\.css\?v=)[^"]+/g, `$1${version}`)
-      .replace(/(assets\/app\.js\?v=)[^"]+/g, `$1${version}`);
+      .replace(/(assets\/app\.js\?v=)[^"]+/g, `$1${version}`)
+      .replace(/(assets\/widgets\.js\?v=)[^"]+/g, `$1${version}`);
 
     if (updated !== source) {
       fs.writeFileSync(filePath, normalizeText(updated), "utf8");
@@ -138,7 +139,9 @@ function articleTemplate(runtime, post, relatedPosts) {
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6621999105936318" crossorigin="anonymous"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
   <link rel="stylesheet" href="../assets/styles.css?v=${version}">
 </head>
 <body>
@@ -160,7 +163,7 @@ function articleTemplate(runtime, post, relatedPosts) {
         <a href="../about.html">关于我们</a>
       </nav>
       <form class="header-search" action="../posts.html" method="get">
-        <input type="search" name="q" placeholder="搜索教程、资源、工具或关键词...">
+        <input type="search" name="q" placeholder="搜索教程与资源">
         <button type="submit" aria-label="搜索">/</button>
       </form>
       <a class="header-github" href="${escapeAttribute(data.site.github)}" target="_blank" rel="noreferrer" aria-label="GitHub">
@@ -236,6 +239,7 @@ function articleTemplate(runtime, post, relatedPosts) {
       });
     });
   </script>
+  <script src="../assets/widgets.js?v=${version}" defer></script>
 </body>
 </html>
 `;

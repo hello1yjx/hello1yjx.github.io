@@ -3857,3 +3857,184 @@ main.article-page .detail-hero p {
     transition: none;
   }
 }
+
+/* ===== 2026-12 体验优化：可访问性、首屏与长页 ===== */
+
+/* 键盘可达：跳到主内容（默认隐藏，获得焦点时出现） */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  z-index: 1200;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: #06364a;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* 全局可见焦点：所有可交互元素都有统一的焦点环，组件级规则优先级更高时仍沿用其样式 */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #06364a;
+  outline-offset: 2px;
+}
+
+.home-exam-banner a:focus-visible,
+.home-exam-banner button:focus-visible,
+.kg-banner a:focus-visible,
+.vuln-banner a:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* 回到顶部按钮：滚动超过 600px 后出现，由 assets/widgets.js 注入 */
+.back-to-top {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 900;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #06364a;
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(6, 54, 74, 0.28);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity 180ms ease, transform 180ms ease, visibility 0s linear 180ms;
+}
+
+.back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.back-to-top:hover {
+  background: #0b4a63;
+}
+
+.back-to-top:focus-visible {
+  outline-color: #06364a;
+}
+
+@media (max-width: 760px) {
+  .back-to-top {
+    right: 14px;
+    bottom: 14px;
+  }
+}
+
+/* 首屏：1100px 以上给左侧文案更多宽度，副标题不再被挤成两行 */
+@media (min-width: 1101px) {
+  .portal-hero__inner {
+    grid-template-columns: minmax(500px, 0.9fr) minmax(460px, 1.1fr);
+  }
+}
+
+/* 首页考公横幅：把长文案拆成时间轴卡片 */
+.home-exam-banner__steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-exam-banner__steps li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.home-exam-banner__steps strong {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.home-exam-banner__steps span {
+  color: #fecdd3;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* 漏洞分析：章节目录 */
+.vuln-toc {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border: 1px solid #e4e7ec;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.vuln-toc__title {
+  margin: 0 0 10px;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.vuln-toc ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vuln-toc a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid #e4e7ec;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.vuln-toc a b {
+  color: #06364a;
+  font-weight: 800;
+}
+
+.vuln-toc a:hover {
+  border-color: #06364a;
+  color: #06364a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link,
+  .back-to-top {
+    transition: none;
+  }
+}

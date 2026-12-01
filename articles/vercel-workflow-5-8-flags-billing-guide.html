@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vercel 11 月末更新实战：Workflow SDK 5.8 升级、Flags 免密钥、Pro 构建计费与 PrivateLink | 学习资源库</title>
+  <meta name="description" content="Vercel 在 11 月 24 到 25 日连发七条变更：Workflow SDK 5.8 换新执行引擎（步间开销 p75 从 85ms 降到 7ms）、支持按需删除运行数据、Flags SDK 不再强制 FLAGS_SECRET、既有 Pro 团队的 Standard 构建改按分钟计费、Secure Compute 支持 AWS PrivateLink、AI Gateway 新增 Inkling 2 Mini 并开放给 agent 经 MCP 管理。这篇按「先看账单、再升级 SDK、最后改架构」的顺序，把每条变更对应到具体动作。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://hello1yjx.github.io/articles/vercel-workflow-5-8-flags-billing-guide.html">
+  <link rel="icon" type="image/png" href="../assets/images/brand-book-line.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Vercel 11 月末更新实战：Workflow SDK 5.8 升级、Flags 免密钥、Pro 构建计费与 PrivateLink","description":"Vercel 在 11 月 24 到 25 日连发七条变更：Workflow SDK 5.8 换新执行引擎（步间开销 p75 从 85ms 降到 7ms）、支持按需删除运行数据、Flags SDK 不再强制 FLAGS_SECRET、既有 Pro 团队的 Standard 构建改按分钟计费、Secure Compute 支持 AWS PrivateLink、AI Gateway 新增 Inkling 2 Mini 并开放给 agent 经 MCP 管理。这篇按「先看账单、再升级 SDK、最后改架构」的顺序，把每条变更对应到具体动作。","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Person","name":"Avery Lin","url":"https://hello1yjx.github.io/about.html"},"publisher":{"@type":"Organization","name":"学习资源库","url":"https://hello1yjx.github.io/"},"mainEntityOfPage":"https://hello1yjx.github.io/articles/vercel-workflow-5-8-flags-billing-guide.html","inLanguage":"zh-CN"}</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6621999105936318" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/styles.css?v=20261201-monthly-update">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell site-header__inner">
+      <a class="brand" href="../index.html" aria-label="返回首页">
+        <span class="brand-mark" aria-hidden="true"><img src="../assets/images/brand-book-line.png" alt="" width="36" height="33"></span>
+        <span class="brand-copy"><strong>学习资源库</strong><span>分享知识 · 提升自己 · 成就未来</span></span>
+      </a>
+      <button class="menu-button" data-menu-button aria-expanded="false" aria-label="切换导航菜单">☰</button>
+      <nav class="site-nav" data-mobile-nav>
+        <a href="../index.html">首页</a>
+        <a class="is-active" href="../posts.html" aria-current="page">教程</a>
+        <a href="../resources.html">资源下载</a>
+        <a href="../hotspots.html">技术资讯</a>
+        <a href="../projects.html">开源项目</a>
+        <a href="../vulns.html">漏洞分析</a>
+        <a href="../kaogong.html">考公专区</a>
+        <a href="../about.html">关于我们</a>
+      </nav>
+      <form class="header-search" action="../posts.html" method="get">
+        <input type="search" name="q" placeholder="搜索教程与资源">
+        <button type="submit" aria-label="搜索">/</button>
+      </form>
+      <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="" width="24" height="24">
+      </a>
+      <a class="header-cta" href="../posts.html">开始学习</a>
+    </div>
+  </header>
+
+  <main class="page-shell section article-page">
+    <header class="detail-hero">
+      <span class="pill">云端部署</span>
+      <h1>Vercel 11 月末更新实战：Workflow SDK 5.8 升级、Flags 免密钥、Pro 构建计费与 PrivateLink</h1>
+      <div class="detail-hero__meta">
+        <time datetime="2026-12-01">2026年12月1日</time>
+        <span>10 分钟</span>
+        <span>作者：Avery Lin</span>
+      </div>
+      <p>Vercel 在 11 月 24 到 25 日连发七条变更：Workflow SDK 5.8 换新执行引擎（步间开销 p75 从 85ms 降到 7ms）、支持按需删除运行数据、Flags SDK 不再强制 FLAGS_SECRET、既有 Pro 团队的 Standard 构建改按分钟计费、Secure Compute 支持 AWS PrivateLink、AI Gateway 新增 Inkling 2 Mini 并开放给 agent 经 MCP 管理。这篇按「先看账单、再升级 SDK、最后改架构」的顺序，把每条变更对应到具体动作。</p>
+    </header>
+    <div class="article-layout">
+      <article class="article-body">
+        <div class="inline-promo">
+          <p class="label">来源与增量价值</p>
+          <h3>本文基于官方资料整理，并补充适用场景、限制条件和实践检查步骤。</h3>
+          <p>首要来源：<a href="https://vercel.com/changelog/workflows-speculative-execution" target="_blank" rel="noreferrer">Workflow SDK 5.8 新引擎</a>。事实以原始来源为准，本站建议需结合自己的环境验证。</p>
+        </div>
+
+    <p>平台方的更新日志一次来七条，最常见的处理方式是全部收藏然后忘掉。但其中至少有一条会改变这个月的账单，有一条会让明年的合规审计好过很多，还有一条能让 agent 的回合快上一个数量级。</p><p>这篇把 Vercel 11 月末的七条变更按影响分成三组：钱、升级、架构，每组给出能立刻执行的动作与验证方法。</p>
+    <h2>这篇内容适合谁</h2>
+    <ul><li>在 Vercel 上部署应用的独立开发者与小团队</li><li>负责云成本与合规的工程负责人</li><li>用 Workflow SDK 或 AI Gateway 搭 agent 工作流的开发者</li></ul>
+    <h2>实践与验证步骤</h2>
+    <ul><li>打开 Usage 页记录当前构建分钟基线</li><li>升级 workflow 到 5.8.0 并确认步骤幂等</li><li>用 deleteRuns 清理一次含敏感数据的旧运行</li><li>评估 Flags SDK 是否切到托管密钥</li><li>按需配置 Secure Compute 的 PrivateLink 端点</li><li>用虚拟模型 ID 接入 Inkling 2 Mini</li><li>逐项验证并记录</li><li>整理变更记录</li></ul>
+    <h2>官方资料入口</h2>
+
+    <ul>
+
+            <li>
+              <a href="https://vercel.com/changelog/workflows-speculative-execution" target="_blank" rel="noreferrer">Workflow SDK 5.8 新引擎</a>
+              <span>：基准数据、升级方式与 WORKFLOW_SPEC_VERSION 说明</span>
+            </li>
+
+            <li>
+              <a href="https://vercel.com/changelog/delete-run-data-workflow-sdk" target="_blank" rel="noreferrer">按需删除运行数据</a>
+              <span>：deleteRuns 接口、CLI 与保留策略的分工</span>
+            </li>
+
+            <li>
+              <a href="https://vercel.com/changelog/flags-sdk-now-works-on-vercel-without-flags-secret" target="_blank" rel="noreferrer">Flags SDK 无需 FLAGS_SECRET</a>
+              <span>：迁移条件与预计算的例外</span>
+            </li>
+
+            <li>
+              <a href="https://vercel.com/changelog/standard-builds-for-existing-pro-teams-have-moved-to-usage-based-billing" target="_blank" rel="noreferrer">既有 Pro 团队构建计费</a>
+              <span>：每分钟 0.014 美元与用量额度</span>
+            </li>
+
+            <li>
+              <a href="https://vercel.com/changelog/aws-privatelink-endpoints-are-now-available-on-secure-compute" target="_blank" rel="noreferrer">Secure Compute 支持 AWS PrivateLink</a>
+              <span>：配置入口与定价</span>
+            </li>
+
+            <li>
+              <a href="https://vercel.com/changelog/inkling-2-mini-now-available-on-ai-gateway" target="_blank" rel="noreferrer">Inkling 2 Mini 上线 AI Gateway</a>
+              <span>：参数规模、上下文与调用方式</span>
+            </li>
+
+            <li>
+              <a href="https://vercel.com/changelog/agents-can-now-manage-ai-gateway-through-vercel-mcp" target="_blank" rel="noreferrer">agent 经 Vercel MCP 管理 AI Gateway</a>
+              <span>：虚拟模型、路由规则与预算</span>
+            </li>
+
+    </ul>
+
+    <h2>重点判断与使用建议</h2>
+    <ul><li>Workflow SDK 5.8：步间开销 p75 85ms 降到 7ms，256 步扇出的步外函数时间 1,446 秒降到 105 秒；旧运行继续在旧版本上跑完</li><li>运行数据删除：删除输入、输出、hook 载荷与错误轨迹，保留元数据；只对已完成的运行生效，需 5.7.0 以上</li><li>Flags SDK 4.5.0：已有项目只要环境变量还在就按旧方式工作；不带密钥的预计算编码只在创建它的部署中有效</li><li>Pro 构建计费：Standard 构建每分钟 0.014 美元，月度用量额度可抵扣，对团队内所有项目生效</li><li>PrivateLink 定价：每个网络含 1 个端点，额外每个每月 30 美元，传输每 GB 0.04 美元</li></ul>
+
+        <h2>一、七条变更一句话各是什么</h2>
+
+        <ul><li>Workflow SDK 5.8 换新引擎，步间延迟降一个数量级，agent 回合更快、算力更省</li><li>Workflow SDK 支持按需删除运行数据，输入输出与错误轨迹一次清掉，元数据保留</li><li>Flags SDK 4.5.0 在 Vercel 上不再需要 FLAGS_SECRET，发现、覆盖与预计算改用平台托管密钥</li><li>既有 Pro 团队不再包含 Standard 构建位，Standard 构建按每分钟 0.014 美元计费</li><li>Secure Compute 可以在仪表盘直接管理 AWS PrivateLink 端点，Functions 与 Sandbox 走私有网络</li><li>AI Gateway 新增 Thinking Machines 的 Inkling 2 Mini，26.4B 总参数、1M 上下文</li><li>agent 可以经 Vercel MCP 管理 AI Gateway 的虚拟模型、路由规则与支出预算</li></ul>
+
+
+
+        <h2>二、先看账单：Pro 构建计费怎么算</h2>
+
+        <ul><li>打开团队的 Usage 页，找到构建部分，记录过去一个月的 Standard 构建分钟数</li><li>用分钟数乘以 0.014 美元得到新增成本，再看月度用量额度能抵扣多少</li><li>这是 11 月 17 日「新建团队不再赠送构建位」的延伸，老团队现在也纳入同一套计费</li><li>降本的三条路：给 monorepo 加构建缓存、关掉非必要分支的预览部署、把重构建拆成并行任务</li><li>设置预算告警，构建分钟是最容易被忽视的线性增长项</li></ul>
+
+
+
+        <h2>三、Workflow SDK 5.8 升级步骤</h2>
+
+        <ul><li>确认当前版本：4.x 要先按官方升级指南升到 5，5.x 直接升到 5.8.0</li><li>升级前检查每个步骤的幂等性，新引擎的推测执行会放大不幂等步骤的副作用</li><li>升级后新建的运行默认走新引擎，已启动的旧运行会安全地在旧版本上跑完，不需要停机</li><li>想暂时保留旧引擎，设置环境变量 WORKFLOW_SPEC_VERSION=8</li><li>用官方基准里的三个场景自测：多步串行、大规模扇出、五回合 agent 循环，对比升级前后的耗时与函数时间</li><li>关注恢复时延：空闲 1 秒后恢复从 425ms 降到 184ms，对交互式 agent 的体感影响明显</li></ul>
+
+
+
+        <h2>四、运行数据删除与保留策略的分工</h2>
+
+        <ul><li>按需删除解决的是「这一批运行的载荷现在就要清」：合规请求、用户删除权、误传的敏感数据</li><li>删除范围是输入、输出、hook 载荷与错误轨迹，运行本身仍可在可观测性里看到</li><li>三种入口：仪表盘、CLI 的 workflow delete 命令、代码里的 getRun(runId).delete() 或 deleteRuns 批量最多 100 个</li><li>进行中的运行会被跳过并继续执行，不要指望用它来中断任务</li><li>想在运行结束后自动清除载荷，用保留策略，而不是写定时任务去删</li></ul>
+
+
+
+        <h2>五、Flags SDK 免密钥迁移的三个坑</h2>
+
+        <ul><li>坑一：升级到 4.5.0 不等于自动切换，只要环境变量还在或代码里显式传了密钥，就还是旧方式</li><li>坑二：不带密钥生成的预计算编码只在创建它的那个部署中有效，需要跨部署的预计算或预构建部署仍要用密钥</li><li>坑三：用了构建缓存的要按预计算文档调整配置，否则开关值会被缓存成旧状态</li><li>只给预计算用密钥的场景，可以单独设置 FLAGS_PRECOMPUTE_SECRET，其他功能继续用托管密钥</li><li>本地开发用 vercel env pull 拉取系统环境变量，不要把生产密钥复制到本地</li></ul>
+
+
+
+        <h2>六、PrivateLink：什么时候值得开</h2>
+
+        <ul><li>适用场景：Functions、Sandbox 或 builds 需要访问 RDS、Aurora、Redshift、Snowflake、MongoDB Atlas 或 NLB 后的内部服务，且不想走公网</li><li>前提是后端已经作为 AWS PrivateLink 端点服务发布，Vercel 这边只是消费方</li><li>端点位于团队的专用 VPC、使用该网络的 AWS 区域，由已连接的项目环境共享，不需要每个项目配一次</li><li>入口在 Team Settings → Networking → Secure Compute 网络 → PrivateLink 标签 → Add Endpoint</li><li>算成本：每个网络含 1 个端点，额外每个每月 30 美元，传输每 GB 0.04 美元，跨区流量要单独评估</li><li>这是 Enterprise 套餐 Secure Compute 的能力，其他套餐先看是否有替代方案</li></ul>
+
+
+
+        <h2>七、AI Gateway：虚拟模型与 Inkling 2 Mini 的用法</h2>
+
+        <ul><li>虚拟模型是保存好设置的模型 ID，客户端只认这个 ID，换模型或改零数据保留等设置不必改客户端或重新部署</li><li>通过 Vercel MCP 可以让 agent 用自然语言创建虚拟模型、配置团队级路由规则、设置团队与项目的支出预算</li><li> Inkling 2 Mini 的模型名是 thinkingmachines/inkling-2-mini，每 token 激活 3.4B 参数，1M 上下文，推理强度从 none 到 max 可调</li><li>它最擅长长时间运行的 agent 任务，适合放在需要长会话、长文档但又对成本敏感的环节</li><li>要在 Claude Code、Codex、Cursor 里用，安装最新 Vercel CLI 后运行 npx vercel ai-gateway setup 再选择模型</li><li>AI Gateway 按供应商原价透传、不收平台费，BYOK 请求也一样</li></ul>
+
+
+
+        <h2>八、验证清单：升级后逐项确认</h2>
+
+        <ul><li>Usage 页能看到 Standard 构建分钟的明细，预算告警已开启</li><li>新运行的步间开销明显下降，旧运行正常跑完没有报错</li><li>用 deleteRuns 删一个测试运行，确认可观测性里元数据仍在、载荷已清</li><li>Flags Explorer 在没有 FLAGS_SECRET 的预览部署上能正常发现与覆盖开关</li><li>PrivateLink 端点状态为可用，函数能连到私有数据库</li><li>虚拟模型 ID 在客户端可调用，预算上限已设置</li></ul>
+
+
+
+        <h2>九、常见误区</h2>
+
+        <ul><li>「升级 SDK 就能拿到所有提升」：不幂等的步骤在新引擎下风险更高，先改代码再升级</li><li>「删了运行数据就等于删了记录」：元数据会保留，合规口径要写清楚</li><li>「Flags 不需要密钥了就把环境变量删掉」：需要跨部署的预计算会失效，先看文档</li><li>「PrivateLink 是免费的」：端点与流量都计费，跨区尤其贵</li><li>「构建计费只影响新团队」：这次覆盖的就是既有 Pro 团队</li></ul>
+
+
+
+        <h2>十、复盘与记录</h2>
+
+        <ul><li>把七条变更按「已处理、待排期、不适用」三类记入团队的变更日志</li><li>记录升级前后的耗时与函数时间，作为下次平台更新的对比基线</li><li>把运行数据删除与保留策略的分工写进数据治理文档</li><li>评估 PrivateLink 的成本与收益，列出去留的判断依据</li><li>关注 Vercel Changelog 的后续条目，新引擎与 Flags 托管密钥可能还有补充说明</li></ul>
+
+
+
+
+        <div class="inline-promo">
+          <p class="label">更正与更新</p>
+          <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
+          <p>本站会核对一手来源后更新内容，不使用无来源转载填充文章。</p>
+          <a class="button button--secondary" href="../editorial.html">查看内容标准</a>
+        </div>
+      </article>
+      <aside class="article-sidebar">
+        <div class="sidebar-card">
+          <p class="label">本页标签</p>
+          <div class="tag-row"><span>Vercel</span><span>Workflow SDK</span><span>Flags SDK</span><span>AI Gateway</span><span>PrivateLink</span><span>成本优化</span></div>
+        </div>
+        <div class="sidebar-card">
+          <p class="label">继续阅读</p>
+          <a href="mitel-micollab-kev-emergency-guide.html">Mitel MiCollab 五连漏洞应急：暴露面盘点、升级顺序与验证清单</a><a href="copilot-review-billing-usage-guide.html">Copilot 代码评审与用量治理：12 月三处变更的应对顺序</a><a href="guokao-kaoqian-zuihou-yitian-qingdan.html">国考考前最后一天：证件、踩点、答题节奏与状态管理清单</a><a href="github-coverage-rhel-runner-guide.html">CI 落地新变化：覆盖率格式校验、RHEL 运行镜像与 GHES 3.23 候选版要点</a>
+        </div>
+        <div class="sidebar-card sidebar-card--accent">
+          <p class="label">作者与方法</p>
+          <h3>了解本站如何选题、核验来源与处理更正。</h3>
+          <a class="button button--dark" href="../about.html">关于作者</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="page-shell footer__inner">
+      <div><strong>学习资源库</strong><p>分享知识 · 提升自己 · 成就未来</p></div>
+      <div>
+        <a href="../editorial.html">内容标准</a><br>
+        <a href="../privacy.html">隐私政策</a><br>
+        <a href="../contact.html">联系</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var button = document.querySelector("[data-menu-button]");
+      var nav = document.querySelector("[data-mobile-nav]");
+      if (!button || !nav) return;
+      button.addEventListener("click", function () {
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        nav.classList.toggle("site-nav--open", !expanded);
+      });
+    });
+  </script>
+  <script src="../assets/widgets.js?v=20261201-monthly-update" defer></script>
+</body>
+</html>

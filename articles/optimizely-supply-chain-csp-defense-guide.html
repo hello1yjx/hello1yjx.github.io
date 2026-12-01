@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optimizely 供应链事件复盘：第三方脚本治理、CSP 与令牌轮换的防线清单 | 学习资源库</title>
+  <meta name="description" content="11 月 16 日，攻击者利用 Optimizely Web Experimentation 旧版免费试用的注册流程，把恶意脚本写进客户项目的自定义 JavaScript，再经 cdn.optimizely.com 下发到 178 家机构的网站访客浏览器；11 月 24 日 CVE-2026-132224 进入 CISA KEV。这篇站在「页面上挂着第三方脚本的网站」角度复盘：怎么盘点第三方脚本、CSP 怎么从小步收紧、SRI 与令牌轮换怎么做，以及事后如何判断自己的用户是否受影响。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://hello1yjx.github.io/articles/optimizely-supply-chain-csp-defense-guide.html">
+  <link rel="icon" type="image/png" href="../assets/images/brand-book-line.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Optimizely 供应链事件复盘：第三方脚本治理、CSP 与令牌轮换的防线清单","description":"11 月 16 日，攻击者利用 Optimizely Web Experimentation 旧版免费试用的注册流程，把恶意脚本写进客户项目的自定义 JavaScript，再经 cdn.optimizely.com 下发到 178 家机构的网站访客浏览器；11 月 24 日 CVE-2026-132224 进入 CISA KEV。这篇站在「页面上挂着第三方脚本的网站」角度复盘：怎么盘点第三方脚本、CSP 怎么从小步收紧、SRI 与令牌轮换怎么做，以及事后如何判断自己的用户是否受影响。","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Person","name":"Avery Lin","url":"https://hello1yjx.github.io/about.html"},"publisher":{"@type":"Organization","name":"学习资源库","url":"https://hello1yjx.github.io/"},"mainEntityOfPage":"https://hello1yjx.github.io/articles/optimizely-supply-chain-csp-defense-guide.html","inLanguage":"zh-CN"}</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6621999105936318" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/styles.css?v=20261201-monthly-update">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell site-header__inner">
+      <a class="brand" href="../index.html" aria-label="返回首页">
+        <span class="brand-mark" aria-hidden="true"><img src="../assets/images/brand-book-line.png" alt="" width="36" height="33"></span>
+        <span class="brand-copy"><strong>学习资源库</strong><span>分享知识 · 提升自己 · 成就未来</span></span>
+      </a>
+      <button class="menu-button" data-menu-button aria-expanded="false" aria-label="切换导航菜单">☰</button>
+      <nav class="site-nav" data-mobile-nav>
+        <a href="../index.html">首页</a>
+        <a class="is-active" href="../posts.html" aria-current="page">教程</a>
+        <a href="../resources.html">资源下载</a>
+        <a href="../hotspots.html">技术资讯</a>
+        <a href="../projects.html">开源项目</a>
+        <a href="../vulns.html">漏洞分析</a>
+        <a href="../kaogong.html">考公专区</a>
+        <a href="../about.html">关于我们</a>
+      </nav>
+      <form class="header-search" action="../posts.html" method="get">
+        <input type="search" name="q" placeholder="搜索教程与资源">
+        <button type="submit" aria-label="搜索">/</button>
+      </form>
+      <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="" width="24" height="24">
+      </a>
+      <a class="header-cta" href="../posts.html">开始学习</a>
+    </div>
+  </header>
+
+  <main class="page-shell section article-page">
+    <header class="detail-hero">
+      <span class="pill">建站安全</span>
+      <h1>Optimizely 供应链事件复盘：第三方脚本治理、CSP 与令牌轮换的防线清单</h1>
+      <div class="detail-hero__meta">
+        <time datetime="2026-12-01">2026年12月1日</time>
+        <span>12 分钟</span>
+        <span>作者：Avery Lin</span>
+      </div>
+      <p>11 月 16 日，攻击者利用 Optimizely Web Experimentation 旧版免费试用的注册流程，把恶意脚本写进客户项目的自定义 JavaScript，再经 cdn.optimizely.com 下发到 178 家机构的网站访客浏览器；11 月 24 日 CVE-2026-132224 进入 CISA KEV。这篇站在「页面上挂着第三方脚本的网站」角度复盘：怎么盘点第三方脚本、CSP 怎么从小步收紧、SRI 与令牌轮换怎么做，以及事后如何判断自己的用户是否受影响。</p>
+    </header>
+    <div class="article-layout">
+      <article class="article-body">
+        <div class="inline-promo">
+          <p class="label">来源与增量价值</p>
+          <h3>本文基于官方资料整理，并补充适用场景、限制条件和实践检查步骤。</h3>
+          <p>首要来源：<a href="https://www.optimizely.com/field-notes/articles/web-experimentation-security-incident-update" target="_blank" rel="noreferrer">Optimizely 事件说明</a>。事实以原始来源为准，本站建议需结合自己的环境验证。</p>
+        </div>
+
+    <p>绝大多数网站都在页面里挂着一串第三方脚本：统计、A/B 测试、客服、营销自动化。它们和自家代码跑在同一个页面、拥有同样的权限，但部署路径完全不在你的掌控里。一旦供应商侧被入侵，恶意代码就会借着它的 CDN 送到你的用户面前。</p><p>这篇以 Optimizely 事件为样本，讲清楚一条防线怎么搭：先知道页面上有谁，再用 CSP 划边界，最后把账户与令牌管起来。</p>
+    <h2>这篇内容适合谁</h2>
+    <ul><li>负责网站前端与上线流程的开发者</li><li>需要评估第三方脚本风险的安全工程师</li><li>管理营销与统计工具账号的运营人员</li></ul>
+    <h2>实践与验证步骤</h2>
+    <ul><li>读厂商公告与 KEV 条目，确认事件窗口</li><li>盘点页面上所有第三方脚本及其加载域</li><li>用报告模式跑 CSP，收集违规再逐条收紧</li><li>对自托管脚本加 SRI，对第三方脚本设域白名单</li><li>轮换所有有写权限的用户与 API 令牌</li><li>判断用户在事件窗口内输入的数据是否暴露</li><li>把第三方脚本纳入变更管理与上线检查</li><li>整理复盘记录</li></ul>
+    <h2>官方资料入口</h2>
+
+    <ul>
+
+            <li>
+              <a href="https://www.optimizely.com/field-notes/articles/web-experimentation-security-incident-update" target="_blank" rel="noreferrer">Optimizely 事件说明</a>
+              <span>：厂商对事件、修复、影响范围与建议的公开说明</span>
+            </li>
+
+            <li>
+              <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-132224" target="_blank" rel="noreferrer">NVD CVE-2026-132224</a>
+              <span>：CVSS 4.0 7.1、CWE-642、纯托管服务</span>
+            </li>
+
+            <li>
+              <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noreferrer">CISA KEV 目录</a>
+              <span>：11 月 24 日收录、期限 11 月 27 日</span>
+            </li>
+
+            <li>
+              <a href="https://blog.report-uri.com/worlds-largest-brands-infected-with-malware-via-optimizely/" target="_blank" rel="noreferrer">Report URI 的事件分析</a>
+              <span>：感染片段统计、指标与时间线</span>
+            </li>
+
+    </ul>
+
+    <h2>重点判断与使用建议</h2>
+    <ul><li>时间线：首个注入 11 月 16 日 04:21 UTC，23:11 UTC 全部确认清除；NVD 11 月 18 日发布，KEV 11 月 24 日收录</li><li>规模：Report URI 抓取的 1,611 个片段中 188 个被感染，涉及 178 家机构；严格 CSP 的站点防护明显更好</li><li>入口：旧版免费试用注册流程的处理缺陷，攻击者以客户身份修改项目自定义 JavaScript（projectJS）</li><li>影响：在受影响站点自有表单输入银行卡信息的访客风险最高；iframe 内支付与 HttpOnly cookie 不受影响</li><li>处置原则：检查自定义脚本、轮换所有有写权限的令牌、用 CSP 与 HttpOnly 把影响面压到最小</li></ul>
+
+        <h2>一、事件时间线：十九个小时里发生了什么</h2>
+
+        <ul><li>11 月 16 日 04:21 UTC，首批恶意代码出现在客户项目的自定义 JavaScript 中</li><li>恶意代码从攻击者控制的服务器加载第二阶段脚本，随 cdn.optimizely.com 的资源下发到客户网站的访客浏览器</li><li>厂商在数小时内封堵了有缺陷的注册路径、清除注入代码、终止活跃会话并吊销令牌</li><li>23:11 UTC，Report URI 确认其抓取到的感染片段已全部清除，整个窗口不到十九个小时</li><li>11 月 18 日 NVD 发布 CVE-2026-132224；11 月 24 日 CISA 将其列入 KEV，修复期限 11 月 27 日</li><li>厂商请 Mandiant 做独立调查，最终报告预计数周后公布</li></ul>
+
+
+
+        <h2>二、为什么受影响的是访客而不是客户</h2>
+
+        <ul><li>被攻破的是 Optimizely 平台上的账户注册流程，客户自己的服务器与代码没有被碰</li><li>但 A/B 测试脚本的设计就是在客户页面上执行任意 JavaScript，所以注入的代码拥有与自家脚本同等的权限</li><li>它能读取页面 DOM、读取非 HttpOnly 的 cookie、截屏，并替换或监听表单</li><li>托管在 iframe 里的支付组件受同源策略保护，脚本碰不到；标记为 HttpOnly 的 cookie 脚本也读不到</li><li>严格的 Content Security Policy 能阻止从非白名单域加载脚本，这是这次事件里少数几条真正起作用的防线</li></ul>
+
+
+
+        <h2>三、第一步：盘点页面上的第三方脚本</h2>
+
+        <ul><li>用浏览器的开发者工具按域过滤网络请求，列出所有 script 标签与动态注入的脚本来源</li><li>对每个脚本记录：用途、负责人、加载域、是否有子资源完整性校验、是否能移除</li><li>区分「必需」与「惯性」：很多脚本早已没人看数据，却仍然在每个页面上跑</li><li>检查营销与测试工具的自定义代码区，这次事件里被改的就是项目自定义 JavaScript</li><li>把清单放进版本管理，脚本增删走评审，而不是谁想加就加</li></ul>
+
+
+
+        <h2>四、第二步：用 CSP 给脚本划边界</h2>
+
+        <ul><li>先用 Content-Security-Policy-Report-Only 发一条只含 script-src 与 report-uri 的策略，跑一到两周收集违规报告</li><li>根据报告把脚本来源收敛成白名单：自家域、CDN 域与少量必要的第三方域，其余一律不放行</li><li>对自家内联脚本改为 nonce 或 hash 方案，逐步去掉 unsafe-inline；对第三方域避免用通配符</li><li>内联事件处理器与 eval 类用法是收紧时最常见的阻力，先处理它们再谈全站生效</li><li>报告模式验证无业务阻断后，把同一条策略切到强制模式，并保留报告以便持续发现新来源</li><li>移动端与旧浏览器单独验证，CSP 不生效的环境要有降级认知</li></ul>
+
+
+
+        <h2>五、第三步：SRI 与脚本加载方式</h2>
+
+        <ul><li>子资源完整性校验对自托管或同域的脚本最有用：文件被篡改时浏览器直接拒绝执行</li><li>第三方脚本经常动态更新内容，SRI 哈希会失效，这类脚本更适合用 CSP 域白名单而非 SRI</li><li>给脚本标签加上明确的加载方式：统计类可异步延迟加载，营销类可等用户交互后再注入</li><li>减少「主脚本再拉一串子脚本」的链式加载，每一层都是新的信任面</li><li>把 CSP 与 SRI 的验证结果写进上线检查单，任何脚本变更都要重新过一遍</li></ul>
+
+
+
+        <h2>六、第四步：账户与令牌轮换</h2>
+
+        <ul><li>检查所有对第三方平台有写权限的用户账户与 API 令牌，尤其是能修改自定义脚本的权限</li><li>全部轮换一遍，并改为最小权限：只给需要的人编辑权限，其余只读</li><li>开启平台提供的登录保护与异地提醒，营销工具的账号往往是共享的，这是最大的缺口</li><li>删除离职人员与旧集成的令牌，它们通常拥有比当前业务需要更高的权限</li><li>把令牌轮换做成定期任务，而不是出事才做</li></ul>
+
+
+
+        <h2>七、第五步：判断用户数据是否受影响</h2>
+
+        <ul><li>确认你的站点在事件窗口内是否加载了受影响的脚本，可以用 CDN 日志或页面快照反推</li><li>如果站点自有表单在窗口期内收集过支付信息，按可能泄露处理，通知支付渠道并评估换卡流程</li><li>iframe 内的托管支付与 HttpOnly cookie 不在影响范围内，可以据此缩小通知范围</li><li>检查站点是否使用严格 CSP，若是，脚本大概率没有执行，但仍要核对报告</li><li>把判断依据与结论记录下来，监管与客户问起时有据可查</li></ul>
+
+
+
+        <h2>八、第六步：把第三方脚本纳入变更管理</h2>
+
+        <ul><li>第三方脚本的变更也是生产变更，走同样的审批与回滚流程</li><li>为每个脚本准备「一键移除」方案：配置开关或标签管理器的发布开关</li><li>与供应商约定安全通知渠道，确认你能第一时间收到事件通告</li><li>定期做一次「第三方脚本断供演练」，验证移除某个脚本后页面功能是否正常</li><li>把 CSP 报告纳入日常监控，异常的新来源就是最早的预警</li></ul>
+
+
+
+        <h2>九、常见误区</h2>
+
+        <ul><li>「大厂供应商不会出事」：这次被攻破的正是成熟平台，供应链风险不看规模</li><li>「我们的支付在 iframe 里所以没事」：支付只是影响之一，cookie 与表单同样敏感</li><li>「上了 CSP 就安全」：写成 unsafe-inline 加通配符的 CSP 几乎等于没有</li><li>「令牌在我们自己手里」：能改脚本的往往不止你们，共享账号与旧集成是盲区</li><li>「事后没有异常就过去了」：恶意脚本的目标是访客，你们的日志里本来就不会有痕迹</li></ul>
+
+
+
+        <h2>十、复盘与记录</h2>
+
+        <ul><li>把脚本清单、CSP 策略、令牌轮换记录归档，作为下一次供应商事件的模板</li><li>复盘从看到新闻到确认自身影响用了多久，目标是当天给出结论</li><li>评估是否需要把营销与测试类脚本移到沙箱化的 iframe 中运行</li><li>把「新接第三方脚本必须过 CSP 与权限评审」写进团队规范</li><li>关注 Mandiant 的最终报告与 KEV 更新，补充新的指标到监控里</li></ul>
+
+
+
+
+        <div class="inline-promo">
+          <p class="label">更正与更新</p>
+          <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
+          <p>本站会核对一手来源后更新内容，不使用无来源转载填充文章。</p>
+          <a class="button button--secondary" href="../editorial.html">查看内容标准</a>
+        </div>
+      </article>
+      <aside class="article-sidebar">
+        <div class="sidebar-card">
+          <p class="label">本页标签</p>
+          <div class="tag-row"><span>Optimizely</span><span>供应链攻击</span><span>CSP</span><span>第三方脚本</span><span>前端安全</span><span>CISA KEV</span></div>
+        </div>
+        <div class="sidebar-card">
+          <p class="label">继续阅读</p>
+          <a href="mitel-micollab-kev-emergency-guide.html">Mitel MiCollab 五连漏洞应急：暴露面盘点、升级顺序与验证清单</a><a href="copilot-review-billing-usage-guide.html">Copilot 代码评审与用量治理：12 月三处变更的应对顺序</a><a href="guokao-kaoqian-zuihou-yitian-qingdan.html">国考考前最后一天：证件、踩点、答题节奏与状态管理清单</a><a href="github-coverage-rhel-runner-guide.html">CI 落地新变化：覆盖率格式校验、RHEL 运行镜像与 GHES 3.23 候选版要点</a>
+        </div>
+        <div class="sidebar-card sidebar-card--accent">
+          <p class="label">作者与方法</p>
+          <h3>了解本站如何选题、核验来源与处理更正。</h3>
+          <a class="button button--dark" href="../about.html">关于作者</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="page-shell footer__inner">
+      <div><strong>学习资源库</strong><p>分享知识 · 提升自己 · 成就未来</p></div>
+      <div>
+        <a href="../editorial.html">内容标准</a><br>
+        <a href="../privacy.html">隐私政策</a><br>
+        <a href="../contact.html">联系</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var button = document.querySelector("[data-menu-button]");
+      var nav = document.querySelector("[data-mobile-nav]");
+      if (!button || !nav) return;
+      button.addEventListener("click", function () {
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        nav.classList.toggle("site-nav--open", !expanded);
+      });
+    });
+  </script>
+  <script src="../assets/widgets.js?v=20261201-monthly-update" defer></script>
+</body>
+</html>
