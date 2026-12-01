@@ -4,8 +4,19 @@ const vm = require("vm");
 
 const root = path.resolve(__dirname, "..");
 const appPath = path.join(root, "assets", "app.js");
-const version = "20261201-monthly-update";
+const dataDir = path.join(root, "assets", "data");
+const version = "20261201-data-split";
 const siteUrl = "https://hello1yjx.github.io";
+
+const dataFiles = [
+  "site.js",
+  "posts.js",
+  "downloads.js",
+  "resources.js",
+  "resource-path-post-ids.js",
+  "hotspots.js",
+  "projects.js"
+];
 
 function loadSiteRuntime() {
   const context = {
@@ -23,6 +34,9 @@ function loadSiteRuntime() {
   };
 
   vm.createContext(context);
+  for (const file of dataFiles) {
+    vm.runInContext(fs.readFileSync(path.join(dataDir, file), "utf8"), context);
+  }
   vm.runInContext(
     `${fs.readFileSync(appPath, "utf8")};globalThis.__siteData=siteData;`,
     context
@@ -88,7 +102,8 @@ function refreshRootAssetVersions() {
     const updated = source
       .replace(/(assets\/styles\.css\?v=)[^"]+/g, `$1${version}`)
       .replace(/(assets\/app\.js\?v=)[^"]+/g, `$1${version}`)
-      .replace(/(assets\/widgets\.js\?v=)[^"]+/g, `$1${version}`);
+      .replace(/(assets\/widgets\.js\?v=)[^"]+/g, `$1${version}`)
+      .replace(/(assets\/data\/[a-z0-9-]+\.js\?v=)[^"]+/g, `$1${version}`);
 
     if (updated !== source) {
       fs.writeFileSync(filePath, normalizeText(updated), "utf8");
