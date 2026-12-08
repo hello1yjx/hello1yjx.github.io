@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>前端和建站新手最容易跳过的环节，是在真实浏览器里把页面点一遍。按钮能不能提交、弹窗有没有遮挡、控制台有没有报错、移动端菜单是否能打开，这些问题单靠代码阅读很难发现。GitHub Copilot 浏览器工具 GA 的意义，是让 Agent 可以在 VS Code 的集成浏览器里执行这些动作，并把页面内容、错误和截图带回对话。</p><p>但这类能力也更接近真实操作，不能当作“自动点完就算”。官方资料强调，用户自己打开的标签页默认不会被 Agent 读取，必须选择 Share with Agent；Agent 自己打开的页面使用隔离会话；摄像头、麦克风、位置、通知和剪贴板读取等敏感权限仍需要用户批准。新手应该先把它当作测试助手，而不是让它直接处理登录态、支付、账号设置或生产后台。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>正在学习 HTML、CSS、JavaScript 或 React，希望让 Copilot 帮忙检查页面交互、控制台错误和布局状态的新手。</li><li>维护个人站点、课程项目或小型工具，需要把“打开页面、点按钮、看报错、截图复核”写进发布检查的人。</li><li>准备在团队中启用 VS Code Agent 浏览器能力，但需要先理解共享标签页、隔离会话、权限审批和网络域名限制的管理员或学生负责人。</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先更新 VS Code 和 Copilot 扩展，再确认浏览器工具已经可用。官方说明显示，浏览器工具 GA 后默认开启，管理员可通过 `workbench.browser.enableChatTools` 统一管理。</li><li>从本地静态页面或 localhost 测试开始。不要一上来让 Agent 进入带真实账号、客户数据或生产操作的页面；先用一个登录页、计算器、表单或个人站点首页验证基本能力。</li><li>让 Agent 自己打开页面做第一轮只读检查。可以要求它读取标题、检查主要按钮、抓取控制台错误、截图并说明观察到的页面状态。这一步不需要共享你已经打开的私人标签页。</li><li>再让 Agent 做一条可复现交互流程。示例可以是：打开本地页面，点击菜单，提交空表单，确认错误提示是否出现，最后列出控制台错误和截图结论。</li><li>需要共享已有标签页时，手动点击 Share with Agent，并在任务结束后撤销共享。共享页会使用你已有的 cookie 和登录状态；Agent 自己打开的新页则使用隔离会话，这是理解隐私边界的关键。</li><li>把权限请求留给人工判断。摄像头、麦克风、位置、通知和剪贴板读取不会被自动批准；如果测试场景需要这些能力，先写清楚为什么需要、在哪个站点触发、什么时候关闭。</li><li>把结果写成可复查记录。至少保留测试 URL、浏览器动作、发现的问题、截图或控制台摘要、修改文件和二次验证结果。不要只记录“Agent 说通过”。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -119,6 +121,7 @@
 不要登录真实账号，不要执行删除、支付或发送动作。</code></pre>
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -166,6 +169,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

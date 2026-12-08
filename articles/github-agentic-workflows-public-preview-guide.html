@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>传统 GitHub Actions 擅长执行确定步骤，例如安装依赖、运行测试和部署网站；但 issue 内容并不整齐，CI 失败原因也经常需要阅读日志后再判断。GitHub Agentic Workflows 把编码 Agent 放进 Actions，让自动化可以处理需要理解上下文和做出判断的工程任务。</p><p>GitHub 在 2026 年 6 月 11 日宣布 Agentic Workflows 进入 public preview。开发者使用自然语言 Markdown 描述任务，再由工具编译为标准 Actions YAML，因此仍可复用现有 runner group、仓库策略和 Actions 审批流程。官方列出的典型场景包括 issue 分类、CI 失败分析和文档更新。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>已经使用 GitHub Actions，想尝试把重复分析任务交给编码 Agent 的新手</li><li>需要自动整理 issue、分析 CI 日志或维护文档，但希望保留人工审批的团队</li><li>正在评估 Agent 权限、沙箱、输出审查和费用边界的仓库维护者</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先选择容易验证、失败后影响较小的任务，例如为新 issue 建议标签、汇总 CI 失败日志或检查文档链接。不要把首次实验直接设为自动修改生产代码、自动合并 PR 或访问大量敏感数据。</li><li>按照官方 quickstart 安装并升级 Agentic Workflows CLI，用自然语言 Markdown 描述目标、输入、允许访问的内容和期望输出，再编译为 Actions YAML。提交前检查生成的工作流、锁文件、触发条件和权限，确认没有获得任务之外的写入能力。</li><li>运行后同时检查 Agent 日志、safe outputs、threat detection 结果和最终代码差异。即使工作流使用只读默认权限、沙箱与防火墙，仍应保留人工审批、测试和费用上限，并根据误判和失败记录逐步缩小或调整任务范围。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -103,6 +105,7 @@
         <h2>上线前必须检查的四个边界</h2>
 
         <ul><li>触发条件是否可能被外部用户或不可信内容反复触发。</li><li>工作流、工具和令牌是否只拥有完成任务所需的最小权限。</li><li>Agent 输出是否必须经过 safe outputs、测试与人工审批。</li><li>单次运行的模型、token、时间和组织费用是否设置了可接受上限。</li></ul>
+
 
 
 
@@ -154,6 +157,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

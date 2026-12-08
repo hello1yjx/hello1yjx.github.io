@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>很多新手第一次需要 GPU 时，会在“本地电脑跑不动”和“云平台配置太复杂”之间卡住。Google 新发布的 Colab CLI 把 Colab 远程运行环境带进终端：你可以在本地写脚本，再通过命令申请 GPU、安装依赖、执行代码、下载产物，最后释放运行环境。</p><p>Google Developers Blog 在 2026 年 6 月 5 日宣布 Colab CLI。官方仓库说明它支持 CPU、T4、L4、G4、H100、A100 和 TPU 等运行环境，也能执行 Python、Notebook 或标准输入代码，并导出 `.ipynb`、Markdown 和 JSONL 日志。需要注意的是，当前版本只支持 Linux 和 macOS，Windows 尚未支持。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>本地电脑缺少 GPU，但想学习模型训练、数据处理或机器学习的新手</li><li>希望从终端或自动化脚本调用 Colab 远程算力的开发者</li><li>想让 Codex、Claude Code 等终端 Agent 执行可回收远程任务的人</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先安装 CLI 并从最小 CPU 会话开始。使用 `uv tool install google-colab-cli` 或 `pip install google-colab-cli`，运行 `colab new` 后，用简单 Python 输出验证认证、连接和会话状态。</li><li>再把耗时脚本交给远程环境。需要加速器时使用 `colab new --gpu T4` 等命令，安装依赖后通过 `colab exec -f script.py` 执行；如果只是一次性任务，可以用 `colab run --gpu T4 script.py` 自动创建和释放环境。</li><li>最后回收产物与证据。使用 `colab download` 下载模型或数据，用 `colab log` 导出可复查日志，并运行 `colab stop` 释放资源。不要把会话令牌、凭据或不需要的敏感数据交给 Agent。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -98,6 +100,7 @@
         <h2>交给 Agent 前要设的边界</h2>
 
         <ul><li>限定可申请的 GPU 类型、任务时长和下载目录。</li><li>不要把长期凭据、隐私数据和生产数据直接放进远程会话。</li><li>要求 Agent 返回命令、日志、产物路径和停止结果。</li></ul>
+
 
 
 
@@ -149,6 +152,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

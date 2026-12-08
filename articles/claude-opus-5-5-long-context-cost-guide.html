@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>Claude Opus 5.5 是一次“能力不降、价格下探”的更新：官方称大多数任务达到 Fable 5.1 水平，运行成本比 Opus 5 低 40%，还默认带 1M token 上下文和最大 128k token 输出，专门面向长时运行的 agentic 编程和知识工作。</p><p>这篇教程不讲参数罗列，而是讲清楚：什么任务值得用 Opus 5.5、1M 上下文应该装什么、长输入为什么仍可能很贵、128k 输出怎样安全使用，以及如何用模型搭配把成本控制住。读完你能判断哪些任务该切到 Opus 5.5，并建立一套长上下文和成本管理习惯。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>需要理解大型代码库或长文档、被上下文窗口限制困扰的开发者</li><li>跑长时运行 agentic 任务、想要强模型但在意花费的用户</li><li>想理解长上下文的成本结构和模型搭配策略的学习者</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>理解 Opus 5.5 定位：Fable 5.1 水平、比 Opus 5 便宜 40%、长时 agentic</li><li>判断适用场景：大型代码库、长文档、多步 agentic、大改动生成</li><li>用好 1M 上下文：该装什么、不该装什么</li><li>理解长输入成本：上下文大不等于免费，按 token 计费</li><li>安全使用 128k 输出：分段生成、逐段验证</li><li>模型搭配控成本：简单任务用便宜模型，复杂任务才上 Opus</li><li>对比验证：在真实任务上比较质量和花费再决定默认</li><li>建立用量监控：关注长任务消耗，设置预算告警</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -126,6 +128,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -173,6 +176,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

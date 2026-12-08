@@ -5,7 +5,7 @@ const vm = require("vm");
 const root = path.resolve(__dirname, "..");
 const appPath = path.join(root, "assets", "app.js");
 const dataDir = path.join(root, "assets", "data");
-const version = "20261208-content-update";
+const version = "20261208-hotspot-slim";
 const siteUrl = "https://hello1yjx.github.io";
 
 const dataFiles = [
@@ -319,7 +319,8 @@ function main() {
   });
 
   replaceRegion("posts.html", "STATIC_POSTS", posts.map(runtime.buildPostCard).join(""));
-  replaceRegion("hotspots.html", "STATIC_HOTSPOTS", data.hotspots.map(runtime.buildHotspotCard).join(""));
+  // 热点页只静态输出最近一批，其余由 app.js 点击“加载更早”按需追加，控制页面体积
+  replaceRegion("hotspots.html", "STATIC_HOTSPOTS", data.hotspots.slice(0, 24).map(runtime.buildHotspotCard).join(""));
 
   const resourceNode = { innerHTML: "" };
   runtime.document.querySelector = (selector) => selector === "[data-resource-list]" ? resourceNode : null;

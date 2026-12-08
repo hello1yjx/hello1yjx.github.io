@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>AI 应用刚开始测试时，每次调用只花一点钱，很容易忽略成本边界。等到团队、自动化和 Agent 都开始共享模型后，某个循环任务、昂贵模型或失控的 CI 流程就可能快速消耗预算。单靠月末账单很难判断费用来自哪个模型、应用或用户。</p><p>Cloudflare 2026 年 6 月 5 日宣布 AI Gateway spend limits 进入 open beta，所有方案用户都可以按美元设置预算。限制可以组合模型、提供商和管理员定义的自定义属性，并使用固定或滚动的日、周、月窗口；达到上限后默认阻止后续请求，也可以通过 Dynamic Routes 切换到更便宜的备用模型。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>正在搭建 AI 聊天、内容生成、代码审查或 Agent 自动化的新手</li><li>需要把多个模型提供商的日志、调用量和费用集中查看的开发者</li><li>想给团队、应用或自动化任务设置预算边界的站长和管理员</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先只做观察，不要一开始就设置过低的硬上限。把应用请求通过 AI Gateway 转发，确认模型、提供商、token 和费用日志完整，再按真实使用情况估算日、周或月预算。</li><li>再按风险拆分预算。可以用模型和提供商限制昂贵调用，也可以让应用传递自定义属性，分别观察网站聊天、代码审查、内容生成和后台 Agent。自定义属性由应用提供，仍需防止错误或伪造数据。</li><li>最后决定达到上限后的行为。关键任务可以通过 Dynamic Routes 切换到更便宜的备用模型，低优先级任务可以直接阻止；无论选择哪种方式，都要保留错误处理、日志和人工复核，避免静默降级影响结果质量。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -103,6 +105,7 @@
         <h2>不要把预算控制当成质量控制</h2>
 
         <ul><li>便宜模型不一定适合复杂重构、关键内容或高风险决策。</li><li>模型降级后要验证输出结构、工具支持和失败处理。</li><li>预算、权限、隐私和结果复核仍是四个独立问题。</li></ul>
+
 
 
 
@@ -154,6 +157,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

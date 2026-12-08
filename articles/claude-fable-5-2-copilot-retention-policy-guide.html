@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>11 月 9 日，Anthropic 的 Claude Fable 5.2 在 GitHub Copilot 正式可用。官方给的测试结论是：在大型代码库的复杂多步任务上，它比 Fable 5.1 解决得更多，用的步骤和工具调用更少，还完成了前代漏掉的难题。对每天和 agent 打交道的人来说，少几步就是少几分钟等待和少几十次 token。</p><p>但这条更新里最该先读的不是性能，而是数据条款：Fable 5.2 默认需要数据留存，Anthropic 会保留提示与输出用于运行安全分类器；企业策略默认关闭，管理员打开策略就等于确认这个要求；符合条件的部分企业可以通过限时豁免拿到零留存访问，窗口只到年底。能力可以试，合规要先想清楚。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>负责 Copilot 企业策略与模型准入的平台或 IT 管理员</li><li>对代码与提示数据出境、留存有合规要求的安全与法务同学</li><li>想评估是否把复杂任务切到 Fable 5.2 的开发者</li><li>需要给团队解释「为什么模型看得见却用不了」的团队负责人</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>确认团队是否有 Pro+、Max、Business 或 Enterprise 席位</li><li>判断当前合规框架能否接受提示与输出留存</li><li>核对是否符合零留存豁免条件与时间窗口</li><li>由企业管理员启用 Fable 5.2 策略</li><li>选一个复杂任务做小范围对比测试</li><li>用用量指标观察成本与采纳情况</li><li>确定 Fable 5.2 与 Gemini 4 Carbon 的分工</li><li>把结论写进模型准入清单并定期复核</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -155,6 +157,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -202,6 +205,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

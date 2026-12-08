@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>代码审查最耗精力的往往不是发现问题，而是往返：你提了意见、作者改了、再确认、手动关掉已解决的评论，评论一多就容易遗漏。Copilot 这次更新的核心是让“已处理的自动收起、没处理的保持打开”，并用更强的验证手段和多智能体合奏提升意见质量，让开发者把注意力集中在真正还没解决的反馈上。</p><p>但工具越强，越要清楚它的边界。Copilot 现在能在隔离环境里跑构建和测试，不代表它跑的测试就覆盖了你的改动；Lite 多智能体更全面，也不意味着可以跳过人工审查。这篇教程帮你把新能力用在正确的位置，建立一条“AI 先审、人来兜底”的可复用流程，而不是把合并决策完全交给模型。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>在 GitHub 上用 Pull Request 协作、想让 AI 审查减少重复往返的开发者。</li><li>纠结 Copilot 审查级别（Lite/标准）怎么选、想理解多智能体合奏原理的用户。</li><li>需要为团队设计 AI 代码审查流程和质量门禁的技术负责人。</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先确认功能可用范围。这些更新面向 Copilot Pro、Pro+、Max、Business、Enterprise，代码审查在 PR 页面或通过 Copilot 应用、CLI、VS Code 触发；先在自己的一个测试 PR 上确认账号能看到“Copilot resolved this conversation as Addressed”这类自动解决标记。</li><li>理解自动解决的触发逻辑。当你推送的后续提交确实处理了某条审查意见，Copilot 在复审时会自动把该评论标记为已解决；仍然存在的问题保持打开。关键是“由后续提交驱动”，所以要让每个修复对应清晰的提交，避免一个提交混太多无关改动，否则自动判断可能不准。</li><li>用好智能提交信息。应用 Copilot 的 autofix 建议时，它会根据实际改动生成提交信息，而不是套模板。采纳前仍要读一遍，确认信息准确描述了改动范围，必要时补上关联的 issue 或任务编号，不要不加检查直接提交。</li><li>理解 shell 工具验证是怎么回事。审查 Agent 现在能在 Copilot Agent 防火墙后调用完整 shell 工具，跑构建、测试、定向脚本、查询工具和 API，用来验证被审代码。它运行在受控隔离环境中，你应关注它实际执行了什么命令、测试是否真的覆盖改动路径，而不是只看“已验证”的结论。</li><li>选对审查级别。Lite 现在用多个智能体各自给出视角再汇总成一份审查，官方实验显示高严重度问题平均被处理数提升 47%、中等 31%、低 11%，成本还降约 8%。日常小改动用 Lite 性价比高；涉及认证、支付、数据迁移等高风险改动，用更强的审查级别并叠加人工。</li><li>建立标准 PR 处理流程：先让 Copilot 全量审查 → 根据自动解决标记快速过掉已处理项 → 逐条处理仍打开的评论 → 对 autofix 建议核对后应用并审阅提交信息 → 本地或 CI 再跑一遍完整测试 → 最后由人做整体把关再合并。</li><li>守住人工底线。结合 9 月 1 日“Copilot 可被授权批准 PR”的能力，要明确哪些目录（认证、权限、资金、数据安全）永远需要真人批准；AI 的验证结果作为输入而非结论，合并决策权和责任始终在人。</li><li>定期回看审查效果。每隔一段时间统计 Copilot 提出意见的有效率、自动解决是否准确、有没有漏掉的严重问题，据此调整审查级别和人工介入点，让流程持续收敛而不是一成不变。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -109,6 +111,7 @@
         <h2>常见误判</h2>
 
         <ul><li>看到评论自动关闭就以为问题真解决了——要打开对应提交核对。</li><li>以为 AI 跑过测试就不用再跑——它跑的范围可能和你的 CI 不同。</li><li>所有 PR 都用同一档级别——高风险改动需要更强审查和人工。</li><li>直接采用智能提交信息——提交前仍要核对它是否准确描述改动。</li><li>把 AI 批准 PR 当成省事开关——授权范围要按目录风险精确收敛。</li></ul>
+
 
 
 
@@ -160,6 +163,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

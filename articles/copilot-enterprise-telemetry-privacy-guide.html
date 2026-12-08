@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>企业想用 Copilot，又有两个看似矛盾的需求：一是要知道谁在用、用了多少，二是不能把代码和对话内容送出去审计。10 月 12 日的更新正好把这两件事分开——身份归因只记“谁在什么机器上用了”，不碰 prompt 和 response；内容采集则是独立开关，全部默认关闭。</p><p>这篇教程讲清楚这套机制：先理解身份归因和内容采集是两回事，再看每个开关管什么、怎样按需开启、数据发到哪里、合规上要注意什么，最后给出迁移旧设置的方法。读完你能在满足审计需求的同时，把代码隐私风险降到最低。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>需要监控 Copilot 使用情况的企业管理员</li><li>负责 AI 工具隐私合规和审计的安全团队</li><li>想了解 Copilot 遥测采集范围的开发者</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>理解身份归因与内容采集的分离设计</li><li>了解 telemetry.capture.identity 的三个属性</li><li>掌握五个内容采集类的范围和风险</li><li>在 managed settings 中按需开启</li><li>配置 OTel 数据接收端点</li><li>确认数据不包含敏感代码内容</li><li>迁移旧的 captureContent 设置</li><li>形成合规配置检查清单</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -132,6 +134,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -179,6 +182,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

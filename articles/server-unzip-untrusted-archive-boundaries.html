@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>「支持上传 zip 批量导入」是很多后台功能里最省事的设计，也是最容易被忽略的一段代码。接收文件只是把字节落到磁盘，解压才是让外部数据第一次真正参与你的文件系统操作：它会创建目录、写入文件、还原权限位、有时还会还原符号链接。</p><p>常见的四类问题几乎都出在这一步：路径穿越（压缩包里带 ../ 或绝对路径）、解压炸弹（几 KB 压出几十 GB）、符号链接逃逸（解出的链接指向 /etc）、以及解析器本身的漏洞。前三个是设计问题，靠代码能彻底解决；第四个是概率问题，只能靠边界把影响面压小。</p><p>12 月 7 日公开的 7-Zip / p7zip 六个内存安全问题正好是个提醒：即使你用的是最新版本，解析不可信文件这件事本身也该被当成高风险操作来隔离。下面六道边界按「先拦住、再限制、最后兜底」的顺序给，能直接照着改。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>实现文件上传、批量导入、数据迁移功能的后端开发</li><li>负责容器与 systemd 单元配置的运维</li><li>评审上传相关代码的安全工程师</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>列出系统里所有会解压外部文件的位置，标出是否在 Web 请求链路上</li><li>给解压调用加 -t 强制格式，并在入口按扩展名与签名双校验</li><li>解压前先列目录，算出条目数与解压后总大小，超过阈值直接拒绝</li><li>解压后逐项校验真实路径仍在目标目录内，拒绝符号链接与硬链接</li><li>用独立低权限用户或容器执行，配只读根文件系统与磁盘配额</li><li>设置超时与并发上限，把解压放进队列而不是同步请求</li><li>产物做类型嗅探与病毒扫描，落到不可执行的目录并设过期清理</li><li>把以上检查写成上线清单，纳入代码评审的固定项</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -195,6 +197,7 @@ systemd-run --uid=nobody --gid=nogroup \
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -242,6 +245,6 @@ systemd-run --uid=nobody --gid=nogroup \
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

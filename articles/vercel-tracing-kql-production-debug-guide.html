@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>线上接口变慢，第一反应是翻日志。可日志是离散事件，你能看到「请求完成」，却看不出边缘路由、缓存、函数执行各占了多少时间。Serverless 把一次请求拆到多个组件，这个问题更明显：错误日志指向函数，真正的瓶颈可能在前面某一层。</p><p>Vercel Tracing 在 11 月 6 日转为正式可用，把 trace 与 span 放到同一个页面，还给 CLI 配了同一套 KQL。这篇教程按「trace 是什么 → 怎么开 → 怎么查 → 怎么调优」推进，最后用一个慢接口案例把查询串起来，读完可以直接在自己项目里复现。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>在 Vercel 上跑 Next.js、遇到性能问题只能靠日志猜的开发者</li><li>需要给团队建立一套统一排障入口的负责人</li><li>想把 trace 查询固化进巡检脚本的运维同学</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>分清日志与 trace 各自回答什么问题</li><li>了解正式版新增的页面、命令与留存变化</li><li>确认项目是否已开启追踪与采样</li><li>在仪表盘里打开第一条 trace 并读懂瀑布</li><li>掌握常用 KQL 查询写法</li><li>把同一套查询搬到 CLI 做批量检索</li><li>避开自动开启、留存与采样的边界</li><li>用一个真实慢接口完成端到端排障</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -150,6 +152,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -197,6 +200,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>AI Agent 可以同时在多个分支上改不同功能，但如果没有独立的验证环境，这些改动要么互相污染、要么只能在本地猜效果、要么冒着风险直接碰生产。9 月 22 日 Cloudflare 推出 Worker Previews，让每个分支都拥有独立的 URL、配置、状态和监控，改动可以并行验证、互不影响。</p><p>这篇教程带你把 Worker Previews 用进 Agent 工作流：预览环境隔离了什么、怎样为每个分支生成预览、如何核对预览与生产的环境差异、合并前要验证哪些内容。读完你能让 Agent 的每次改动都有可访问、可验证的预览地址，把“合并后才发现问题”变成“合并前就确认无误”。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>用 AI Agent 并行开发多个功能、需要独立验证环境的开发者</li><li>想为每个分支提供可访问预览地址、方便团队评审的用户</li><li>对隔离预览环境和持续部署工作流感兴趣的学习者</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>理解 Worker Previews：分支各自独立 URL、配置、状态、可观测性</li><li>确认前提：项目接入 Workers 构建/部署，分支推送触发预览</li><li>为分支生成预览：推送分支或让 Agent 创建分支后自动获得地址</li><li>配合 Agent 并行：多个 Agent 在不同分支干活，各自预览独立</li><li>核对环境差异：预览的环境变量、绑定、数据与生产的区别</li><li>在预览中验证：功能、边界情况、性能和日志</li><li>评审与合并：基于预览地址评审，确认后合并触发生产部署</li><li>清理预览：合并/删除分支后清理不再需要的预览环境</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -126,6 +128,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -173,6 +176,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

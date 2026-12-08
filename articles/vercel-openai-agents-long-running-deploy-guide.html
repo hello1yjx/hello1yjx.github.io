@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>新手部署 AI Agent 最常卡在“长时运行”上：普通 Serverless 函数有执行时长上限，Agent 要思考、调工具、执行代码往往超过这个时间；自己维护常驻服务器又要管进程保活、并发隔离和空闲成本。Vercel 与 OpenAI Agents API 的这套集成给出了一种分工：让 OpenAI 管 Agent 的“大脑”和会话记忆，让 Vercel 用沙箱和队列管“手脚”和运行环境，空闲时自动缩容到零。</p><p>理解这套架构的关键是分清职责边界和数据流，而不是照抄示例。每个 Agent 会话对应一个隔离的 Firecracker 微虚拟机沙箱，会话之间互不可见；OpenAI 通过签名 webhook 回调你的应用，Queues 负责可靠地创建和重连沙箱。这篇教程带你从最小闭环跑通，再逐步加上持久文件、错误重试和成本监控，避免一上来就把示例直接暴露到生产。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>想把会调用工具、能执行代码的 AI Agent 部署成线上服务，但不想自己管服务器的新手。</li><li>用过 Vercel 部署普通网站、第一次接触长时运行 Agent 和沙箱队列的前端/全栈开发者。</li><li>需要评估 OpenAI Agents API 与 Vercel Sandbox/Queues 组合是否适合业务的技术负责人。</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先理解整体架构。OpenAI Agents API 负责 Agent 循环（决定下一步调什么工具）和会话状态；Vercel 承载你的应用（通常是 Next.js），通过 Vercel Sandbox 为每个会话提供隔离执行环境，用 Vercel Queues 处理 webhook 和沙箱创建/重连。先画出数据流：用户请求→应用→OpenAI 决策→签名 webhook 回来→Queues→Sandbox 执行→结果回传，理解后再动手。</li><li>准备账号和前置条件。确认有 OpenAI 平台账号和 API Key、Vercel 账号并安装好 CLI（npm i -g vercel、vercel login），本地 Node 版本满足要求。把两类密钥分别准备好，注意 OpenAI Key 只在服务端使用，绝不能暴露到浏览器。</li><li>用官方示例跑通最小闭环。从 Vercel 提供的 step-by-step guide 和 sample application 开始，先部署一个能接收消息、由 OpenAI 决策、在 Sandbox 里执行简单命令并返回结果的最小 Agent，验证整条链路通畅，再做个性化改造，不要一开始就写复杂业务。</li><li>配好签名 webhook 与队列。OpenAI 通过签名 webhook 回调你的应用，必须在服务端校验签名，防止伪造请求触发沙箱；Queues 保证沙箱创建和重连的可靠性，即使某次回调失败也能重试。理解为什么需要队列：沙箱启动是异步的，直接在请求里同步等待会超时。</li><li>用好隔离沙箱与持久工作区。每个会话一个独立 Firecracker 微虚拟机，会话之间文件和进程互不可见；持久工作区让同一 Agent 在多轮指令之间保留文件。要明确哪些文件需要跨轮保留、哪些用完即弃，并在会话结束时清理，避免残留数据和持续计费。</li><li>理解缩容到零与成本模型。没有任务时不需要常驻 worker，空闲自动缩容，计费来自函数调用、队列、沙箱运行时长和持久存储。新手要在 Vercel 与 OpenAI 两个后台分别看用量，给沙箱设置空闲超时，给整体花费设预算和告警，避免一个死循环 Agent 持续烧钱。</li><li>做上线前安全与稳定性验收：校验所有 webhook 签名、确认沙箱之间无法互访、给 Agent 可执行的操作设最小权限、为外部调用设置超时和重试、验证断网或沙箱启动失败时用户能收到明确错误而不是一直挂起。</li><li>最后逐步扩展并观测。最小闭环稳定后再加多工具、文件上传、并发会话；接入日志和链路追踪观察每一步耗时与失败率，把 Agent 的决策、工具调用和沙箱执行都记录下来，便于排查“为什么这一步没执行对”。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -109,6 +111,7 @@
         <h2>常见误判</h2>
 
         <ul><li>把长时任务直接塞进普通 Serverless 函数——会撞执行时长上限，需要队列+沙箱模式。</li><li>以为持久工作区等于永久存储——它服务于同一会话多轮，长期数据要落到专门数据库。</li><li>忽略 webhook 签名校验——等于任何人都能伪造请求启动沙箱。</li><li>只看一边账单——Agent 花费同时来自 OpenAI 调用和 Vercel 沙箱/队列。</li><li>示例没加固就上生产——最小闭环跑通后必须补最小权限、超时和监控。</li></ul>
+
 
 
 
@@ -160,6 +163,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

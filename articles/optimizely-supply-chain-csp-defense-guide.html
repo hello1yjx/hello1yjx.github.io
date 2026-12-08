@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>绝大多数网站都在页面里挂着一串第三方脚本：统计、A/B 测试、客服、营销自动化。它们和自家代码跑在同一个页面、拥有同样的权限，但部署路径完全不在你的掌控里。一旦供应商侧被入侵，恶意代码就会借着它的 CDN 送到你的用户面前。</p><p>这篇以 Optimizely 事件为样本，讲清楚一条防线怎么搭：先知道页面上有谁，再用 CSP 划边界，最后把账户与令牌管起来。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>负责网站前端与上线流程的开发者</li><li>需要评估第三方脚本风险的安全工程师</li><li>管理营销与统计工具账号的运营人员</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>读厂商公告与 KEV 条目，确认事件窗口</li><li>盘点页面上所有第三方脚本及其加载域</li><li>用报告模式跑 CSP，收集违规再逐条收紧</li><li>对自托管脚本加 SRI，对第三方脚本设域白名单</li><li>轮换所有有写权限的用户与 API 令牌</li><li>判断用户在事件窗口内输入的数据是否暴露</li><li>把第三方脚本纳入变更管理与上线检查</li><li>整理复盘记录</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -160,6 +162,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -207,6 +210,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

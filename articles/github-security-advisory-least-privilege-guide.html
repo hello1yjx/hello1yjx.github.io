@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>漏洞响应里有个长期尴尬：想让业务团队自己处理私密漏洞报告，就得给仓库管理员；想让他们发布安全公告，就得给组织级 security manager。权限一给就是一大片，和最小权限原则直接冲突。</p><p>11 月 20 日之后这个矛盾可以解开了：四项公告权限能装进自定义仓库角色，按仓库分配。但合并私有 fork、删除私有 fork、机密评论这三件事仍有额外门槛，流程设计必须把它们考虑进去。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>负责漏洞响应流程的安全工程师</li><li>管理组织角色与权限的 GitHub 管理员</li><li>需要自管漏洞报告的业务团队负责人</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>盘点现有管理员授权</li><li>确认套餐支持自定义角色</li><li>设计两类角色</li><li>按仓库分配而非全组织</li><li>重排漏洞响应流程</li><li>明确受限动作的负责人</li><li>做一次演练</li><li>回收多余管理员权限</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -150,6 +152,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -197,6 +200,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

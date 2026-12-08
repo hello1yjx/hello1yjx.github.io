@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>收到「低价值内容」这类驳回时，第一反应通常是去查技术项：robots 是否放行爬虫、sitemap 有没有提交、页面是否被 noindex、canonical 是否自指、移动端是否可用。这些查完往往是正常的——因为这类驳回本来就不是技术问题。</p><p>换一个角度问：如果你是一个不认识这个站的人，随机点开十篇，会有几篇让你觉得「这篇只有这里才有」？如果答案是零到二，那问题就很清楚了：页面数量不等于内容资产，字数也不等于价值。</p><p>下面这套方法来自本站的一次真实整改（124 篇文章、363 条热点、全部纯静态托管在 GitHub Pages 子域上）。它不保证一次通过审核，但能让站点的内容结构从「看起来很多」变成「说得清为什么存在」。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>用静态站接广告、被驳回过一次以上的个人站长</li><li>内容靠聚合与改写堆起来的资讯站运营者</li><li>想判断自己站点内容质量到底差在哪的开发者</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>导出全站 URL 清单，标出类型（文章 / 聚合 / 工具 / 游戏 / 关于类）</li><li>按「是否只有本站才有」给每页打 A 到 D 四档</li><li>D 档页面合并或下线，C 档页面决定是加判断还是收窄收录</li><li>给 A、B 档每篇补齐来源、边界、验证方法与作者信息</li><li>把聚合页从「列表」改成「带筛选条件的判断页」</li><li>重写关于、内容标准、联系、隐私四个信任页</li><li>内链做减法：每篇只留真正相关的三到五条</li><li>提交 sitemap 后养一到三个月，再申请复审，中途不做全站改版</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -163,6 +165,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -210,6 +213,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

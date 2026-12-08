@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>AI 代码审查正在从“多一个智能评论入口”变成真正会进入账单和 CI 资源的开发流程。GitHub 在 2026 年 4 月 27 日提前公告，从 2026 年 6 月 1 日起，Copilot code review 的计费方式会发生变化：Copilot 本身的使用会计入 AI Credits；如果审查运行在私有仓库并使用 GitHub-hosted runners，还会消耗 GitHub Actions minutes。</p><p>对新手来说，重点不是记住复杂账单名词，而是理解 AI 代码审查背后的运行方式。它不是凭空在网页上发表评论，而是一个会读取仓库上下文、运行在 runner 上、再把结果反馈到 Pull Request 的自动化流程。只要它进入自动化流程，就需要看预算、权限、触发条件和仓库类型。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>刚开始在 Pull Request 中使用 GitHub Copilot code review 的开发者</li><li>维护私有仓库、个人网站或小团队项目，担心 AI 工具产生额外成本的站长</li><li>想理解 AI Credits、GitHub Actions minutes 和 runner 设置关系的新手</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先区分仓库类型：公共仓库和私有仓库在 Actions minutes 上的影响不同。</li><li>再区分两类用量：Copilot 的 AI Credits 是模型与代理能力用量，Actions minutes 是 runner 执行资源用量。</li><li>最后检查组织或个人账号的预算、runner 设置和 code review 触发范围，避免把所有 PR 都无差别交给代理审查。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -98,6 +100,7 @@
         <h2>不建议一开始就自动化的场景</h2>
 
         <ul><li>涉及生产密钥、客户数据或合规材料的私有仓库。</li><li>没有测试、没有分支保护、也没有人工复核习惯的仓库。</li><li>PR 数量很高但评论质量还没有经过抽样验证的团队工作流。</li></ul>
+
 
 
 
@@ -149,6 +152,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

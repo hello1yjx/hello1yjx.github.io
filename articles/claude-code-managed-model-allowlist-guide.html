@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>组织限制可用模型时，不能只隐藏模型选择器里的部分选项。如果 Default 别名最终解析到白名单之外的模型，或者用户与项目配置可以重新扩大列表，表面上的模型治理仍可能被绕过，进而影响费用、合规、数据处理范围和团队复现结果。</p><p>Claude Code v2.1.175 新增托管设置 `enforceAvailableModels`。启用后，`availableModels` 白名单也会约束 Default 模型；当 Default 将解析到不允许的模型时，会回退到白名单中的第一个模型。用户或项目设置也不能扩大托管的 `availableModels` 列表。官方设置文档同时说明了无效安全字段的保守处理方式和 `claude doctor` 验证入口。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>需要理解 Claude Code 用户、项目与托管设置优先级的新手管理员</li><li>希望统一主会话、子 Agent 和 advisor 可选模型范围的团队</li><li>关心模型费用、合规、可复现性和错误策略回退的企业环境维护者</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先列出组织真正允许使用的模型、适用团队和原因，并确认主会话、子 Agent 与 advisor 是否应遵循同一范围。不要直接从个人偏好复制列表；模型可用性、费用、地区和合规要求都可能不同。</li><li>在测试设备的托管设置中配置 `availableModels` 与 `enforceAvailableModels`，再分别测试显式选择允许模型、显式选择禁止模型和使用 Default 的行为。确认 Default 回退到预期模型，并验证用户设置与项目设置不能扩大组织白名单。</li><li>运行 `claude doctor` 检查策略来源与无效字段，在交互会话和无头任务中观察警告。特别测试空列表、拼写错误、版本不满足和子 Agent 场景；保留可工作的回退模型与恢复步骤，再按小范围、分批、可回滚方式部署。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -98,6 +100,7 @@
         <h2>不要遗漏的治理证据</h2>
 
         <ul><li>记录托管策略来源、允许模型列表和预期 Default 回退模型。</li><li>记录测试设备上的版本、`claude doctor` 输出和实际选择结果。</li><li>记录模型变化对费用、数据范围、输出质量和团队工作流的影响。</li><li>为策略错误准备管理员可执行的回滚与紧急恢复步骤。</li></ul>
+
 
 
 
@@ -149,6 +152,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

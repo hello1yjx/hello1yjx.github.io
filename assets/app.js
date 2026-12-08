@@ -482,18 +482,35 @@ function buildExtraSections(sections = []) {
     .join("");
 }
 
+function buildAdSlot(key) {
+  const site = siteData.site || {};
+  const slots = site.adSlots || {};
+  const slotId = slots[key];
+  if (!slotId) return "";
+  const client = site.adClient || "ca-pub-6621999105936318";
+  return `
+    <div class="ad-slot" data-ad-slot-wrap>
+      <p class="ad-slot__label">广告</p>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="${client}" data-ad-slot="${slotId}" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </div>
+  `;
+}
+
 function buildArticleBody(post) {
   return `
     ${buildParagraphs(post.intro)}
+    ${buildAdSlot("inArticle")}
     <h2>这篇内容适合谁</h2>
     ${buildBulletList(post.audience)}
     <h2>实践与验证步骤</h2>
     ${buildBulletList(post.roadmap)}
+    ${buildAdSlot("midArticle")}
     <h2>官方资料入口</h2>
     ${buildLinkList(post.officialLinks)}
     <h2>重点判断与使用建议</h2>
     ${buildBulletList(post.curatedLinks)}
     ${buildExtraSections(post.extraSections)}
+    ${buildAdSlot("endArticle")}
   `;
 }
 
@@ -603,11 +620,56 @@ function injectHomePage() {
   }
 }
 
+const HOTSPOT_PAGE_BATCH = 24;
+
 function injectHotspotsPage() {
   const container = document.querySelector("[data-hotspot-list]");
   if (!container) return;
 
-  container.innerHTML = siteData.hotspots.map(buildHotspotCard).join("");
+  const items = siteData.hotspots;
+  const moreWrap = document.querySelector("[data-hotspot-more-wrap]");
+  const moreButton = document.querySelector("[data-hotspot-more]");
+  const moreHint = document.querySelector("[data-hotspot-more-hint]");
+
+  // 静态区域已渲染的部分直接算作已展示，避免重复插入
+  let shown = container.querySelectorAll(".hotspot-card").length;
+
+  const append = (size) => {
+    const next = items.slice(shown, shown + size);
+    if (!next.length) return;
+    shown += next.length;
+    // 新插入的卡片不在 IntersectionObserver 的观察列表里，去掉 reveal 以免停留隐藏态
+    const html = next
+      .map((item) => buildHotspotCard(item).replace("hotspot-card reveal", () => "hotspot-card"))
+      .join("");
+    container.insertAdjacentHTML("beforeend", html);
+    syncControls();
+  };
+
+  const syncControls = () => {
+    if (!moreWrap || !moreButton) return;
+    const rest = items.length - shown;
+    if (rest <= 0) {
+      moreWrap.hidden = true;
+      return;
+    }
+    moreWrap.hidden = false;
+    if (moreHint) {
+      moreHint.textContent = `已显示 ${shown} / ${items.length} 条，还有 ${rest} 条更早的记录。`;
+    }
+    moreButton.textContent =
+      rest > HOTSPOT_PAGE_BATCH
+        ? `再加载 ${HOTSPOT_PAGE_BATCH} 条更早热点`
+        : `加载剩余 ${rest} 条热点`;
+  };
+
+  if (!shown) append(HOTSPOT_PAGE_BATCH);
+
+  if (moreButton) {
+    moreButton.addEventListener("click", () => append(HOTSPOT_PAGE_BATCH));
+  }
+
+  syncControls();
 }
 
 function injectPostsPage() {

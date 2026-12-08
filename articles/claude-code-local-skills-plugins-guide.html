@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>很多人用 AI 编程工具时，会反复粘贴同一段要求：怎么提交、怎么跑检查、怎么写报告、怎么处理安全边界。Claude Code 2026 年 5 月 29 日的 v2.1.157 发布说明把这个习惯往工具化推进了一步：.claude/skills 目录中的插件可以自动加载，不再必须依赖 marketplace；同时新增了 claude plugin init ＜name＞ 来脚手架化创建插件。</p><p>这对新手很重要，因为它说明 AI 工具的效率提升不只来自更强模型，还来自把稳定流程变成可复用、可版本化、可审查的本地能力。你可以先从一个很小的技能开始，例如“发布前检查静态站”“整理今日热点来源”“提交前列出风险”，再逐步把它变成团队共享的插件。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>每天重复执行同一套检查、提交或写作流程的新手开发者</li><li>想把团队规范沉淀到 AI 编程工具里的站长、学生和小团队负责人</li><li>正在了解 Claude Code plugins、skills、agents 和 marketplace 区别的用户</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先从重复出现的提示里挑一个稳定流程，例如每日内容更新、提交前检查或文档生成。</li><li>再把流程拆成输入、步骤、验证和失败处理，写进一个小的 SKILL.md。</li><li>最后再考虑是否需要插件化：个人自用可以放在本地 skills，团队共享再进入 marketplace 或项目配置。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -103,6 +105,7 @@
         <h2>本地 skill 和 marketplace 插件怎么区分</h2>
 
         <ul><li>本地 skill 更像个人或项目里的工作手册，适合先快速试错。</li><li>插件可以打包 skills、agents、hooks 和 MCP server，适合更完整的能力分发。</li><li>marketplace 方便发现和安装，但安装前必须检查来源、范围和可能执行的本地能力。</li></ul>
+
 
 
 
@@ -154,6 +157,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

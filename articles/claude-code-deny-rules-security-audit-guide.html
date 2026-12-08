@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>很多人用 Claude Code 时都会写 deny 规则，比如“不许读 .env”“不许改系统目录”，以为写了就安全。但 2.1.268 修复的问题说明，权限规则不是写上就一定生效：当目标路径是符号链接、或者命令行里夹带了权限检查器分析不了的片段时，你以为锁上的门其实一直开着。这类问题最危险的地方在于它不报错、不提示，Agent 照常运行，直到某次真的读到了密钥才暴露。</p><p>这篇教程不只是告诉你“升级到最新版”，更重要的是建立一套可复现的验证方法：写完每条 deny 规则后，用一个明确的探针动作去试，确认它确实被拦下。权限安全的核心不是配置写得多全，而是每一条关键规则都经过“预期被拦、实际也被拦”的验证。无论你用 Claude Code、Codex 还是其他终端 Agent，这套思路都通用。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>在 Claude Code 中配置过 settings.json 权限规则、想确认保护是否真正生效的开发者。</li><li>在项目里存放 .env、密钥、证书，担心被 AI Agent 误读或泄露的个人开发者和学生。</li><li>需要为团队制定终端 Agent 安全基线、要做权限审计的技术负责人。</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先升级到安全版本。两类 deny 绕过在 2.1.268 修复，2.1.269 又修复了以 ! 开头的 deny/ask 规则越出其设置来源生效的问题；如果你通过 ANTHROPIC_BASE_URL 接第三方兼容端点，2.1.265-2.1.267 还存在每轮 HTTP 400 的问题，必须升到 2.1.268 或以上。用 claude --version 确认当前版本。</li><li>理解权限规则的来源和优先级。Claude Code 的设置分为企业策略、用户设置、项目设置等多个来源，企业策略优先级最高且不能被下级放宽；普通项目里则要清楚 deny、ask、allow 三类规则的关系，deny 是硬禁止。先搞清楚规则写在哪个文件、对哪些目录生效，再谈具体规则。</li><li>补上符号链接这个盲区。旧版本里，对 /etc、/tmp、/var（macOS）或 /bin（Linux）这类符号链接目录写的 deny，按真实路径访问时不生效，Bash 命令用符号链接写法也会绕过。升级后重新检查：凡是规则目标可能是软链的，要同时覆盖链接路径和真实路径，并实际用两种写法各测一次。</li><li>避免一行命令混入无法分析的片段。旧版本中同一行出现 env -C 或 eval 这类检查器无法静态判断的内容时，同行的 Read/Edit deny 可能失效。实践上要把复杂命令拆开写、避免用 eval 动态拼接，对必须使用的场景显式补一条更宽的 deny，并在自查时专门构造这种复合命令验证。</li><li>保护密钥文件，顺手堵住密钥回显。用 deny 规则禁止读取 **/.env、**/*.pem、**/credentials 等敏感文件；2.1.268 还修复了 /mcp、/plugin 详情、claude mcp list/get 和 MCP 登录错误把 ${VAR} 解析后的密钥直接打印出来的问题，以及 git 源 URL 里 token 被显示的问题。通过环境变量给 MCP 传凭证的，要确认升级后这些命令不再回显明文。</li><li>为每条关键规则写一个“探针”验证。不要只看配置文件，要实际触发：比如 deny 了 .env，就让 Agent 尝试读取它，预期是被拒绝；用 Bash 的 cat、用 Read 工具、通过符号链接三种路径分别试。只有三种都被拦，才算这条规则真的生效，把结果记录到自查表。</li><li>建立基线并纳入日常。把验证通过的 settings.json 作为团队模板，新增一条 deny 就同步加一条探针；Claude Code、Codex、Gemini CLI 本周都在收紧权限（如 Gemini 0.59 对未信任工作区 fail-closed），可以把“升级版本→回归权限探针”固化成每次工具更新后的固定动作。</li><li>最后形成应急预案。明确如果发现规则失效或密钥可能被读取，要立即轮换相关密钥、检查 shell 历史和 Agent 会话记录、用 git 审计被改动的文件。安全配置的最后一道防线不是规则本身，而是假设它可能失效时的快速响应。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -109,6 +111,7 @@
         <h2>延伸：本周另外两个工具的安全收紧</h2>
 
         <ul><li>Codex CLI 0.154.0：建立工作区信任前不运行工作区自带辅助程序，macOS 沙箱阻止终端输入注入。</li><li>Gemini CLI 0.59.0：修复 MCP OAuth 元数据发现的 SSRF，未信任工作区 fail-closed 且不加载其中的 mcpServers。</li><li>共同趋势是 fail-closed：系统无法确定是否允许时默认拒绝，而不是放行。</li></ul>
+
 
 
 
@@ -160,6 +163,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

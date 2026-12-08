@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>代码扫描发现告警只是第一步，真正耗时的是逐条修复。agentic autofix 把这个过程自动化：它不是简单给一段补丁，而是像开发者一样跨文件定位、改代码、重跑 CodeQL 确认告警真的关闭，然后开一个带修复说明和验证步骤的 draft PR。</p><p>这篇教程带你从启用上手：先理清它解决什么、需要什么权限和计费，再走单条修复、批量修复、API 调用三条路径，最后讲清楚人工审查和成本控制。读完你能安全地把一部分告警修复工作交给 Copilot。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>使用 GitHub Code Security / Advanced Security 的企业团队</li><li>想把代码扫描告警修复自动化的安全和 DevOps 工程师</li><li>需要配置安全策略和 Copilot 计费的企业管理员</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>理解工作原理：探索、修复、重跑 CodeQL、开 draft PR</li><li>确认可用性：Enterprise Cloud、Code Security/Advanced Security</li><li>企业管理员开启 Agentic autofix 策略</li><li>组织或仓库管理员在 Code Security 设置中启用</li><li>配置 Copilot 计费方式</li><li>单条修复：把默认分支告警分配给 Copilot</li><li>批量修复：一次最多 25 个告警</li><li>API 调用：Update a Code Scanning Alert REST API</li><li>审查 PR 与控制成本</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -138,6 +140,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -185,6 +188,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

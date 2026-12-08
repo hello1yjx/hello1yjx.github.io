@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>配置文件最怕两件事：一是不能写注释，二是嵌套太深没法 review。vercel.json 两条都占，项目一上多服务，rewrites 和 builds 叠起来就很难看懂。11 月 2 日 Vercel 支持 vercel.toml，属性和 JSON 版本一致，但换成 TOML 后可以写注释、结构更平。</p><p>迁移本身不难，难的是团队里同时存在 vercel.json、vercel.ts 和新的 vercel.toml。官方明确只认一个，多出来的会被忽略，而且不会有明显报错。这篇教程按「先看清规则、再写配置、最后验收」的顺序讲。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>用 Vercel 部署 monorepo 或前后端分离项目的前端与全栈工程师</li><li>希望把部署配置纳入代码评审的团队负责人</li><li>接手了历史 vercel.json、想整理配置的人</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>确认项目当前用的是哪种配置文件</li><li>读懂三选一的互斥规则</li><li>写出最小可用的 vercel.toml</li><li>配置 Services 与 rewrites</li><li>从 vercel.json 逐步迁移</li><li>在 CI 里加 schema 校验</li><li>约定团队配置规范</li><li>按验收清单核对部署结果</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -150,6 +152,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -197,6 +200,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

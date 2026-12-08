@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>终端里的 AI Agent 和普通聊天工具不一样。它可以读写文件、运行命令、访问语言服务、调用 MCP 资源、读取忽略规则，甚至把多个 provider 和扩展市场接到同一个工作流里。功能越靠近真实开发环境，升级时越不能只看“有没有新模型”或“回复快不快”，而要确认边界有没有变、配置有没有被严格解析、路径有没有跑出工作区。</p><p>Qwen Code v0.18.5 的发布说明里有大量看似琐碎的修复：强制 shell 目录工作区边界、校验 LSP socket 端口、严格解析 token 和并发环境变量、处理 dot-prefixed ignore 文件、限制安装路径和临时路径边界、修复 Windows 文件 mention、支持 MCP resources 并可靠展示 prompts。这些点放在一起，说明终端 Agent 正在从“能跑任务”走向“更适合放进真实仓库”。新手可以把这次更新当成一次升级检查课，而不是单纯追版本号。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>正在使用 Qwen Code、Codex、Claude Code、Cline、opencode 等终端 AI Agent 的个人开发者</li><li>想把 Agent 放进真实仓库、CI 辅助脚本或本地自动化流程，但还没有固定升级检查清单的新手</li><li>需要理解工作区边界、MCP、忽略规则、provider 配置和回滚策略的前端、后端与个人站长</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先确认你升级的到底是哪一个入口。Qwen Code 有终端、VS Code Companion、GitHub Actions、MCP、skills、hooks、channels 等能力。第一次升级不要同时改全局配置、项目配置和 provider；先记录当前版本、安装来源、默认模型、登录方式和项目根目录。</li><li>把工作区边界放在第一位。v0.18.5 提到 shell directory workspace boundary、installation path boundaries、temp path boundaries、custom theme home boundary、sibling paths absolute 等修复。新手可以用一个测试仓库试跑读取、搜索、生成补丁和临时文件任务，确认 Agent 不会把输出写到项目外，也不会把临时上传或安装路径混进仓库。</li><li>核对忽略规则和 dotfile。发布说明提到 dot-prefixed ignore 文件、dot-prefixed plans 目录、dotfile paths in Web Shell sendFile 等处理。升级后建议检查 .gitignore、.qwenignore、AGENTS.md、skills、plans、.env.example 这类文件是否仍按预期被读取或跳过，尤其不要让 .env、token、私有配置被误发给远端工具。</li><li>把环境变量和端口当成输入校验问题。v0.18.5 严格解析 max output token、tool concurrency、FORCE_HYPERLINK、NO_PROXY ports、server ports、LSP socket ports 和若干整数型配置。升级后不要只跑一次普通问答，应该试一组边界值和错误值，确认工具给出可理解错误，而不是静默降级或让任务卡住。</li><li>最后再打开 MCP 和扩展能力。发布说明新增 MCP resources 与 prompts 展示，也修复了 provider、marketplace、OAuth token response、ACP glob max results 等问题。建议先让 Agent 列出可用 MCP 资源和提示词，不立刻执行写入型工具；确认来源、权限和日志都清楚以后，再放到真实项目中。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -123,6 +125,7 @@ MCP 资源核对：
 回退命令：</code></pre>
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -170,6 +173,6 @@ MCP 资源核对：
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

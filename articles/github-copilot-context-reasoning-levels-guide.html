@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>GitHub 2026 年 6 月 4 日的 Copilot Changelog 提到两个很适合新手理解的能力：更大的上下文窗口，以及可配置的 reasoning levels。官方说明里最关键的一点是，Copilot 可以在 VS Code、Copilot CLI 和 GitHub Copilot app 里处理更大的代码库、长文档和多文件项目，同时允许用户在速度和深度之间做选择。</p><p>这类更新容易被误解成“每次都开最大上下文、最高推理”。实际更稳的做法是先看任务类型：日常小改动用默认设置，跨模块重构、复杂调试、架构分析和长文档整理才考虑更大的上下文或更高推理等级。因为 GitHub 也提醒，选择更大的上下文窗口或更高推理等级会消耗更多 AI Credits。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>正在用 VS Code、Copilot CLI 或 GitHub Copilot app 的新手开发者</li><li>维护多文件项目、个人网站或自动化脚本，常让 AI 读多个文件的人</li><li>想理解模型上下文、推理深度、速度和成本之间取舍的站长</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先把上下文窗口理解成模型一次能参考的信息范围。范围越大，越适合跨文件、长文档和复杂项目，但也更需要你提供清晰任务边界。</li><li>再把推理等级理解成模型投入思考深度的开关。简单补全、解释报错不一定需要高推理；架构权衡、疑难调试和多步骤计划才更适合。</li><li>最后把成本放进决策。默认设置适合日常任务，大上下文和高推理等级应该留给确实需要跨项目理解的工作。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -98,6 +100,7 @@
         <h2>新手最容易忽略的成本点</h2>
 
         <ul><li>上下文越大，模型处理的信息越多，单次交互可能更贵。</li><li>推理越深，等待时间和 AI Credits 消耗可能增加。</li><li>把任务拆小、先读关键文件、再扩大范围，通常比一开始就全仓分析更稳。</li></ul>
+
 
 
 
@@ -149,6 +152,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

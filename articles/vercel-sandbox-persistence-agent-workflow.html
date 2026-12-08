@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>很多 AI 编程演示看起来很顺滑，但真实开发里经常会卡在环境状态：依赖装到一半、测试跑完又断开、临时文件丢失、下一次会话还要从头准备。Vercel Sandboxes 的持久化能力，正是为这类“代理持续工作”场景补上基础设施。</p><p>根据 Vercel 2026 年 5 月 26 日的 changelog，Sandboxes 现在会默认保存并恢复会话之间的文件系统状态；开发者可以用稳定名称创建、获取或恢复 sandbox，也可以在不需要持久化时显式关闭。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>想让 AI 代理自动安装依赖、运行测试、验证代码的新手开发者</li><li>正在做前端、全栈或网站自动化维护的个人站长</li><li>需要隔离执行代码但又不想每次重新准备环境的小团队</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先理解 sandbox 的价值：隔离运行命令，避免污染本机环境。</li><li>再判断任务是否需要持久化：长任务、反复调试、依赖安装较重的任务更适合开启。</li><li>最后关注成本和清理策略，因为自动快照会带来额外存储消耗。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -101,6 +103,7 @@
 
         <pre><code class="language-bash">pnpm install @vercel/sandbox@latest
 pnpm install -g sandbox@latest</code></pre>
+
 
 
         <div class="inline-promo">
@@ -150,6 +153,6 @@ pnpm install -g sandbox@latest</code></pre>
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

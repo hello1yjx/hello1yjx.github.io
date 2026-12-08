@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>代码评审是 AI 编程里落地最快的一环：装上就能用，评论直接落在 PR 上。但真到团队规模，配置就成了麻烦事——几十个仓库要逐个开开关，新仓库建好忘了配，想统一降一档强度得挨个点。网页操作没法版本化，也没法审计谁在什么时候改了哪一层。</p><p>GitHub 在 11 月 6 日把 Copilot 代码评审的设置开放到 REST 与 GraphQL API，颗粒度分企业、组织、仓库三层，并给评审评论加了归属字段。这篇教程不铺概念，直接按「谁能改什么、怎么调、调完怎么验」的顺序讲，最后给一份可以照着跑的验收清单。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>要给多个仓库统一配置 Copilot 评审的平台工程或 DevOps 同学</li><li>需要把 AI 评审纳入治理与审计的企业管理员</li><li>想搞清楚自己这层权限能改什么、不能改什么的仓库维护者</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>理解网页点选在团队规模下的失效点</li><li>分清企业、组织、仓库三层各自能改什么</li><li>确认 token 类型与权限满足调用条件</li><li>在企业层决定集中管理还是下放</li><li>在组织层设置默认强度与 runner</li><li>在仓库层调强度并控制自定义指令与 MCP</li><li>读懂归属字段，把评审质量纳入统计</li><li>把配置写进自动化流程并完成验收回滚</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -150,6 +152,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -197,6 +200,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

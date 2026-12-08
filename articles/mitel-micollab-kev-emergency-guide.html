@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>统一通信设备出问题，麻烦的往往不是漏洞本身，而是它在网络里的位置：对外提供会议接入，对内连着目录服务与办公网。一个未授权命令注入落在这种设备上，等于给攻击者一个既能在边界立足、又能向内网伸手的跳板。</p><p>这篇不讨论利用细节，只讲防守方在 48 小时内该做什么：确认暴露、决定顺序、执行升级、验证结果。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>负责统一通信与办公系统运维的 IT 团队</li><li>需要判断资产是否受影响的网络安全工程师</li><li>给客户做托管服务、要出处置报告的集成商</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>确认在用 MiCollab 版本是否在受影响范围</li><li>盘点 AWV 组件的公网暴露入口</li><li>按公告升级到修复版本</li><li>无法升级的先隔离或下线 AWV</li><li>检查日志中的异常请求</li><li>验证五个 CVE 均已覆盖</li><li>更新资产台账与补丁记录</li><li>整理处置报告并复盘</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -155,6 +157,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -202,6 +205,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

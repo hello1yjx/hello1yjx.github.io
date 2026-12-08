@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>很多新手遇到部署失败时，会先怀疑代码本身。实际在 AI 应用、Python 数据处理、Playwright 浏览器自动化、图像处理和大型 SDK 场景里，函数包体积也经常是失败原因。以前 Vercel Functions 的标准路径主要按 250MB（Python 为 500MB）限制思考，项目一旦把模型文件、浏览器依赖或大型二进制一起打进函数，就需要回到依赖边界、构建产物和运行时约束重新判断。</p><p>Vercel 这次把 Large Functions 放到 public beta：在 Fluid compute 上，Node.js 和 Python 函数可以部署最高 5GB 的未压缩包体积。这个变化对 AI 和自动化后端很有用，但它不是让每个函数都变大，也不是替代依赖裁剪。官方说明同时强调：新项目默认符合条件，旧项目可以用 `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` 选择加入；只有超过标准限制的函数会走 Large Functions Beta；Secure Compute 和 Static IPs 目前不支持。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>部署 AI 应用时遇到 Python 库、浏览器自动化依赖、图像视频处理包或大型生成客户端导致函数体积超限的新手开发者。</li><li>已经使用 Vercel Functions 和 Fluid compute，但还没有记录包体积、运行时、环境变量和预览验证步骤的个人站长或小团队。</li><li>准备把原本拆到外部服务的轻量后台任务迁回 Vercel，但需要先判断成本、运行时限制和回滚路径的人。</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先确认问题真的是包体积。不要看到 5GB 就直接开启 Beta。先查看部署日志、构建输出和函数大小提示，区分是函数包体积超限、请求体 4.5MB 限制、内存不足、运行时间超限，还是外部依赖下载失败。</li><li>把每个函数的依赖拆开看。Large Functions 适合大型 Python 数据与 AI 库、浏览器自动化依赖、图像视频处理包、大型生成客户端和共享代码较多的路由；如果只是误把测试数据、缓存目录、训练产物或无关文件打进函数，优先用 includeFiles、excludeFiles 或框架 tracing 配置清理。</li><li>确认项目使用 Fluid compute。官方文档说明 Large Functions 需要 Fluid compute 并启用 Active CPU。新项目通常默认启用；旧项目可以在 Dashboard 的 Functions Settings 或 `vercel.json` 中核对 Fluid compute 状态，别只在本地猜测。</li><li>旧项目先只在预览环境打开。对已有项目，设置 `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` 后重新部署即可选择加入；建议先把环境变量限制在 Preview，确认部署标识、函数运行、日志和成本观察都正常，再考虑 Production。</li><li>核对运行时和不支持场景。Large Functions 目前支持 Node.js 和 Python 函数，不支持 Secure Compute 或 Static IPs 项目。若项目依赖固定出口 IP、私有网络或安全隔离能力，就不能只看 5GB 上限，还要保留原来的部署方案或拆分架构。</li><li>部署后看 Dashboard 是否真的使用 Large Functions。官方 changelog 说明 Dashboard 会显示部署是否使用 Large Functions。新手要把这一步当作验收证据：如果函数仍低于标准限制，它应该继续走标准路径，而不是为了启用而启用。</li><li>最后写清楚回滚条件。比如预览环境冷启动变慢、成本异常、文件描述符或内存接近上限、Secure Compute/Static IPs 需求无法满足，就把 `VERCEL_SUPPORT_LARGE_FUNCTIONS` 改回 `0` 或移除，并继续做依赖裁剪或任务拆分。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -127,6 +129,7 @@ verification:
   rollback_plan: set VERCEL_SUPPORT_LARGE_FUNCTIONS=0</code></pre>
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -174,6 +177,6 @@ verification:
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

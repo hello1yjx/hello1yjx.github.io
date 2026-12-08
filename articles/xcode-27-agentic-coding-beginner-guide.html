@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>AI 编程工具常见的问题不是“能不能写代码”，而是计划藏在聊天里、改动范围难确认、界面结果还要人工切到模拟器检查。Apple 在 WWDC26 发布的 Xcode 27 beta，把 Agent 的计划、代码改动、预览和验证流程进一步放进编辑器，让开发者可以在同一环境里审查和反馈。</p><p>Apple 的 Xcode 27 beta release notes 显示，规划已成为 Agent 的一等能力，计划会以可编辑 Markdown 工件展示；Agent 还能启动模拟器、安装和运行 App、合成触摸事件并截取屏幕。Xcode 27 也增加 Agent 插件、skills、MCP 与 ACP 配置支持，以及控制 Agent 和子进程文件访问的新安全层。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>准备学习 iOS、macOS 或 Swift 开发，想了解 Xcode Agent 工作流的新手</li><li>希望让 AI 辅助规划、改代码、运行模拟器并验证界面的 Apple 平台开发者</li><li>需要评估 Agent 插件、MCP 工具和文件访问边界的团队</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先把 Xcode 27 当作 beta 工具测试。它只会安装和运行在 Apple silicon Mac 上，并要求较新的 macOS；不要直接用它替换唯一的生产开发环境，先备份项目并确认现有构建流程可回退。</li><li>开始任务时先要求 Agent 输出计划。检查要改哪些文件、会调用哪些工具、怎样验证结果，再批准执行；对计划中的模糊步骤直接添加批注，比让 Agent 一次性修改整个项目更容易复核。</li><li>完成后让 Agent 运行构建、启动模拟器并截图，但不要只看它报告成功。开发者仍要检查代码差异、权限、界面状态、测试结果和已知 beta 问题，必要时在稳定版 Xcode 中再次验证。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -103,6 +105,7 @@
         <h2>需要特别注意的 beta 限制</h2>
 
         <ul><li>Xcode 27 只在 Apple silicon Mac 上安装和运行。</li><li>新 SDK、模拟器和测试工具可能影响现有项目兼容性。</li><li>release notes 中的 known issues 应在升级前逐项检查。</li></ul>
+
 
 
 
@@ -154,6 +157,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

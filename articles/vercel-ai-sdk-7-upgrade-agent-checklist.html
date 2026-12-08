@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>很多项目最初接入 AI SDK，只是为了做一个聊天框、一次模型调用或简单的流式输出。随着工具调用、Agent、文件输入、图像生成、语音和观测能力逐步进入同一个 SDK，升级版本就不再只是改 package.json。AI SDK 7 这次把重点放在生产 Agent：推理控制、runtimeContext、toolsContext、工具审批、WorkflowAgent、超时、沙箱、OpenTelemetry 和多种 agent harness 都被放到更完整的体系里。</p><p>这篇文章不建议新手把所有新能力一次打开。更稳妥的做法是先判断项目能不能满足 Node 22 与 ESM，再挑一个真实但低风险的 AI 接口做迁移试点。能跑通基础调用只是第一步，真正要验收的是：工具是否只拿到必要上下文，高风险动作是否需要审批，长任务中断后能不能恢复，失败和耗时能不能被记录，旧版聊天或流式协议有没有被无意破坏。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>已经用 AI SDK 5 或 6 做过聊天、工具调用、RAG、文件上传或 Agent 原型的前端和全栈开发者</li><li>准备把 AI 功能从本地 demo 推到生产环境，但还没有工具审批、超时、观测和回滚清单的小团队</li><li>想学习 AI SDK 7 新能力，却担心 Node 版本、ESM、导入重命名和 API 语义变化的新手</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先确认运行时，而不是先改业务代码。AI SDK 7 迁移指南明确要求 Node.js 22 或更高版本，并要求使用 ESM imports。新手应先检查本地 Node、部署平台、CI、serverless runtime、Docker 镜像和 package.json 的 type 设置，确认测试环境和线上环境都能运行同一套版本。</li><li>把迁移拆成机械改动和语义复核两层。Vercel 的发布说明提到 v7 提供 codemods 与迁移路径，但 codemod 只能处理大部分导入和重命名。完成机械改动后，还要人工检查 instructions、telemetry、stream、finalStep、runtimeContext、toolsContext 和工具调用结果是否符合旧接口预期。</li><li>不要把聊天端点和 Agent 端点混在同一次升级里。先选一个低风险接口，例如内部摘要、草稿生成或测试数据分析，把它迁移到 AI SDK 7；确认响应格式、错误处理、超时、日志和前端展示没有回退后，再继续处理会改文件、查数据库或调用外部 API 的 Agent 场景。</li><li>重新设计工具上下文。Vercel 的 runtime/tool context 指南说明，runtimeContext 适合放整个生成或 Agent loop 共享的服务器侧状态，toolsContext 则会按工具自己的 contextSchema 验证后传给对应工具。新手可以把用户 ID、请求 ID、实验分组放进 runtimeContext，把单个工具需要的配置或短期凭据放进对应工具的 toolsContext，避免所有工具共享同一包上下文。</li><li>给高风险工具加审批、超时和失败路径。AI SDK 7 发布说明强调 tool approvals、approval replay、first-class timeouts 和 sandbox support。凡是会删除文件、改数据库、发请求、部署、写仓库或消耗大量额度的工具，都应先设置审批策略和超时预算，再记录被拒绝、超时、重试和人工接管时的表现。</li><li>长任务只在能复盘时启用 WorkflowAgent。WorkflowAgent 的价值是让执行状态在步骤之间持久保存，适合中断、延迟审批和较长的 Agent 流程。但新手不应把它当成普通函数的替代品：先在测试环境验证状态存储、恢复、重复执行、审批续跑和清理策略，再考虑放到真实任务。</li><li>最后补观测和回滚证据。AI SDK 7 强化了 telemetry、@ai-sdk/otel、生命周期回调和 step performance statistics。升级完成后至少保留一组成功请求、一组工具审批、一组超时或失败请求，以及回退到旧分支的步骤。没有这些证据，就很难判断升级是否真的稳定。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -132,6 +134,7 @@
 }</code></pre>
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -179,6 +182,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

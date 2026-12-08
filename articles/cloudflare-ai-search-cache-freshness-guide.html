@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>很多个人站和文档站接入 AI 搜索后，会先关注两个指标：回答够不够快、调用成本会不会太高。相似缓存正好解决这两个问题的一部分：用户问法接近时，可以复用已经生成过的答案，减少重复生成。但它也带来一个容易被忽略的风险：如果站点资料刚刚更新，旧答案仍被复用，读者可能看到已经过期的说明。</p><p>Cloudflare AI Search 在 2026 年 6 月 24 日把相似缓存的新鲜度控制做得更明确：缓存时长改为跟随实例的 cache_ttl，默认 48 小时；你可以把 TTL 设在 10 分钟到 6 天之间；当内容有明显更新时，也可以清理实例缓存，让后续相似问题重新生成答案。新手可以把这次更新当成一次 AI 搜索上线前的验收课：先决定资料变化频率，再设置 TTL，最后用一次发布演练确认缓存不会把旧答案留给用户。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>准备把博客、文档、下载说明或产品帮助页接入 Cloudflare AI Search 的个人站长</li><li>已经有 RAG 或站内问答功能，但还没有明确缓存时长、清理动作和验收记录的新手开发者</li><li>需要在速度、成本和资料新鲜度之间做取舍的小团队维护者</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先判断资料是不是经常变化。Cloudflare 文档说明，相似缓存会复用语义相近问题的回答，命中后速度更快、成本更低。适合放在常见问答、稳定教程和长期说明页上；如果内容每天变化、价格频繁变化或涉及实时状态，就要缩短 TTL，甚至在关键查询里关闭缓存。</li><li>把 TTL 写成可解释的选择，而不是照抄默认值。本次更新后默认值是 48 小时，允许的 cache_ttl 从 600 秒到 518400 秒。新手可以先按资料类型分档：公告和版本页用 10 分钟到 1 小时，普通教程用 24 到 48 小时，长期不变的概念说明再考虑更长时间。</li><li>创建或更新实例时同步记录 cache_ttl。Cloudflare REST API 文档说明，AI Search 实例可以通过 API 创建，也可以连接自有网站或 R2 作为数据源。无论使用 Dashboard、API 还是 Wrangler，都要把实例名称、数据源、TTL、相似度阈值和 API token 权限记录下来，方便排查。</li><li>发布重要内容后主动清理缓存。Cloudflare changelog 说明，清理相似缓存不会删除已索引内容或源文件，只是阻止继续复用旧缓存，让后续相似查询重新生成答案。对文档站来说，发布“安装步骤、限制、价格、接口路径、版本说明”这类内容后，建议把 purge cache 纳入发布检查。</li><li>用一组固定问题验收答案新鲜度。先问一个能命中旧内容的问题，记录答案和 cf-aig-cache-status；更新资料并完成索引后，再清理缓存，重新提问同一问题和一个相似问法。验收重点不是只看页面有没有更新，而是确认 AI 搜索回答是否引用了新资料。</li><li>不要把相似缓存当成唯一的准确性保障。文档说明缓存会受到阈值、并发请求、文档块变化和 per-request override 影响。新手应保留人工抽查问题，尤其是涉及账号权限、费用、部署命令和安全设置的回答，避免为了省请求而复用不该复用的答案。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -106,6 +108,7 @@
 
         <pre><code class="language-bash">curl -X POST "https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/ai-search/instances/INSTANCE_NAME/purge_cache" \
   -H "Authorization: Bearer CLOUDFLARE_API_TOKEN"</code></pre>
+
 
 
         <div class="inline-promo">
@@ -155,6 +158,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

@@ -6,6 +6,12 @@ window.__site = {
   "github": "https://github.com/hello1yjx/hello1yjx.github.io",
   "newsletter": "#newsletter",
   "bio": "把官方入口、学习路线、示例代码和可扩展资料放进同一张地图里，让第一次来的人也能马上知道从哪里开始。",
+  "adClient": "ca-pub-6621999105936318",
+  "adSlots": {
+    "inArticle": "",
+    "midArticle": "",
+    "endArticle": ""
+  },
   "heroStats": [
     {
       "value": "9",

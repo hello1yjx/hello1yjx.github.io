@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>安全能力上线的第一道坎不是「有没有」，而是「能不能批量开」。仓库一多，逐个点设置既慢又容易漏，出了问题还很难证明覆盖范围。11 月 13 日 GitHub 给 AI Scan for repositories 补上了 REST API，组织与仓库两级都能程序化管理。</p><p>但批量开关最容易踩的是继承与报错：组织关了仓库开不了，企业策略不允许时请求整体失败，两个设置放在一个请求里还会一起回滚。先把这些规则弄明白，再写脚本。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>管理大量仓库的安全工程师与平台团队</li><li>用 Terraform、脚本或内部平台做安全配置的 DevOps</li><li>需要向审计解释覆盖范围的负责人</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>确认企业已允许 AI Scan</li><li>确认仓库类型与许可</li><li>读取组织当前设置</li><li>小批量试开并验证继承</li><li>写进 IaC 与审批流程</li><li>处理 422 与回滚</li><li>观察 credits 消耗</li><li>按清单验收</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -150,6 +152,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -197,6 +200,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

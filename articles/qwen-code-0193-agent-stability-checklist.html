@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>终端 AI Agent 的版本更新很容易让人只看新增功能：能不能抓网页、能不能接 MCP、能不能自动生成技能、能不能让多 Agent 跑得更顺。但真正影响日常使用的是稳定性和可审计性。一次升级后，如果 WebFetch 对异常 JSON 没有清楚回退、流式响应卡住无法超时、Skills 被自动写入却没有确认、MCP 配置变化不能及时重连，后面排查会比写代码本身更耗时间。</p><p>Qwen Code v0.19.3 的发布记录显示，这个版本把很多改动放在这些细节上：WebFetch 增加 JSON fallback，OpenAI pipeline 增加 streaming inactivity timeout，CLI 增加 skill usage stats，自动生成 Skills 持久化前需要确认，MCP server 可在设置变化后 live reconcile，TUI 工具展示也按类型分组。新手可以把这次升级当作一套回归测试模板，而不是急着在真实项目里放开自动模式。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>已经在本地试用 Qwen Code、Codex、Claude Code 或其他终端 Agent，希望比较升级后行为是否稳定的新手开发者。</li><li>准备让 Agent 读取网页、调用 MCP server、保存 Skills 或处理长输出，但还没有固定验收记录的个人站长和小团队。</li><li>维护中文开发环境、Windows 终端或混合模型 provider 配置，担心升级后出现卡住、误写记忆或工具日志不可读的人。</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先确认升级来源和版本。发布记录显示 v0.19.3 是 QwenLM/qwen-code 的最新 release，时间为 2026 年 6 月 28 日。升级前先运行当前版本命令，记录安装来源、provider、工作区路径和是否启用了 MCP、Skills、voice、web-shell 等能力。</li><li>用只读任务测试 WebFetch 和网络输入。这个版本修复了 WebFetch JSON fallback，并拒绝带 userinfo 的 URL。新手应准备一个普通文档页、一个返回 JSON 的接口和一个故意异常的 URL，确认 Agent 会说明失败原因，而不是把不可信内容直接当作事实。</li><li>验证长响应不会无限等待。OpenAI pipeline 增加 streaming inactivity timeout，并提供 `QWEN_STREAM_IDLE_TIMEOUT_MS` 配置。可以选一个低风险总结任务，临时设置较短超时，观察卡住时是否返回可理解错误，再恢复默认值，不要在生产任务里边跑边改。</li><li>检查 Skills 和记忆是否需要确认。发布记录提到 skill usage stats、自动生成 Skills 持久化确认、`/remember` 与 auto-extract 解耦、git-shared team memory tier 等变化。新手要重点确认哪些内容会写入个人记忆、项目文件或团队共享层，避免把一次临时提示误保存成长期规则。</li><li>对 MCP 做一次配置热更新演练。v0.19.3 支持 settings 变化后 live reconcile MCP servers，Web Shell 也能在 `/mcp` 对话框浏览 server resources。测试时先用一个只读 MCP server，修改配置后确认工具列表、resources、错误提示和重新连接行为，而不是直接接入会修改外部状态的工具。</li><li>看工具日志是否更容易复核。TUI 工具展示现在按类型分组，读/搜工具可折叠，修改类工具单独显示；Web Shell 也增强了 markdown 表格和会话侧栏。升级后要检查一次真实小补丁的日志，确认读文件、搜索、写文件和 shell 命令都能分开追踪。</li><li>最后再扩大到多 Agent 或自动模式。v0.19.3 修复了多 Agent 运行时的滚动闪烁、重复 provider responses、self-paced loop wakeups 等问题，但这些改动不等于可以直接放开高风险权限。建议先跑只读总结，再跑小文件改动，最后再评估自动模式和多 Agent。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -127,6 +129,7 @@ checks:
 result: keep / rollback / retest</code></pre>
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -174,6 +177,6 @@ result: keep / rollback / retest</code></pre>
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

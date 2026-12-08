@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>这次更新的共同点，是把「原本要自己搭一层」的东西变成了平台内置：构建机规格从三档固定机型变成可选的 vCPU 数，Drains 从「推到你的端点」扩展到「直接投 S3」，Sandbox 从「只能通过命令行进去」变成「桌面能串出来看」。</p><p>对个人项目来说，这些变化大多用不上；但如果你的项目构建时间已经超过五分钟、或者你在为日志留存单独维护一台小机器、又或者需要给别人演示一个跑在沙箱里的环境，这三条就会直接省事。</p><p>下面按「什么时候值得动、动了要注意什么」来写，不逐条翻译 changelog。所有费用与配额以控制台实际显示为准，不同计划之间差异较大。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>在 Vercel 上跑生产前端的开发者与前端负责人</li><li>需要长期留存日志与链路数据的平台工程师</li><li>要给非技术同事演示预发环境的产品与设计</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先看构建耗时构成，判断瓶颈在装依赖、编译还是缓存未命中</li><li>只有编译阶段占大头时，才考虑升到更高 vCPU 的弹性机型</li><li>把 Drains 的目标桶、权限、生命周期先设计好再开</li><li>确认日志里是否有需要脱敏的字段，落地前处理掉</li><li>用 Sandbox 串流做一次真实评审或演示，评估带宽与体验</li><li>对 stealth 预览模型只在试验项目里用，不写进生产链路</li><li>记录变更前后的构建时长与费用，两周后复盘</li><li>把三项决策写进部署文档，避免下次又从头评估</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -141,6 +143,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -188,6 +191,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

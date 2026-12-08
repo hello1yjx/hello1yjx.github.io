@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>AI Agent 的难点不只在能不能完成任务，还在任务完成后能不能解释：它为什么触发、调用了哪些模型和工具、哪一步变慢、失败是不是来自运行时、token 用量有没有异常。没有这些记录，新手看到的往往只是一个成功或失败的最终回复，很难判断问题是提示词、工具、权限、外部 API 还是平台运行环境。</p><p>Vercel 的 eve Agent Runs 把这类信息放进项目仪表盘：每个 eve 项目会自动出现 Agent Runs 视图，开发者可以先看会话级摘要，再向下展开 turn、模型调用、工具调用和运行时错误。官方文档还说明 eve 会以 OpenTelemetry spans 记录运行过程，可以导出到自有观测平台。新手最适合把它当成 Agent 上线前的验收步骤，而不是等线上出错后再临时找日志。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>正在试用 Vercel eve 或准备把文件夹式 Agent 部署到 Vercel 的前端、全栈和工具开发者。</li><li>已经能让 Agent 调用模型和工具，但还没有记录每次会话、turn、耗时、token 和错误来源的新手团队。</li><li>希望把 Agent 调试、成本观察和运行时问题定位放进同一个复盘流程的个人站长或小型产品维护者。</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先选一个低风险、可重复的 Agent 任务。观测最怕一开始就接入会写数据库、发请求或部署代码的任务。新手可以先做只读总结、文档问答或测试数据解释，保证同一输入能多次触发同一路径，便于比较 run 之间的差异。</li><li>确认项目真正使用 eve 并部署到 Vercel。官方 changelog 说明 Agent Runs 会在 eve 项目中自动出现；如果项目不是 eve，或还没有部署到 Vercel 仪表盘下，就不要把普通应用日志误认为 Agent Runs。</li><li>按文档完成 instrumentation 初始化。Vercel 文档把 Agent Runs 作为 eve 的主要观测入口，并提供 `agent/instrumentation.ts` 的初始化路径。新手应把初始化文件、导入位置和部署环境写进项目记录，避免本地能看到日志、线上却没有 spans。</li><li>触发一次已知输入并记录 run。第一轮不要只看最终回复，要逐层查看 trigger、duration、token usage、turn、model calls、tool calls 和 runtime errors。若工具调用失败，先看错误发生在哪一步，再回到工具参数、权限和外部服务状态核对。</li><li>把 Agent Runs 和应用日志一起读。Agent Runs 能解释 Agent 内部步骤，但它不能替代业务日志、请求日志、数据库审计或人工代码审查。涉及外部 API、文件修改、部署和账号权限时，应同时保留业务侧证据。</li><li>需要长期留存或跨平台分析时，再配置 OpenTelemetry 导出。eve 文档说明可通过 OTLP 端点导出 spans。新手应先确认导出目标、采样策略、保留期限和敏感字段处理，再把 traces 接到 Langfuse、Datadog 或自有观测系统。</li><li>最后设置复盘节奏，而不是无限保存所有细节。Vercel 文档区分不同计划下的 Agent Runs 可见范围、保留期限和使用量限制。团队应定期抽查失败 run、慢 run 和高 token run，把结论写回提示词、工具边界或测试用例。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -122,6 +124,7 @@
 # 到 Vercel dashboard -&gt; Agent Runs 复核 run 详情</code></pre>
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -169,6 +172,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

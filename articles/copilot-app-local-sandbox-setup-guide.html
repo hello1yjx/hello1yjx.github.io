@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>让 AI Agent 在你自己的电脑上执行命令，最大的顾虑是：它会不会误删文件、把数据发到奇怪的地址、或者动用你的 Git 凭证？9 月 23 日 GitHub 在 Copilot app 推出本地沙箱（public preview），给本地会话加上一层可按项目配置的隔离，把 Agent 能访问的文件、网络和凭证限制在你允许的范围内。</p><p>这篇教程带你完整配置一遍：沙箱的三类策略分别是什么、怎样从最小权限开始、配置太严或太松怎么调整、如何确认沙箱真的在起作用，以及 fail closed 设计为什么重要。读完你能为自己的项目配一套既不影响正常工作、又能拦住误操作的沙箱策略。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>让 Copilot Agent 在本地机器跑命令、担心误操作影响文件或系统的开发者</li><li>想为不同项目设置不同访问边界（如限制只能碰项目目录）的用户</li><li>对 AI Agent 本地隔离和最小权限机制感兴趣的学习者</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>理解本地沙箱作用：限制文件、网络、凭证，缩小误操作影响范围</li><li>确认适用范围：本地仓库/工作树会话，不适用云沙箱和远程主机</li><li>按项目开启：项目设置里打开 Sandbox new sessions，或会话内 /sandbox on</li><li>配置文件系统策略：额外读写、只读、拒绝目录</li><li>配置网络策略：外网和本地网络访问边界</li><li>配置凭证策略：Git HTTPS 和 GitHub CLI 凭证</li><li>从最小权限开始：先严格，按任务失败逐步放开</li><li>验证沙箱生效：测试越界访问被拒，理解 fail closed</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -126,6 +128,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -173,6 +176,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

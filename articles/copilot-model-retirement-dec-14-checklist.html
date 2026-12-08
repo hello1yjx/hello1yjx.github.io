@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>模型退役本身不稀奇，麻烦在于 Copilot 的模型名已经渗进了很多不该出现的地方：CI 里跑批处理的命令行参数、自定义 agent 的配置文件、团队共享的 IDE 设置、还有那份上季度做出来的效果对比表。名单一变，这些地方不是报错，就是悄悄换了模型继续跑——后者更危险。</p><p>这次的名单分成两批。11 月 16 日已经退役的是 Claude Opus 4.8、Claude Opus 5、GPT-5.6 Terra；12 月 14 日要退役的是 Claude Fable 5、Claude Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6 与 Kimi K3。官方在弃用通知里给了建议替代，Business 与 Enterprise 在默认模型启用策略下会自动启用替代模型。</p><p>自动替代听起来省事，实际上把「换了模型」这件事藏了起来：功能不会坏，但输出风格、上下文长度、费用结构都可能变。这篇给一套两天内能做完的清理方法，重点是让模型选择变成可观测的配置，而不是散落在各处的字符串。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>在团队里维护 Copilot 配置与 CI 自动化的工程师</li><li>把模型名写进脚本或内部工具的个人开发者</li><li>负责 AI 工具预算与选型的技术负责人</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>拉出 11/16 与 12/14 两批退役名单，标注自己在用的</li><li>在代码、配置、CI、IDE 设置里全量搜索模型名</li><li>把所有硬编码改成「首选 + 回退链」或能力标签</li><li>为回退链里的每个模型确认上下文长度与工具调用支持</li><li>换模型后重跑提示词回归、代码通过率、成本三类基线</li><li>检查组织的默认模型启用策略，明确谁有权改</li><li>在团队内公布新的模型约定与查阅位置</li><li>把下次退役检查加入月度例会议程</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -165,6 +167,7 @@ guard:
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -212,6 +215,6 @@ guard:
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

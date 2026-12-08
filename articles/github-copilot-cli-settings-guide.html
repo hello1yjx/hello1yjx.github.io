@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>终端 AI 工具的配置越来越多：主题、自动更新、streamer mode、会话同步、实验功能和其他行为可能分散在不同命令或配置文件里。手动编辑虽然灵活，却容易写错键名、值类型或 JSON 结构，导致下一次会话出现难以定位的问题。</p><p>GitHub 在 2026 年 6 月 11 日为 Copilot CLI 发布新的 `/settings` 命令。它把分散命令和原本需要手改文件的选项放到统一、由 schema 驱动的入口，并支持全屏搜索界面、行内设置、重置默认值与脚本调用。配置只有在解析并通过 schema 校验后才会写入。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>正在学习 GitHub Copilot CLI，希望更稳妥管理配置的新手</li><li>需要在多台设备或多个会话中统一自动更新、同步和实验选项的开发者</li><li>想通过脚本设置 CLI，但不希望直接拼接或覆盖配置文件的团队</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先运行 `copilot update` 升级 CLI，再执行 `/settings` 打开完整配置界面。使用搜索查找目标选项，阅读键名、说明和允许值，不要为了试用一次功能同时修改大量无关配置。</li><li>简单设置可以使用行内形式，例如 `/settings autoUpdate true`；需要回退时使用 `/settings reset` 或对具体键重置默认值。复杂 JSON 容器可以交给 `$EDITOR`，但保存前仍应检查作用域和最终内容。</li><li>设置写入后重新打开 `/settings` 核对结果，并启动一个低风险会话确认行为。对会话同步、实验功能和可能影响输出展示的选项，记录修改前后的值，出现异常时先回退单项而不是重装整个工具。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -98,6 +100,7 @@
         <h2>配置异常时的排查顺序</h2>
 
         <ul><li>确认 CLI 已升级到包含 `/settings` 的最新版本。</li><li>检查最近修改的单个键和值类型，优先重置该项。</li><li>重新打开设置界面确认文件已通过 schema 校验并正确写入。</li><li>仍无法恢复时，再到官方仓库核对已知问题或提交最小复现。</li></ul>
+
 
 
 
@@ -149,6 +152,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

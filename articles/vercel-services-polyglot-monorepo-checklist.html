@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>很多小项目一开始只有一个 Next.js 应用，后来逐渐长出 Python API、独立后台、队列消费者或 Go 小服务。最常见的做法是把它们拆成多个 Vercel 项目，再用环境变量和公开域名互相调用。这样能跑起来，但新人很快会遇到三个问题：预览环境不容易对齐、服务间调用走公网、一个改动需要分别看多个部署和日志。</p><p>Vercel Services 的重点是把这些服务放回同一个项目里管理。官方说明显示，每个 service 是独立构建单元，顶层 `rewrites` 决定哪些请求能从公网进入某个 service，`bindings` 则让服务端代码通过注入的 URL 私下调用另一个 service。这个能力仍处于 Beta，所以更适合先做低风险验收，而不是直接把生产单体拆成很多服务。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>已经有前端和一个独立后端，希望在同一个仓库、同一个 Vercel 项目里一起预览、构建和回滚的新手开发者。</li><li>正在用 Next.js 加 FastAPI、Express、Hono、Go 或 Rust 服务，但还没有固定服务边界和公开路由记录的小团队。</li><li>准备让 AI Agent 或自动化脚本改部署配置，需要一份能人工复核的 `vercel.json` 验收清单的人。</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先判断是否真的需要 Services。如果只是一个 Next.js 应用加少量 API routes，继续使用单项目结构更简单；Services 更适合 polyglot monorepo、多后端、不同依赖和不同构建步骤并存的场景。</li><li>给每个服务起稳定名称。不要用 `app1`、`api2` 这类临时名字，建议用 `web`、`admin`、`api`、`worker`、`inventory` 这类能看出职责的名称，因为顶层 rewrite、binding 和日志都会引用它们。</li><li>把公网入口全部写在顶层 `rewrites`。官方文档说明，服务只有被顶层 rewrite 指向时才接收公开流量；没有 rewrite 的服务默认不从公网进入。新手要把 `/api/(.*)`、`/(.*)` 等入口逐条写清楚。</li><li>把内部调用改成 binding，不要硬编码预览域名。调用方 service 声明 `bindings` 后，Vercel 会注入目标 service 的 URL。这样 Preview 调 Preview、Production 调 Production，避免把某个固定 hostname 写死在代码里。</li><li>用 `vercel dev` 或 `vercel dev -L` 做本地验证。重点不是只看页面能否打开，而是确认绑定环境变量存在、前端能请求后端、内部服务没有被公网 rewrite 暴露，以及日志能按 service 过滤。</li><li>补上权限和鉴权。binding 只解决服务间可达性，不等于业务鉴权。即使目标服务没有公网入口，也要在服务代码里保留调用身份、请求签名或内部权限判断，尤其是订单、账户、文件和管理接口。</li><li>最后核对费用和限制。Services 的计算、服务间请求、返回数据和函数限制都有独立口径；如果一次页面请求会触发多个内部调用，就要记录调用链和成本预期，避免迁移后只看同一个域名而忽略后端请求数量。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -144,6 +146,7 @@ checks:
   rollback: restore previous vercel.json</code></pre>
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -191,6 +194,6 @@ checks:
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

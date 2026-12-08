@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>很多新手第一次使用终端 AI Agent 时，会先关注它能不能改代码、能不能跑命令、能不能帮忙提交 PR。真正容易出问题的地方，往往不是模型不会写，而是任务来源、上下文和工具权限分散在不同窗口里：Issue 在浏览器，PR 在网页，MCP 配置在 JSON 文件，skills 又在另一个目录。切换越多，越容易把错误 Issue、过期 PR 或不该启用的工具带进任务。</p><p>GitHub Copilot CLI 在 2026 年 6 月 23 日把新终端界面推到正式可用，变化集中在三个方向：会话顶部可以用标签页查看 GitHub 内容；MCP、Skills、Plugins 和 Settings 可以在终端会话里引导式配置；界面本身支持主题、窄终端和屏幕阅读器等可访问性改进。它对新手的价值，不是让 Copilot 自动做更多事，而是让你在开始任务前更容易确认“要处理哪件事、引用了什么上下文、启用了哪些工具”。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>已经会在终端里使用 GitHub、npm、Vercel 或 Cloudflare CLI，但还不熟悉 AI Agent 工作流的新手开发者</li><li>经常从 GitHub Issue 或 Pull Request 开始修 bug、补文档、做代码审查的个人站长和开源维护者</li><li>想尝试 MCP、skills 和插件，却担心配置分散、权限过大、工具来源不清楚的团队成员</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先从标签页确认任务来源。GitHub 文档说明，交互式 Copilot CLI 会话在 Git 仓库中默认包含 Session、Issues、Pull requests 和 Gists 标签页。新手不要一进入会话就让 Agent 开改，先用标签页找到具体 Issue 或 PR，把它作为引用放进提示中，再要求 Copilot 总结问题、关联文件和建议步骤。</li><li>把引用动作和修改动作分开。GitHub changelog 提到可以高亮 Issue 或 PR 后按键把引用放进 prompt，再请 Copilot investigate、fix、comment 或 review。建议第一次只让它调查和列计划，等你确认目标对象、分支和文件范围后，再允许生成补丁或提交评论。</li><li>配置 MCP 时先做最小可见性。官方文档说明 GitHub MCP server 已内置，其他 MCP server 可以通过 /mcp add、copilot mcp add、配置文件或 registry 添加，并可限制启用的工具。新手应先选择只读或少量工具，避免直接启用全部外部系统；如果需要 API key，应确认它只存在本机安全位置，不要写进仓库。</li><li>把 skills 当成项目规则，而不是魔法按钮。官方 skills 文档要求项目级 skill 放在 .github/skills、.claude/skills 或 .agents/skills 等目录，并包含 SKILL.md。新手可以先写一个很小的项目技能，例如“如何跑测试和构建”，再用 /skills reload 和 /skills info 确认它真的被加载，而不是把大量模糊指令一次塞进去。</li><li>插件适合团队复用，但要看清包含内容。GitHub 文档说明插件可以打包 agents、skills、hooks 和 MCP 配置。安装插件前要先看它会带来哪些工具、是否有 hooks、是否会连接远程 MCP 服务；团队共享插件时，应把来源、版本、负责人和卸载方式写进项目文档。</li><li>收尾时保留验收证据。每次让 CLI 处理 Issue 或 PR 后，都应留下实际改动 diff、运行过的测试、引用的 Issue/PR 链接、启用的 MCP 或插件列表，以及还需要人工检查的点。这样下次继续会话时，不需要重新猜 Agent 做过什么。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -129,6 +131,7 @@
 下次继续点：</code></pre>
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -176,6 +179,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

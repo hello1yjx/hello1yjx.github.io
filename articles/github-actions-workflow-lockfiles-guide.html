@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>用 actions/checkout@v4 这样的标签引用 action 很方便，但标签可以被移动——如果 action 仓库被攻破，v4 可能一夜之间指向恶意代码，你的 CI 就会执行它。近年来的供应链攻击反复证明了这一点。workflow lockfiles 就是为了解决这个问题。</p><p>这篇教程讲清楚 lockfile 如何把 action 和可复用 workflow 锁定到你审查过的具体 commit，怎样生成、怎样用 Dependabot 保持更新、组织怎样强制要求，以及在 public preview 阶段要注意什么。读完你能给 CI 依赖加一把“可复现”的锁。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>关注 GitHub Actions 供应链安全的 DevOps 和安全工程师</li><li>维护大量 workflow、想统一锁定 action 版本的团队</li><li>需要在组织级强制 CI 安全策略的管理员</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>理解标签引用风险：标签可移动、供应链攻击</li><li>理解 lockfile 机制：dependencies 段锁定 SHA</li><li>确认可用性：Enterprise Cloud/Team/Free，public preview</li><li>为 workflow 生成 lockfile</li><li>验证运行：锁定后 CI 使用固定 commit</li><li>配置 Dependabot：同步更新 lockfile 条目</li><li>组织级强制：管理员要求 lockfile</li><li>preview 期注意事项与排查</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -132,6 +134,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -179,6 +182,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

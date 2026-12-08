@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>代码评审里最容易被放过的两类问题，都很适合交给机器：一是「这个 PR 引入的包有没有已知漏洞」，二是「这个包的许可证能不能进我们的代码库」。前者靠人记不住，后者靠人看不懂。12 月 3 日 Copilot 代码评审把这两件事做成了两个可选项。</p><p>两个扫描的关键限制值得先说清楚：都处于公开预览、默认关闭、需要手动打开；都按评审消耗 AI credits 计费；适用范围是 Copilot Pro、Pro+、Max、Business 与 Enterprise。换句话说，它不是「开了就免费多一层防护」，而是一项需要算成本的治理动作。</p><p>同一天还有两件相关的事：Copilot 接入 17 个已验证的 MCP 连接器（Azure DevOps、Trello、Cypress、Semgrep 等在列），以及服务端到服务端认证正式可用；12 月 7 日的 CLI 1.0.122 则要求组织在开启 allow-all 时必须强制沙箱。三件事合起来，其实是同一个方向：让自动化更深入代码库，同时把权限与成本管住。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>负责 GitHub 组织策略与账单的平台或 DevOps 工程师</li><li>想用 AI 评审把依赖治理前置的研发负责人</li><li>要在团队里推 MCP 连接器、又担心权限扩散的安全同学</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>统计近 90 天 PR 里依赖变更的比例，判断这两个扫描值不值得开</li><li>先在一个仓库试点开启依赖漏洞扫描，观察评论噪音与 credits 消耗</li><li>整理团队许可证白名单，写成可评审的策略文件</li><li>再开启许可证扫描，只对白名单之外的许可证发评论</li><li>把 Copilot 的评论与 Dependabot、SCA 工具的结论去重，避免三处告警</li><li>按数据敏感度分批接入 MCP 连接器，先只读后写入</li><li>CLI 侧检查是否强制沙箱、是否为本地 MCP 开了 workspaceIndependent</li><li>两周后复盘：拦截数、误报率、credits 增量，决定扩大还是回退</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -171,6 +173,7 @@ notes:
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -218,6 +221,6 @@ notes:
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

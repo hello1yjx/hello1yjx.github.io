@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>模型更新换代很快，两类问题最容易让人踩坑：一是写死在脚本和配置里的模型突然被弃用，流程当场中断；二是保障安全的分类器在某些接入方式下悄悄计费。10 月 2 日 Copilot 弃用一批旧模型，Claude Code 2.1.286 则把 auto mode 安全分类器移到服务器端并默认对企业/API 用户免费。</p><p>这篇教程给你一套系统做法：怎样找出所有硬编码模型、按官方替代平滑迁移并验证，以及如何确认安全分类器是否免费、什么情况下会回退到计费。读完你能减少模型变更带来的突发故障，也能避免不必要的开销。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>在脚本、CI、配置中写死模型名、担心弃用后中断的开发者</li><li>使用 Claude Code auto mode、想确认分类器是否计费的用户</li><li>需要管理团队模型版本和成本的负责人</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>理清弃用清单：哪些模型下线、替代是什么</li><li>排查硬编码：脚本、CI、配置、自定义指令</li><li>平滑迁移：切换替代模型并验证质量</li><li>建立模型常量：避免散落硬编码</li><li>理解 auto mode 分类器：作用与计费变化</li><li>确认免费生效：按接入方式核对</li><li>处理回退：网关重写与环境变量关闭</li><li>持续监控：弃用公告、用量与花费</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -126,6 +128,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -173,6 +176,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

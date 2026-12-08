@@ -56,10 +56,21 @@
     });
   }
 
+  // 广告位只有配置了广告单元 ID 才会渲染出 .adsbygoogle，这里按需补一次 push
+  function initAdSlots() {
+    var slots = document.querySelectorAll(".adsbygoogle");
+    if (!slots.length) return;
+    var queue = (window.adsbygoogle = window.adsbygoogle || []);
+    Array.prototype.forEach.call(slots, function () {
+      queue.push({});
+    });
+  }
+
   function init() {
     ensureMainId();
     buildSkipLink();
     buildBackToTop();
+    initAdSlots();
   }
 
   if (document.readyState === "loading") {

@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>AI Agent 已经从只补全代码发展到能读写文件、执行终端命令、批量重命名、自动清理和部署发布。能力提升的同时，风险边界也在扩大。2026 年 8 月 31 日曝光的 Claude 误删事件最值得警惕的地方，不是 Agent 执行了 rm -rf，而是安全机制本身出了问题：系统判定任务太危险，把模型从高能力版本降级到更保守的版本，但降级后的模型在处理变量作用域和文件路径时恰恰更容易犯错，最终在清理测试临时文件的步骤中删除了整个主目录。</p><p>这类事件不会因为换一个工具就消失。Claude Code、GitHub Copilot、Cursor、Qwen Code、OpenAI Codex 都具备文件修改和终端执行能力，任何一个都可能因为提示词歧义、路径拼接错误、符号链接绕过或权限配置遗漏而操作到不该碰的文件。新手最容易犯的错误是觉得“Agent 很聪明，不会犯这种低级错误”，或者把安全完全交给工具内置的确认机制。正确的做法是多层防护：从工作目录隔离、权限最小化、危险命令拦截、定期备份，到每次高风险操作前的人工复核，每一层都不能省。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>正在使用 Claude Code、GitHub Copilot、Cursor、Qwen Code 等 AI 编程工具，且已经让 Agent 执行文件修改、终端命令或批量操作的新手开发者。</li><li>维护个人项目、课程作业或小型工具站，担心 Agent 误删代码、配置文件或重要数据的学生和独立开发者。</li><li>准备在团队中推广 AI Agent，但需要先建立文件安全规范、权限边界和事故恢复流程的技术负责人或学生团队管理者。</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先理解事件的完整链路，而不是只记住“不要用 rm -rf”。这次事故的关键不是删除命令本身，而是安全降级后模型在测试清理步骤中复用了被错误赋值的变量。这意味着即使你不让 Agent 直接写 rm -rf，它也可能在脚本、循环或测试清理中间接执行危险操作。</li><li>建立第一层防护：工作目录隔离。永远不要在用户主目录、系统目录或包含多个重要项目的父目录中启动 Agent。每个项目应该有独立的工作目录，Agent 只能访问该目录及其子目录。Claude Code 支持通过配置限制可访问路径，Copilot 和 Cursor 也应在项目级工作区中运行，不要用“打开文件夹”的方式加载整个磁盘。</li><li>建立第二层防护：权限最小化和确认机制。检查你使用的工具是否支持权限模式（如 Claude Code 的 permission 模式、Copilot 的审批设置）。对于文件写入、终端命令、删除操作，至少设置为“每次确认”，不要为了省事开启全自动模式。特别要拦截 rm、mv、cp -r、chmod -R、chown -R、git reset --hard、git clean -fd 等高风险命令。</li><li>建立第三层防护：危险命令和路径的显式拦截。大多数 AI Agent 工具支持自定义规则文件（如 .cursorrules、.copilot-instructions.md、Claude Code 的 CLAUDE.md）。在项目根目录创建规则文件，明确列出禁止操作的目录（如 ../、~、/etc、/usr）、禁止执行的命令（如 rm -rf /、rm -rf ~、dd、mkfs）、以及执行删除或批量操作前必须先执行的预览命令（如 ls、find、git status）。</li><li>建立第四层防护：备份和版本控制。这是最后一道防线，也是最有效的一道。所有重要项目必须使用 Git 并定期推送到远程仓库，重要数据（文档、配置、数据库导出）应有独立备份。对于本地项目，配置 .gitignore 时不要把重要文件排除在外；对于 Agent 可能修改的配置文件，修改前先让 Agent 输出 diff 预览，确认后再应用。</li><li>建立第五层防护：高风险操作前的人工复核流程。当你需要让 Agent 执行删除、批量重命名、脚本清理、依赖升级、部署发布等高风险操作时，不要直接说“帮我清理一下”，而是写清楚操作范围、目标路径、排除规则和验证方式。要求 Agent 先列出将要操作的文件清单（用 find 或 ls），你确认无误后再让它执行。执行后要求 Agent 验证结果（如检查文件是否还在、目录大小是否符合预期）。</li><li>最后建立事故恢复预案。即使做了所有防护，也要假设最坏情况会发生。定期测试备份恢复流程，确认 Git 远程仓库可克隆、备份文件可读取。如果发生误删，立即停止 Agent 进程，不要继续执行任何可能覆盖数据的操作，然后从 Git 恢复代码、从备份恢复数据。记录事故原因和改进措施，更新规则文件和检查清单。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -153,6 +155,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -200,6 +203,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>现在的 AI 编码工具背后往往有十几个模型，各有所长：有的便宜快速适合日常补全，有的推理强适合复杂调试。但让开发者每做一步都手动判断“该用哪个模型”，既打断思路又容易出错——很多人遇到难题切到最强模型，之后几天都忘了切回来，账单因此虚高。</p><p>GitHub 在 Universe 2026 上把 Copilot Fusion 正式推出，把“选模型”这件事交给系统：它分析每个任务，自动路由到合适的模型，必要时让多个模型级联、互评。这篇教程基于官方 changelog，带你从原理到配置完整走一遍，并重点讲清计费和管理员控制，帮你把性能和成本同时管好。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>在 VS Code、JetBrains 或 CLI 中使用 GitHub Copilot 的开发者</li><li>想在不牺牲效果的前提下降低 AI 编程成本的团队和个人</li><li>需要为组织配置模型策略的企业管理员</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>理解手动选模型的痛点和自动路由的价值</li><li>搞懂 Copilot Fusion 的工作原理</li><li>区分 Single、Cascade、Critique 三种编排模式</li><li>更新客户端并准备 Copilot 环境</li><li>选择 Fusion 并匹配合适的努力级别</li><li>为组织配置可用模型与默认策略</li><li>理解计费口径并控制成本</li><li>了解本地模型支持并完成验收</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -155,6 +157,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -202,6 +205,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>内容管理系统的安装器是「装完就该消失」的东西，但它默认一直留在代码目录里。Fail2Install 的问题正是出在这里：安装器在特定条件下会对一个已经上线的站点重新跑安装流程，而安装流程天然带着写配置、建连接、初始化管理员的高权限。</p><p>这篇不讨论利用细节，只讲防守方在一周内该做什么：确认暴露面、决定升级还是先封路、核查是否已被接管、验证处置结果。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>维护 Drupal 站点的建站团队与运维人员</li><li>需要判断站点是否被接管的网络安全工程师</li><li>替客户托管 Drupal、要出处置报告的集成商</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>确认 Drupal 版本与安装器是否对外可达</li><li>在 Web 服务器层拒绝 install.php</li><li>备份后升级到修复版本并运行 update.php</li><li>核查 user 1 的邮箱、密码与最近变更</li><li>检查日志中的安装器访问与异常写入</li><li>确认是否处于异常或不完整安装状态</li><li>验证版本、封路规则与监控告警</li><li>整理处置记录并复盘</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -160,6 +162,7 @@
 
 
 
+
         <div class="inline-promo">
           <p class="label">更正与更新</p>
           <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
@@ -207,6 +210,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

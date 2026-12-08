@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>模型 API 解决的是“怎样调用模型”，但真正的编码 Agent 还要管理会话、沙箱、权限确认、skills、上下文压缩、运行配置和子 Agent。不同工具各自提供这些能力，如果应用直接绑定某一个 harness，后续切换或比较 Claude Code、Codex 与 Pi 会产生大量适配工作。</p><p>Vercel 在 2026 年 6 月 12 日发布 AI SDK 7 的实验性 `HarnessAgent`。开发者可以用统一 API 创建会话、流式执行任务并销毁环境，再通过更换 adapter 切换 Claude Code、Codex 或 Pi。官方同时说明，每个 harness 都在沙箱工作区运行，相关包目前位于 canary release，后续版本可能包含破坏性变化。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>已经会调用模型 API，想进一步理解编码 Agent 运行层的新手</li><li>需要在 Claude Code、Codex 与 Pi 之间比较或切换的 TypeScript 开发者</li><li>正在评估 Agent 沙箱、权限、会话生命周期与工具接入边界的团队</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先把 `HarnessAgent` 当作实验性 API，在可删除的示例仓库和独立沙箱里安装 AI SDK canary 与一个 harness adapter。不要第一次就连接生产凭据、重要仓库或不可回退的部署环境。</li><li>创建 Agent 时明确选择 harness、沙箱、允许的 tools 与 skills；创建 session 后只交付一个容易验证的任务，例如修复一个已有失败测试。使用 `generate()` 或 `stream()` 收集结果，并检查实际代码差异、命令日志和测试结果。</li><li>无论任务成功还是失败，都在 `finally` 中销毁 session。需要切换 harness 时只替换 adapter，并保持相同任务与验收条件做对照；正式采用前固定依赖版本，记录破坏性变化，并重新审查权限、费用和数据范围。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -103,6 +105,7 @@
         <h2>不要被统一接口隐藏的差异</h2>
 
         <ul><li>不同 harness 支持的工具、子 Agent、上下文管理和权限流程可能不同。</li><li>相同提示在不同 harness 与模型组合中可能产生不同修改范围。</li><li>实验 API、adapter 和沙箱实现都会继续变化，升级前要阅读 changelog。</li></ul>
+
 
 
 
@@ -154,6 +157,6 @@
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>

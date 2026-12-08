@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-hotspot-slim">
 </head>
 <body>
   <header class="site-header">
@@ -66,10 +66,12 @@
         </div>
 
     <p>很多个人站点上线以后，会先看页面有没有被访问、哪些入口增长、哪些内容需要更新。过去这些问题通常在后台仪表盘里手动点击，如果要写周报或让 Agent 帮忙总结，就会出现两个风险：一是复制数据时容易漏掉筛选条件，二是 Agent 只看一张截图，很难知道指标口径和时间范围。</p><p>Vercel 这次把 Web Analytics 查询放进 CLI，价值在于让查询本身变成一条可记录的命令。新手可以先用 schema 查看当前账号有哪些 metric、dimension 和 aggregation，再用固定时间窗口查询页面访问、访客或自定义事件。这样做比直接问 Agent“这个站最近怎么样”更可靠，因为每一次结论都能回到命令、项目、环境和数据口径。</p>
+
     <h2>这篇内容适合谁</h2>
     <ul><li>已经把项目部署在 Vercel，并开启 Web Analytics 或 Speed Insights，希望用命令行复盘访问变化的新手站长。</li><li>想让 AI Agent 帮忙整理站点周报、页面表现和活动事件，但不想把账号里的全部观察数据一次性暴露给工具的开发者。</li><li>负责多个 Vercel 项目的小团队，需要按项目、时间窗口或维度做只读对比，而不是在仪表盘里反复手动筛选。</li></ul>
     <h2>实践与验证步骤</h2>
     <ul><li>先确认项目真的有可查询的数据。Web Analytics 和 Speed Insights 指标可通过 `vercel metrics` 查询，但其他观察类指标可能需要额外能力或计划支持；如果项目刚开启 Analytics，先等到有真实访问数据后再做结论。</li><li>从 schema 开始，不要凭记忆写 metric-id。官方文档明确把 schema 视为指标、维度和聚合方式的事实来源。第一次使用时先运行 `vercel metrics schema`，再查看 Web Analytics 相关前缀，确认当前团队账号能查询哪些字段。</li><li>每次查询都写清楚项目、环境和时间窗口。新手容易把预览环境、本地测试或多个项目混在一起。建议固定加上 `--project`、`--prod`、`--since` 和 `--granularity`，让同一条命令在下周还能复现。</li><li>需要脚本或 Agent 使用时才切换 JSON 输出。人工快速查看可以用默认表格；如果要让 Agent 做比较、生成摘要或放进 CI 记录，应使用结构化输出，并要求 Agent 同时返回使用的命令和字段解释。</li><li>不要让 Agent 自由探索所有指标。更稳的方式是先由人选出允许查询的项目、metric-id、时间范围和维度，再让 Agent 只读执行这些命令。涉及用户行为、来源或活动事件时，也要避免把个体级信息当作内容素材。</li><li>把 CLI 和仪表盘配合使用。CLI 适合固定问题、分组对比、自动记录和跨项目查询；仪表盘更适合交互式探索、异常确认和上下文理解。两边结论不一致时，先检查时间窗口、时区、过滤条件和项目环境。</li><li>最后给结论设置验收条件。一个可靠的站点观察结论至少要包含查询命令、数据时间范围、主要变化、可能原因、不能证明的部分，以及下一次需要人工复核的页面或事件。</li></ul>
+
     <h2>官方资料入口</h2>
 
     <ul>
@@ -115,6 +117,7 @@ vercel metrics schema
 vercel metrics schema web_analytics --format json
 vercel metrics &lt;metric-id&gt; --since 7d --granularity 1d --project &lt;project-name&gt; --prod
 vercel metrics &lt;metric-id&gt; --group-by &lt;dimension&gt; --since 24h --limit 5 --project &lt;project-name&gt; --prod --format json</code></pre>
+
 
 
         <div class="inline-promo">
@@ -164,6 +167,6 @@ vercel metrics &lt;metric-id&gt; --group-by &lt;dimension&gt; --since 24h --limi
       });
     });
   </script>
-  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="../assets/widgets.js?v=20261208-hotspot-slim" defer></script>
 </body>
 </html>
