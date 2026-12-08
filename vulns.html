@@ -14,7 +14,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="assets/styles.css?v=20261201-data-split">
+  <link rel="stylesheet" href="assets/styles.css?v=20261208-content-update">
   <style>
     .vuln-banner { background: linear-gradient(135deg,#11151c,#1f2937); color:#fff; border-radius:18px; padding:26px 28px; display:flex; flex-wrap:wrap; gap:18px; align-items:center; justify-content:space-between; border:1px solid #374151; }
     .vuln-banner h3 { color:#fff; margin:6px 0; font-size:1.35rem; }
@@ -94,46 +94,232 @@
     <section class="section">
       <div class="vuln-banner reveal">
         <div>
-          <p class="eyebrow" style="color:#fca5a5;">CISA KEV · 11 月 23 日至 25 日批次</p>
+          <p class="eyebrow" style="color:#fca5a5;">CISA KEV · 11 月 23 日至 25 日批次 ／ 新增 7-Zip 压缩软件批次（12 月 7 日）</p>
           <h3>Drupal 安装器 Fail2Install 补丁次日即遭在野利用，Optimizely 被篡改脚本下发到 178 家机构，Juniper 与 Xen Orchestra 同批进入 KEV</h3>
-          <p>11 月 23 日至 25 日 CISA 连续收录三批：Drupal core 安装器漏洞 CVE-2026-132165（Fail2Install）在补丁发布次日就出现在野利用，无需凭据即可重装已运行的站点，Drupal 自评 20/25，11 月 25 日的后续公告 CVE-2026-136716 又补上「异常安装状态下补丁仍可被绕过」的问题，修复期限 11 月 27 日。同批的 Optimizely Web Experimentation 事件（CVE-2026-132224）是第三方脚本供应链的典型：攻击者借旧版试用注册流程篡改客户项目脚本，经 CDN 下发到 178 家机构的网站访客，卡片窃取与 iOS 漏洞利用套件一并投递。11 月 25 日批次还收录 Juniper Session Smart Conductor 的未授权 root 命令注入（CVSS 9.8）与 Xen Orchestra 的空对象令牌认证绕过（CVSS 9.8），两者都可在无凭据条件下完全接管设备，修复期限 11 月 28 日。Mitel MiCollab 与 Danfoss 的条目顺延至第五、六章。</p>
+          <p>11 月 23 日至 25 日 CISA 连续收录三批：Drupal core 安装器漏洞 CVE-2026-132165（Fail2Install）在补丁发布次日就出现在野利用，无需凭据即可重装已运行的站点，Drupal 自评 20/25，11 月 25 日的后续公告 CVE-2026-136716 又补上「异常安装状态下补丁仍可被绕过」的问题，修复期限 11 月 27 日。同批的 Optimizely Web Experimentation 事件（CVE-2026-132224）是第三方脚本供应链的典型：攻击者借旧版试用注册流程篡改客户项目脚本，经 CDN 下发到 178 家机构的网站访客，卡片窃取与 iOS 漏洞利用套件一并投递。11 月 25 日批次还收录 Juniper Session Smart Conductor 的未授权 root 命令注入（CVSS 9.8）与 Xen Orchestra 的空对象令牌认证绕过（CVSS 9.8），两者都可在无凭据条件下完全接管设备，修复期限 11 月 28 日。Mitel MiCollab 与 Danfoss 的条目顺延至第七、八章。</p>
+          <p>本期新增的是压缩软件这一条线：12 月 7 日公开的 7-Zip / p7zip 六个内存安全问题（CVE-2026-138296 与 CVE-2026-139947 至 CVE-2026-139951）放在第一章，这些问题都是官方多年前静默修好的，只有 p7zip 16.02 与 p7zip-project 17.x 一直没拿到补丁；第二章是 12 月 8 日进入 NVD 记录的 7-Zip LZX 解码器堆越界写（CVE-2026-125742），影响 26.06 之前的版本。两章都只讲识别、影响面判断与修复，不提供构造方法。</p>
         </div>
         <a class="button" href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noreferrer">查看 CISA KEV</a>
       </div>
       <div class="vuln-stat-grid">
-        <div class="vuln-stat"><strong>30</strong><span>本期分析 CVE 数量</span></div>
+        <div class="vuln-stat"><strong>37</strong><span>本期分析 CVE 数量</span></div>
         <div class="vuln-stat"><strong>10.0</strong><span>MiCollab 未授权命令注入</span></div>
         <div class="vuln-stat"><strong>9.8</strong><span>Xen Orchestra 认证绕过 / Juniper 命令注入</span></div>
         <div class="vuln-stat"><strong>8.1</strong><span>Drupal 安装器 RCE（Fail2Install）</span></div>
       </div>
       <nav class="vuln-toc reveal" aria-label="章节目录">
-        <p class="vuln-toc__title">章节目录 · 16 章可直达</p>
+        <p class="vuln-toc__title">章节目录 · 18 章可直达</p>
         <ol>
-          <li><a href="#vuln-1"><b>一</b>Drupal Fail2Install</a></li>
-          <li><a href="#vuln-2"><b>二</b>Optimizely 供应链</a></li>
-          <li><a href="#vuln-3"><b>三</b>Juniper 命令注入</a></li>
-          <li><a href="#vuln-4"><b>四</b>Xen Orchestra 认证绕过</a></li>
-          <li><a href="#vuln-5"><b>五</b>Mitel MiCollab</a></li>
-          <li><a href="#vuln-6"><b>六</b>Danfoss 制冷控制器</a></li>
-          <li><a href="#vuln-7"><b>七</b>PHP 运行时 RCE</a></li>
-          <li><a href="#vuln-8"><b>八</b>网络设备与安全产品</a></li>
-          <li><a href="#vuln-9"><b>九</b>GitLab / Sophos UTM</a></li>
-          <li><a href="#vuln-10"><b>十</b>协作与远程访问工具</a></li>
-          <li><a href="#vuln-11"><b>十一</b>WordPress / Ivanti</a></li>
-          <li><a href="#vuln-12"><b>十二</b>OpenSSH / Zyxel</a></li>
-          <li><a href="#vuln-13"><b>十三</b>GPUStack / FreeSWITCH</a></li>
-          <li><a href="#vuln-14"><b>十四</b>UnrealIRCd / Check Point</a></li>
-          <li><a href="#vuln-15"><b>十五</b>LiteLLM / Axis / Synology</a></li>
-          <li><a href="#vuln-16"><b>十六</b>学习路径与合规提醒</a></li>
+          <li><a href="#vuln-7zip-batch"><b>一</b>7-Zip / p7zip 六漏洞</a></li>
+          <li><a href="#vuln-7zip-lzx"><b>二</b>7-Zip LZX 解码器</a></li>
+          <li><a href="#vuln-1"><b>三</b>Drupal Fail2Install</a></li>
+          <li><a href="#vuln-2"><b>四</b>Optimizely 供应链</a></li>
+          <li><a href="#vuln-3"><b>五</b>Juniper 命令注入</a></li>
+          <li><a href="#vuln-4"><b>六</b>Xen Orchestra 认证绕过</a></li>
+          <li><a href="#vuln-5"><b>七</b>Mitel MiCollab</a></li>
+          <li><a href="#vuln-6"><b>八</b>Danfoss 制冷控制器</a></li>
+          <li><a href="#vuln-7"><b>九</b>PHP 运行时 RCE</a></li>
+          <li><a href="#vuln-8"><b>十</b>网络设备与安全产品</a></li>
+          <li><a href="#vuln-9"><b>十一</b>GitLab / Sophos UTM</a></li>
+          <li><a href="#vuln-10"><b>十二</b>协作与远程访问工具</a></li>
+          <li><a href="#vuln-11"><b>十三</b>WordPress / Ivanti</a></li>
+          <li><a href="#vuln-12"><b>十四</b>OpenSSH / Zyxel</a></li>
+          <li><a href="#vuln-13"><b>十五</b>GPUStack / FreeSWITCH</a></li>
+          <li><a href="#vuln-14"><b>十六</b>UnrealIRCd / Check Point</a></li>
+          <li><a href="#vuln-15"><b>十七</b>LiteLLM / Axis / Synology</a></li>
+          <li><a href="#vuln-16"><b>十八</b>学习路径与合规提醒</a></li>
         </ol>
       </nav>
+    </section>
+
+    <section class="section" id="vuln-7zip-batch">
+      <div class="section-heading reveal">
+        <div>
+          <p class="eyebrow">7-Zip / p7zip · 压缩包解析器内存安全</p>
+          <h2>一、7-Zip 多年静默修复的六个内存安全问题：p7zip 16.02 与 17.x 长期未打补丁（CVE-2026-138296 / CVE-2026-139947 至 139951）</h2>
+        </div>
+        <p>来源：oss-security 原始报告（Sujit Jaunjal，2026-12-07）、VulnCheck 编号与 NVD 记录；作者在 Ubuntu 18.04–24.04 与 p7zip-project 17.06 上做过实测。</p>
+      </div>
+
+      <div class="vuln-card reveal">
+        <div class="vuln-card__head">
+          <span class="vuln-card__id">CVE-2026-139947</span>
+          <span><span class="vuln-badge vuln-badge--crit">CVSS 4.0 8.5</span> <span class="vuln-badge vuln-badge--high">CVSS 3.1 7.8</span> <span class="vuln-badge vuln-badge--high">Qcow 堆溢出写</span></span>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">1</span>漏洞判断 / 类型</h4>
+          <p>Qcow 镜像处理器的 <strong>CHandler::Read()</strong> 会缓存上一个压缩簇的数据。当下一个压缩簇落在这块缓存数据内部、且比它更短时，<strong>dataSize - _comprSize</strong> 发生无符号下溢并回绕，文件剩余部分会被读进缓存缓冲的末尾之外，形成<strong>堆缓冲区溢出（写）</strong>，长度与内容都由文件控制。</p>
+          <ul>
+            <li>评分：CVSS 4.0 <strong>8.5</strong>，CVSS 3.1 <strong>7.8</strong>（AV:L/AC:L/PR:N/UI:R），需要用户打开恶意文件</li>
+            <li>修复版本：7-Zip <strong>21.02</strong>（2021-05-06 的 alpha，未发公告）</li>
+            <li>受影响：7-Zip 21.02 之前、p7zip 16.02、p7zip-project 17.06 及之前</li>
+            <li>实测：Ubuntu 22.04 的 p7zip-full 16.02，10 KB 的构造镜像在 arm64 上直接段错误，在 amd64 上是堆破坏</li>
+          </ul>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">2</span>漏洞成因</h4>
+          <p>缓存复用的逻辑默认了「后一个压缩簇一定不会落在前一个缓存里还更短」这一前提，而两个长度字段相减前没有校验大小关系，无符号减法一旦被反转就回绕成一个巨大的长度。随后的读取按这个回绕后的长度进行，越过了缓存缓冲的边界。</p>
+          <p>问题在于这类修复没有公告、没有 CVE，只在官方源码里默默加上检查。使用官方 7-Zip 的用户跟着版本走就不会踩到；而 p7zip 16.02 停留在 2016 年的代码，p7zip-project 17.x 也没把这条修进来，于是同一个缺陷在下游存活了五年。</p>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">3</span>利用方法 / 场景</h4>
+          <ul>
+            <li>触发面比想象中大：六种格式都按文件签名识别，任何交给 <strong>7z l</strong>（列目录）、<strong>7z t</strong>（测试）、<strong>7z x</strong>（解压）的文件都会进到对应解析器，不需要用户选对格式，也不需要改扩展名</li>
+            <li>Qcow 是虚拟机磁盘格式，常出现在镜像样本、备份包、固件与取证材料里，这些文件通常来自外部</li>
+            <li>可达路径包括：桌面端解压下载的压缩包、CI 里解包第三方构建产物、后端服务解压用户上传的文件</li>
+            <li>后果是进程内的堆破坏，从崩溃（拒绝服务）到可控写入，取决于堆布局与文件内容</li>
+            <li>本条仅用于识别与防御，不提供构造样本与利用步骤</li>
+          </ul>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">4</span>修复方案</h4>
+          <ul>
+            <li>优先换到官方 7-Zip 的当前版本（24.05 及以上不受这六条影响）；Debian/Ubuntu 上装 <strong>7zip</strong> 包替代 <strong>p7zip</strong>，装完用 <code>7z i</code> 核对版本，不要只看命令名</li>
+            <li>必须留在 p7zip 16.02 的，应用作者提供的 DEP-3 补丁集（每条 CVE 一个补丁加 series 文件），打完后用自己的样本回归一遍</li>
+            <li>p7zip-project 升到 master：SquashFS 与 Qcow 的修复已在 master 里，DMG 与 VHD 仍需要打 17 分支的 format-patch</li>
+            <li>暂时无法升级时：不要在不可信文件上跑 p7zip 16.02 或 17.x，把解压动作放进一次性容器或独立低权限账号，并用 <code>-t&lt;类型&gt;</code> 强制指定期望格式</li>
+            <li>把「压缩包解析」当成不可信输入处理：解压前先列目录核对格式，解压后校验路径、条目数与总大小</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="vuln-card reveal">
+        <div class="vuln-card__head">
+          <span class="vuln-card__id">CVE-2026-138296</span>
+          <span><span class="vuln-badge vuln-badge--high">堆溢出写</span> <span class="vuln-badge vuln-badge--high">SquashFS</span> <span class="vuln-badge vuln-badge--high">修复于 21.02</span></span>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">1</span>漏洞判断 / 类型</h4>
+          <p>SquashFS 处理器 <strong>CHandler::ReadBlock()</strong> 把未压缩的 fragment 读入 <strong>_cachedBlock</strong>——一个只有一块大小的堆缓冲，读取长度取自压缩包且没有上界。唯一的长度检查（GetPackSize）在「文件数据从 fragment 内部的非零偏移开始」时会被跳过，于是缓冲被一个由文件决定的长度与内容覆盖，属<strong>堆缓冲区溢出（写）</strong>。</p>
+          <ul>
+            <li>修复版本：7-Zip <strong>21.02</strong>；受影响：7-Zip 21.02 之前、p7zip 16.02、p7zip-project 17.06 及之前</li>
+            <li>Valgrind 下可见溢出后紧跟一次 8 字节写入，目标地址来自压缩包内容</li>
+            <li>与 Qcow 那条同批公开，成因类型相同（长度字段未校验），位置不同</li>
+          </ul>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">2</span>漏洞成因</h4>
+          <p>解析器假设「fragment 的大小不会超过一个缓冲块」，这个假设在正常打包工具产生的文件里成立，但攻击者可以任意构造。跳过长度检查的分支原本是为了处理「数据不从 fragment 起点开始」的情况，结果把唯一的防线也一起跳过了。</p>
+          <p>这类「只在一种分支上做校验」的写法，在文件格式解析里非常常见：正常样本走不到那条路径，测试也就覆盖不到。</p>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">3</span>利用方法 / 场景</h4>
+          <ul>
+            <li>SquashFS 是固件、路由器镜像、AppImage、容器镜像层常用的只读文件系统格式，来源多为厂商下载页或第三方镜像站</li>
+            <li>拿到一个固件包想看看里面有什么，第一反应就是 <strong>7z l</strong>——这一步就足以触发解析</li>
+            <li>CI 里对下载的构建产物做签名校验前先解包，属于典型的「不可信输入 + 自动执行」组合</li>
+            <li>只讨论防御视角：不要在旧 p7zip 上解未知固件，先在隔离环境用当前 7zip 列目录</li>
+          </ul>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">4</span>修复方案</h4>
+          <ul>
+            <li>升级到官方 7-Zip 24.05 及以上，或给 p7zip 16.02 打作者的补丁集</li>
+            <li>固件与镜像类文件统一在隔离环境处理：一次性容器、无网络、只读根文件系统、单独的可写卷</li>
+            <li>对必须用旧版本的场景，用 <code>-t</code> 把可接受格式收窄到业务真正需要的几种</li>
+            <li>把「解包固件」写进操作规范：先校验来源与哈希，再解包，解包机器不存放凭据</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="vuln-card reveal">
+        <div class="vuln-card__head">
+          <span class="vuln-card__id">CVE-2026-139948 / 139949 / 139950 / 139951</span>
+          <span><span class="vuln-badge vuln-badge--high">越界读与空指针</span> <span class="vuln-badge vuln-badge--high">DMG / VHD / HFS+ / PE</span></span>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">1</span>漏洞判断 / 类型</h4>
+          <p>同批公开的另外四条以越界读与拒绝服务为主，危害低于前两条写溢出，但同属「文件控制偏移与长度、解析器未做边界校验」这一类问题。</p>
+          <ul>
+            <li><strong>CVE-2026-139948（DMG）</strong>：CFile::Parse() 没有要求块表从偏移 0 开始，CInStream::Read() 从堆缓冲起点之前的位置读取，距离由文件控制；列目录即可触发，距离大时直接崩溃。修复版本 <strong>24.05</strong></li>
+            <li><strong>CVE-2026-139949（VHD）</strong>：差异盘引用「父盘为固定 VHD」的组合时，索引到不存在的块分配表，造成空指针解引用，纯拒绝服务；需要两个文件放在同一目录。修复版本 <strong>23.01</strong></li>
+            <li><strong>CVE-2026-139950（HFS+）</strong>：CDatabase::LoadCatalog() 只校验记录的起始偏移、不校验结束偏移，最后一个 catalog 节点中的记录会从堆缓冲之外开始解析，读到的字节进入文件元数据。修复版本 <strong>16.03</strong>；p7zip-project 17.01 也受影响</li>
+            <li><strong>CVE-2026-139951（PE）</strong>：CVersionBlock::Parse() 接受短于 6 字节头的版本资源块，键名长度按回绕后的上限计算，越过 .rsrc 缓冲读取并复制进 version.txt；glibc 上只泄漏几个字节，定级<strong>低危</strong>。修复版本 <strong>17.00</strong></li>
+          </ul>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">2</span>漏洞成因</h4>
+          <p>四条的共同点是「只校验一端」：要么校验了起始偏移没校验结束偏移，要么校验了字段存在没校验字段长度，要么没有确认偏移落点的位置关系。文件格式里偏移与长度都是攻击者可写的字段，任何一处只做单端校验，就等于把边界交给文件决定。</p>
+          <p>这些修复同样发生在多年前（16.03 到 24.05），都没有公告。这也解释了为什么下游发行版至今仍在分发带缺陷的二进制包。</p>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">3</span>利用方法 / 场景</h4>
+          <ul>
+            <li>DMG 与 VHD 出现在 macOS 软件分发、虚拟机磁盘、系统备份里；取证与测试场景经常需要打开陌生镜像</li>
+            <li>HFS+ 出现在旧 Mac 备份与移动硬盘中，处理历史数据时容易遇到</li>
+            <li>PE 出现在 Windows 可执行文件与安装包里，属于日常最常被解包的类型</li>
+            <li>这四条更像稳定性与信息泄漏问题，但在组合攻击里，越界读原语常被用来绕过地址随机化</li>
+            <li>本条仅用于防御与排查，禁止对未授权目标测试</li>
+          </ul>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">4</span>修复方案</h4>
+          <ul>
+            <li>统一升级到 24.05 及以上，一次覆盖四条；不能升级的按作者补丁集逐条打</li>
+            <li>对旧备份与历史镜像，先在隔离环境用新版 7zip 校验与列目录，再决定是否解包到生产环境</li>
+            <li>服务端解压一律加超时与资源上限：空指针崩溃在批处理里会被放大成整批失败</li>
+            <li>不要因为「只是低危」就跳过，同一批漏洞的修复成本远低于逐条评估的成本</li>
+          </ul>
+          <p class="vuln-note">合规提醒：以上内容仅用于授权环境、靶场或自有设备的防御排查；构造与传播恶意压缩包、对未授权系统测试均属违法行为。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="vuln-7zip-lzx">
+      <div class="section-heading reveal">
+        <div>
+          <p class="eyebrow">7-Zip · LZX 解码器</p>
+          <h2>二、7-Zip LZX 解码器堆越界写：多卷 CAB 续卷时窗口状态未重置（CVE-2026-125742）</h2>
+        </div>
+        <p>来源：NVD 记录（2026-11-10 发布，VulnCheck 编号）与 7-Zip 版本变更说明；影响范围以 NVD 原文为准。</p>
+      </div>
+
+      <div class="vuln-card reveal">
+        <div class="vuln-card__head">
+          <span class="vuln-card__id">CVE-2026-125742</span>
+          <span><span class="vuln-badge vuln-badge--high">堆越界写</span> <span class="vuln-badge vuln-badge--high">多卷 CAB</span></span>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">1</span>漏洞判断 / 类型</h4>
+          <p>7-Zip 的 LZX 解码器在处理<strong>多卷 CAB</strong>（分卷压缩包）时存在堆越界写。当后续卷声明了一个更小的窗口尺寸时，解码器内部的位置状态仍是上一卷的旧值，边界检查按新窗口计算，写入却沿用旧位置，于是写到缓冲区之外。</p>
+          <ul>
+            <li>NVD 记录显示影响 <strong>26.06 之前</strong>的 7-Zip 版本，修复版本为 26.06，编号由 VulnCheck 申请</li>
+            <li>触发条件明确：必须是多卷 CAB，且续卷声明的窗口尺寸小于前卷——单卷压缩包不受影响</li>
+            <li>与第一章那六条的区别在于：这条影响的是官方版本，不只是下游分支</li>
+          </ul>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">2</span>漏洞成因</h4>
+          <p>分卷格式允许每一卷重新声明解压参数，解码器在续接时更新了窗口尺寸，却没有同步重置依赖窗口大小的位置与状态变量。旧的 _pos 在新窗口下失去意义，但边界判断用的是新窗口，二者不一致就产生了越界。</p>
+          <p>这类「跨卷状态延续」的缺陷很难在单卷测试里发现：常规测试用例都是单卷的，只有把分卷组合起来才会走到问题路径。</p>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">3</span>利用方法 / 场景</h4>
+          <ul>
+            <li>多卷 CAB 常见于老式安装包、驱动包、游戏资源与部分取证工具导出的归档，通常以 .cab 分卷或自解压包形式分发</li>
+            <li>触发点在解压阶段：对整个分卷组执行解压时才会走到续卷逻辑，单纯列目录未必触发</li>
+            <li>风险场景是「从第三方渠道下载的老软件、老驱动」，这类文件往往没人再做完整性校验</li>
+            <li>仅从防御角度说明：不要解压来源不明的多卷 CAB，尤其是窗口参数异常的包</li>
+          </ul>
+        </div>
+        <div class="vuln-block">
+          <h4><span class="vuln-num">4</span>修复方案</h4>
+          <ul>
+            <li>升级到 26.06 及以上；升级后 <code>7z i</code> 核对版本号，避免装的是发行版旧包</li>
+            <li>无法升级时：不要在不可信的多卷 CAB 上解压，必要时用 <code>-tcab</code> 限定格式，并把解压放进隔离环境</li>
+            <li>对历史归档做一次抽检：把仍在使用的老安装包换成官方新版本或重新打包的单卷包</li>
+            <li>把「分卷组的完整性校验」写进操作流程：先校验哈希与来源，再解压</li>
+          </ul>
+          <p class="vuln-note">合规提醒：以上内容仅用于授权环境、靶场或自有设备的防御排查，未授权测试与攻击属于违法行为。</p>
+        </div>
+      </div>
     </section>
 
     <section class="section" id="vuln-1">
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">Drupal Core · 未授权 RCE / 站点接管</p>
-          <h2>一、Drupal 安装器 Fail2Install 在野利用（CVE-2026-132165 / CVE-2026-136716）</h2>
+          <h2>三、Drupal 安装器 Fail2Install 在野利用（CVE-2026-132165 / CVE-2026-136716）</h2>
         </div>
         <p>来源：Drupal 安全公告 SA-CORE-2026-017 与 SA-CORE-2026-019、CISA KEV、NVD，2026-11-24 / 11-25 收录。</p>
       </div>
@@ -188,7 +374,7 @@
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">Optimizely Web Experimentation · 第三方脚本供应链</p>
-          <h2>二、Optimizely 事件：被篡改的项目脚本经 CDN 下发到客户网站（CVE-2026-132224）</h2>
+          <h2>四、Optimizely 事件：被篡改的项目脚本经 CDN 下发到客户网站（CVE-2026-132224）</h2>
         </div>
         <p>来源：Optimizely 事件说明、NVD、CISA KEV、Report URI 分析，2026-11-24 收录。</p>
       </div>
@@ -239,7 +425,7 @@
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">Juniper Session Smart · 未授权 root 命令注入</p>
-          <h2>三、Juniper Session Smart Conductor 自动化开通组件命令注入（CVE-2026-103406）</h2>
+          <h2>五、Juniper Session Smart Conductor 自动化开通组件命令注入（CVE-2026-103406）</h2>
         </div>
         <p>来源：Juniper 公告 JSA112183、CVE 记录、NVD、CISA KEV，2026-11-25 收录。</p>
       </div>
@@ -287,7 +473,7 @@
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">Vates Xen Orchestra · 认证绕过</p>
-          <h2>四、Xen Orchestra 空对象令牌绕过认证（CVE-2026-133469）</h2>
+          <h2>六、Xen Orchestra 空对象令牌绕过认证（CVE-2026-133469）</h2>
         </div>
         <p>来源：Vates 公告 VSA-2026-062、GitHub 安全公告 GHSA-2r3w-c2vx-fv5g、NVD、CISA KEV，2026-11-25 收录。</p>
       </div>
@@ -336,7 +522,7 @@
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">Mitel MiCollab · 未授权 RCE</p>
-          <h2>五、Mitel MiCollab AWV 组件五个漏洞同批进入 KEV（CVE-2026-133323 等）</h2>
+          <h2>七、Mitel MiCollab AWV 组件五个漏洞同批进入 KEV（CVE-2026-133323 等）</h2>
         </div>
         <p>来源：Mitel 安全公告 MISA-2026-0012、CISA KEV、NVD，2026-11-25 收录。</p>
       </div>
@@ -390,7 +576,7 @@
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">Danfoss AK-SM 800A · 工控</p>
-          <h2>六、Danfoss 制冷控制器三个漏洞进入 KEV：命令执行、路径穿越与认证不当</h2>
+          <h2>八、Danfoss 制冷控制器三个漏洞进入 KEV：命令执行、路径穿越与认证不当</h2>
         </div>
         <p>来源：Danfoss 安全公告 DSA-2023-08-01、CISA KEV、NVD，2026-11-25 收录。</p>
       </div>
@@ -443,7 +629,7 @@
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">PHP2Shell · RCE</p>
-          <h2>七、PHP 运行时两个未授权远程代码执行漏洞（CVE-2026-109618 / CVE-2026-109619）</h2>
+          <h2>九、PHP 运行时两个未授权远程代码执行漏洞（CVE-2026-109618 / CVE-2026-109619）</h2>
         </div>
         <p>来源：PHP 官方安全公告、The Hacker News、BleepingComputer，2026-10-21。</p>
       </div>
@@ -532,7 +718,7 @@ fatal_error_backtraces = 0</div>
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">Network Appliance</p>
-          <h2>八、网络设备与安全产品漏洞（Citrix NetScaler / Fortinet FortiMail / Cisco NX-OS / Aruba AOS）</h2>
+          <h2>十、网络设备与安全产品漏洞（Citrix NetScaler / Fortinet FortiMail / Cisco NX-OS / Aruba AOS）</h2>
         </div>
         <p>来源：Citrix 官方公告、FortiGuard PSIRT、NVD、CISA KEV。</p>
       </div>
@@ -664,7 +850,7 @@ fatal_error_backtraces = 0</div>
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">DevOps Platform & Security Gateway</p>
-          <h2>九、协作平台与安全网关漏洞（GitLab / Sophos UTM）</h2>
+          <h2>十一、协作平台与安全网关漏洞（GitLab / Sophos UTM）</h2>
         </div>
         <p>来源：GitLab 官方公告、HackerOne、Sophos 安全公告、Ruby 官方、NVD。</p>
       </div>
@@ -737,7 +923,7 @@ fatal_error_backtraces = 0</div>
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">Remote Access & Collaboration</p>
-          <h2>十、远程协作与访问工具漏洞（Collabora CODE Server / AnyDesk）</h2>
+          <h2>十二、远程协作与访问工具漏洞（Collabora CODE Server / AnyDesk）</h2>
         </div>
         <p>来源：NVD、MITRE、Nextcloud 官方帮助、AnyDesk 官方更新日志。</p>
       </div>
@@ -801,7 +987,7 @@ fatal_error_backtraces = 0</div>
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">Web App & Remote Gateway</p>
-          <h2>十一、Web 应用与远程网关漏洞（WordPress / Ivanti Connect Secure）</h2>
+          <h2>十三、Web 应用与远程网关漏洞（WordPress / Ivanti Connect Secure）</h2>
         </div>
         <p>来源：CISA KEV、WordPress 7.1.4 发布说明、Picus、BleepingComputer、Ivanti 公告、Volexity、Shadowserver。</p>
       </div>
@@ -868,7 +1054,7 @@ fatal_error_backtraces = 0</div>
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">System Service & Network Device</p>
-          <h2>十二、系统服务与网络设备漏洞（OpenSSH / Zyxel GS1900）</h2>
+          <h2>十四、系统服务与网络设备漏洞（OpenSSH / Zyxel GS1900）</h2>
         </div>
         <p>来源：NVD、腾讯云安全通告、Cloudflare Radar Zero Wire、Help Net Security、Binarly、GreyNoise、Zyxel 安全公告，2026-11-05 至 11-06。</p>
       </div>
@@ -938,7 +1124,7 @@ fatal_error_backtraces = 0</div>
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">CISA KEV · 2026-11-09</p>
-          <h2>十三、AI 基础设施与通信平台漏洞（GPUStack / FreeSWITCH / IBM Aspera Faspex）</h2>
+          <h2>十五、AI 基础设施与通信平台漏洞（GPUStack / FreeSWITCH / IBM Aspera Faspex）</h2>
         </div>
         <p>来源：CISA KEV 公告、厂商安全公告、The Hacker News、eSecurity Planet，2026-11-09 至 11-10。</p>
       </div>
@@ -1038,7 +1224,7 @@ fatal_error_backtraces = 0</div>
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">CISA KEV · 2026-11-13</p>
-          <h2>十四、通信服务与安全网关漏洞（UnrealIRCd / Check Point）</h2>
+          <h2>十六、通信服务与安全网关漏洞（UnrealIRCd / Check Point）</h2>
         </div>
         <p>来源：CISA KEV 公告、Security Affairs、NVD、UnrealIRCd 与 Check Point 官方公告，2026-11-13 至 11-14。</p>
       </div>
@@ -1109,7 +1295,7 @@ fatal_error_backtraces = 0</div>
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">CISA KEV · 2026-11-19</p>
-          <h2>十五、AI 网关、协作平台与存储设备（LiteLLM / Axis / Synology / REDCap）</h2>
+          <h2>十七、AI 网关、协作平台与存储设备（LiteLLM / Axis / Synology / REDCap）</h2>
         </div>
         <p>来源：CISA KEV 公告、The Hacker News、Security Affairs、Google Threat Intelligence Group、Rapid7、Safe Security 与厂商公告，2026-11-19 至 11-20。</p>
       </div>
@@ -1237,7 +1423,7 @@ fatal_error_backtraces = 0</div>
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">Learning & Compliance</p>
-          <h2>十六、学习路径与合规提醒</h2>
+          <h2>十八、学习路径与合规提醒</h2>
         </div>
       </div>
       <div class="vuln-card reveal">
@@ -1259,6 +1445,6 @@ fatal_error_backtraces = 0</div>
     </section>
 
   </main>
-<script src="assets/widgets.js?v=20261201-data-split" defer></script>
+<script src="assets/widgets.js?v=20261208-content-update" defer></script>
 </body>
 </html>

@@ -5,7 +5,7 @@ const vm = require("vm");
 const root = path.resolve(__dirname, "..");
 const appPath = path.join(root, "assets", "app.js");
 const dataDir = path.join(root, "assets", "data");
-const version = "20261201-data-split";
+const version = "20261208-content-update";
 const siteUrl = "https://hello1yjx.github.io";
 
 const dataFiles = [

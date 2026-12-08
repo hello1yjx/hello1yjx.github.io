@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="assets/styles.css?v=20261201-data-split">
+  <link rel="stylesheet" href="assets/styles.css?v=20261208-content-update">
 </head>
 <body>
   <header class="site-header">
@@ -80,6 +80,366 @@
       <div class="hotspot-grid" data-hotspot-list>
         <!-- STATIC_HOTSPOTS_START -->
 <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="AI 工具 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>AI 工具</span>
+            <time datetime="2026-12-08">2026年12月8日</time>
+          </div>
+          <h3>12 月 14 日六个模型从 Copilot 退役：Fable 5、Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6、Kimi K3</h3>
+        </div>
+      </div>
+      <p>GitHub 的模型弃用通知给出的第二批名单：Claude Fable 5、Claude Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6、Kimi K3 将于 2026 年 12 月 14 日退役，建议替代写在通知里，Business 与 Enterprise 在默认模型启用策略下会自动启用替代模型。此前 11 月 16 日已退役 Claude Opus 4.8、Claude Opus 5 与 GPT-5.6 Terra；11 月 30 日又因 Anthropic 结束访问而下线 Claude Opus 4.8 (fast)。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：自动替代会让「换了模型」这件事静默发生——功能不报错，输出风格、上下文长度、费用结构却都变了。风险最高的是把模型名写死在 CI 参数、自定义 agent 配置、团队共享 IDE 设置里的地方。趁这六天把模型名换成「首选 + 回退链」，并重跑提示词回归、任务通过率、成本三类基线，比等流水线变红再修省事得多。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为教程《12 月 14 日六个模型退役：把 Copilot 里的模型依赖清一遍》</p>
+      <a class="text-link" href="https://github.blog/changelog/label/copilot/" target="_blank" rel="noreferrer">查看来源：GitHub Changelog · Copilot</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="安全 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>安全</span>
+            <time datetime="2026-12-07">2026年12月7日</time>
+          </div>
+          <h3>p7zip 16.02 与 p7zip-project 17.x 六个内存安全漏洞公开：官方 7-Zip 不受影响</h3>
+        </div>
+      </div>
+      <p>研究者 Sujit Jaunjal 把 16.03 到 26.06 每一版有公开源码的 7-Zip 与 p7zip 16.02 逐段对比，找出六处只在官方版本里修过的内存安全问题，VulnCheck 逐条分配 CVE：CVE-2026-138296（SquashFS 堆溢出写，修于 21.02）、CVE-2026-139947（Qcow 整数下溢致堆溢出写，修于 21.02）、CVE-2026-139948（DMG 越界读，修于 24.05）、CVE-2026-139949（VHD 空指针，修于 23.01）、CVE-2026-139950（HFS+ 越界读，修于 16.03）、CVE-2026-139951（PE 小范围越界读，修于 17.00）。六种格式按签名识别，7z l / t / x 都能触达。作者实测 Ubuntu 18.04 到 22.04 的 p7zip-full 16.02 在 arm64 与 amd64 上六条全中，Ubuntu 22.04 的 7zip 21.07 中 DMG 与 VHD，24.04 的 7zip 23.01 中 DMG；当前 7-Zip 不受影响。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：这是一批「上游早修了、下游没拿到」的漏洞，最早的一处 2016 年就修完，最晚的 2024 年 5 月，期间没有公告也没有 CVE。真正要动手的是那些还装着 p7zip 16.02 的服务器与镜像——先看包名而不是命令名，p7zip-full 是 16.02 就在范围里。缓解口径很直接：不要在不可信文件上跑 p7zip 16.02 或 17.x，换当前 7zip 包，或用 -t 强制指定格式。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为教程《7-Zip 与 p7zip 六个内存安全漏洞》，并在漏洞分析专区新增对应章节</p>
+      <a class="text-link" href="https://seclists.org/oss-sec/2026/q4/1022" target="_blank" rel="noreferrer">查看来源：oss-security（2026-12-07）</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="Copilot 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>Copilot</span>
+            <time datetime="2026-12-07">2026年12月7日</time>
+          </div>
+          <h3>Copilot CLI 1.0.122：allow-all 必须配强制沙箱，本地 MCP 可跨工作区复用</h3>
+        </div>
+      </div>
+      <p>12 月 7 日的 CLI 版本把「放开权限」和「隔离」绑在了一起：组织可以规定只有在强制沙箱下才允许开启 allow-all 模式，外部工具仍需单独授权；MCP 配置里设 workspaceIndependent: true 可让符合条件的本地 MCP 工具在不同工作区之间更快可用；新增 /lsp list 显示覆盖同名用户配置的项目级语言服务器；/rewind 现在会保留文件改动，/restart 会保留通过 /limits 设置的额度上限。另外修掉了取消前台子代理后转录仍显示运行中、以及 plan 模式无法使用配置模型时的告警缺失等问题。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：自动跑脚本的流水线如果依赖 allow-all，行为会随组织策略改变而变化。三件事值得对着改：确认 CI 里显式声明了沙箱、别给高权限的本地 MCP 工具加 workspaceIndependent、回退对话前自己确认工作区状态（/rewind 不再撤销文件）。</p>
+      </div>
+      <p class="hotspot-card__idea">已并入教程《Copilot 代码评审开始查依赖漏洞与许可证》</p>
+      <a class="text-link" href="https://www.havoptic.com/r/github-copilot-v1.0.122" target="_blank" rel="noreferrer">查看来源：Copilot CLI 发布说明（第三方整理）</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg" alt="云端部署 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>云端部署</span>
+            <time datetime="2026-12-07">2026年12月7日</time>
+          </div>
+          <h3>Vercel Sandbox 桌面可串流到浏览器或聊天客户端</h3>
+        </div>
+      </div>
+      <p>12 月 7 日的更新让 Vercel Sandbox 的桌面可以串流到浏览器或聊天客户端，不必先自己连进去再截图。适合设计评审看真实渲染、排查只在特定环境复现的问题、给非技术同事演示预发版本。串流会持续占用带宽与沙箱时长，成本随会话时长线性增长。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：它把「你看一下」变成了可共享的动作，减少截图来回。但串出去的是整块屏幕，会话里不要留令牌、密钥、内部地址栏；分享链接要有时效，演示结束立刻停掉沙箱，别留着下次还能用。</p>
+      </div>
+      <p class="hotspot-card__idea">已并入教程《Vercel 12 月三件事》</p>
+      <a class="text-link" href="https://vercel.com/changelog/stream-a-vercel-sandbox-desktop-to-your-browser-or-chat-client" target="_blank" rel="noreferrer">查看来源：Vercel Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg" alt="开发工具 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>开发工具</span>
+            <time datetime="2026-12-07">2026年12月7日</time>
+          </div>
+          <h3>Cloudflare Basin SQL 查询延迟降 56%（p50）与 65%（p95）：少读 Iceberg 元数据</h3>
+        </div>
+      </div>
+      <p>Basin SQL 的读查询不再加载整份 Iceberg 元数据再扫描，而是只请求分支或标签指向的快照，把表元数据缓存在查询就近的位置，并对 catalog 响应做 gzip 压缩。结果是 p50 延迟下降 56%、p95 下降 65%，不需要任何配置改动。同一批更新里 K2 Consume 在返回记录时延迟下降 41% 到 49%，中位数从 1.19 秒降到 0.63 秒；订阅追赶积压时中位延迟下降 71%。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：这是「不用改代码就变快」的那类更新，对做事件分析、日志查询的管线很实在。如果之前为了绕开延迟做过预聚合或抽样，现在可以重新评估是否还需要。</p>
+      </div>
+      <p class="hotspot-card__idea">可作为「Serverless 数据查询优化」选题的素材</p>
+      <a class="text-link" href="https://releases.sh/cloudflare/developer-platform" target="_blank" rel="noreferrer">查看来源：Cloudflare 开发者平台发布说明</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="云端部署 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>云端部署</span>
+            <time datetime="2026-12-04">2026年12月4日</time>
+          </div>
+          <h3>Vercel Drains 可把七类数据直投 Amazon S3，不再需要额外转发器</h3>
+        </div>
+      </div>
+      <p>12 月 4 日起，Vercel Drains 能把全部七类数据（日志、链路、分析等）直接投递到 Amazon S3，省掉自建转发端点这一层。各类数据可以分开配置目标桶与前缀。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：省掉的是一台转发机器和它的维护成本，多出来的是设计责任。桶策略要只给写权限、不开公共读；前缀按数据类型与环境分开，便于分别设生命周期；脱敏要在源头做——URL 查询串、Cookie、Authorization 头一旦进了对象存储，删除成本远高于过滤。开启后抽查几小时数据，确认字段完整、时间戳正确、没有重复投递。</p>
+      </div>
+      <p class="hotspot-card__idea">已并入教程《Vercel 12 月三件事》</p>
+      <a class="text-link" href="https://vercel.com/changelog/vercel-drains-can-now-deliver-logs-traces-and-analytics-to-amazon-s3" target="_blank" rel="noreferrer">查看来源：Vercel Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" alt="云端部署 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>云端部署</span>
+            <time datetime="2026-12-04">2026年12月4日</time>
+          </div>
+          <h3>Vercel 弹性构建机不再限于三档固定机型，可直接选 14 vCPU</h3>
+        </div>
+      </div>
+      <p>12 月 4 日起，Elastic build machines 不再局限于固定的 standard、enhanced、turbo 三种机型，可以自选到 14 vCPU。对大型前端 monorepo 这类编译阶段能并行的项目收益最直接。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：加核只对能并行的阶段有效。装依赖受 registry 网络限制、缓存未命中时加规格几乎没用。判断信号是编译阶段占构建时间一半以上、且缓存命中率稳定在八成以上。另外要按「单次构建成本 × 日构建次数」算账，时间减半不代表费用减半。</p>
+      </div>
+      <p class="hotspot-card__idea">已并入教程《Vercel 12 月三件事》</p>
+      <a class="text-link" href="https://vercel.com/changelog/elastic-build-machines-can-now-select-a-14-vcpu-machine" target="_blank" rel="noreferrer">查看来源：Vercel Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="AI 工具 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>AI 工具</span>
+            <time datetime="2026-12-04">2026年12月4日</time>
+          </div>
+          <h3>Tinsel Alpha 在 Vercel AI Gateway 上以 stealth 方式免费预览</h3>
+        </div>
+      </div>
+      <p>12 月 4 日，Tinsel Alpha 以 stealth 预览的形式上线 AI Gateway，期间免费使用。stealth 状态意味着模型的能力、可用性与命名都可能随时调整，官方未给出稳定性承诺。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：免费可以先试，但别把它写进生产链路的唯一依赖。接入前把调用集中到一个适配层，将来换模型只改一处；评估时用自己的真实提示词跑，记录延迟、质量与失败率，而不是只记住「当时觉得还行」。</p>
+      </div>
+      <p class="hotspot-card__idea">可作为「AI 模型接入的适配层设计」选题的素材</p>
+      <a class="text-link" href="https://vercel.com/changelog/tinsel-alpha-is-now-available-in-stealth-for-free-on-ai-gateway" target="_blank" rel="noreferrer">查看来源：Vercel Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="AI 工具 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>AI 工具</span>
+            <time datetime="2026-12-04">2026年12月4日</time>
+          </div>
+          <h3>Cloudflare AI Gateway 上新策略：按身份限制模型与花费，取代旧的 spend limits</h3>
+        </div>
+      </div>
+      <p>AI Gateway 策略现在可以针对一个身份（来自 Cloudflare Access 或自定义 metadata）加一组模型或供应商，执行允许、阻断或限额，花费上限按 UTC 边界从小时到月重置。它取代了原来的 spend limits，旧规则仍然继续生效。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：多团队共用一个网关时，「谁在花谁的钱」终于能落到身份粒度。迁移时要确认旧 spend limits 与新策略同时存在时的优先级，避免限额被叠加执行导致误拦。</p>
+      </div>
+      <p class="hotspot-card__idea">可作为「AI 网关的成本归因」选题的素材</p>
+      <a class="text-link" href="https://releases.sh/cloudflare/developer-platform" target="_blank" rel="noreferrer">查看来源：Cloudflare 开发者平台发布说明</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg" alt="开发工具 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>开发工具</span>
+            <time datetime="2026-12-04">2026年12月4日</time>
+          </div>
+          <h3>Cloudflare Kitesurf 支持 CSS 滤镜与 text-shadow，WebMCP 跟进最新规范</h3>
+        </div>
+      </div>
+      <p>Kitesurf 现在能渲染 CSS filter、backdrop-filter、background-clip: text、text-shadow，以及更准确的 CSS grid、clip-path、3D transform 与内联 SVG；WebMCP 支持跟进最新规范，工具事件落在 document.modelContext 上，并把有副作用与调试提示发给 CDP 客户端；DOM、布局、样式与渲染占用的内存也降低了。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：如果你的产品在无头浏览器或服务端渲染环境里跑，之前因为不支持的滤镜与 transform 而做的降级分支可以删掉一部分。做浏览器自动化的团队可以看一眼 WebMCP 的事件模型，它是「让页面主动告诉代理能做什么」的方向。</p>
+      </div>
+      <p class="hotspot-card__idea">可作为「无头浏览器渲染差异」选题的素材</p>
+      <a class="text-link" href="https://releases.sh/cloudflare/developer-platform" target="_blank" rel="noreferrer">查看来源：Cloudflare 开发者平台发布说明</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="Copilot 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>Copilot</span>
+            <time datetime="2026-12-03">2026年12月3日</time>
+          </div>
+          <h3>Copilot 一次接入 17 个已验证 MCP 连接器：Azure DevOps、Trello、Cypress、Semgrep 在列</h3>
+        </div>
+      </div>
+      <p>12 月 3 日，Copilot 新增 17 个 GitHub 验证过的 MCP 连接器：Azure DevOps、Trello、Cypress、Algolia、Attio、BrowserStack、ClickHouse、Evernote、Fathom、Fireflies、Granola、Klaviyo、Plaid、PlanetScale、Sanity、Semgrep、Todoist，全部处于公开预览，接入后与 Slack、Figma、Sentry 等 30 多个既有服务并列。命令行里执行 /mcp 打开 Connectors 页，或在 Copilot 应用里进 Customize → Connect。同日服务端到服务端认证正式可用。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：连接器的本质是把外部系统的读取能力交给 Copilot 会话，一次全开会带来权限扩散。建议按「只读查询 → 协作流程 → 敏感数据」分三批接：Semgrep、Cypress 这类能提供评审证据的先接；Plaid、Klaviyo、Attio、PlanetScale 这类涉及金融与客户数据的，要么不接，要么只在受控账号下接。每接一个都记录谁批的、授了哪些 scope。</p>
+      </div>
+      <p class="hotspot-card__idea">已并入教程《Copilot 代码评审开始查依赖漏洞与许可证》</p>
+      <a class="text-link" href="https://ai-tldr.dev/releases/github-copilot-connectors-17-services/" target="_blank" rel="noreferrer">查看来源：AI/TLDR（整理 GitHub 12-03 公告）</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="Copilot 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>Copilot</span>
+            <time datetime="2026-12-03">2026年12月3日</time>
+          </div>
+          <h3>Copilot 代码评审新增依赖漏洞扫描与许可证合规扫描：公开预览、默认关闭、计入 AI credits</h3>
+        </div>
+      </div>
+      <p>12 月 3 日，Copilot 代码评审增加两个可选扫描：一个检查 PR 中新增或更新的依赖是否有已知漏洞，另一个检查它们的许可证是否落在常见开源许可之外，二者都会在 PR 上留评论。适用于 Copilot Pro、Pro+、Max、Business 与 Enterprise，均为公开预览、需手动开启，并计入评审消耗的 AI credits。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：这两件事最适合交给机器——漏洞靠人记不住，许可证靠人看不懂。但它不是免费的附加层：大仓库先在一个中等规模仓库试一周，对比开启前后的 credits 用量；同时跟 Dependabot 或第三方 SCA 明确分工（周期扫描归它们，PR 内拦截归 Copilot），否则同一问题会被报三次，两周后全队静音。</p>
+      </div>
+      <p class="hotspot-card__idea">已扩写为教程《Copilot 代码评审开始查依赖漏洞与许可证》</p>
+      <a class="text-link" href="https://webairadar.com/en/news/github-copilot-code-review-can-now-flag-vulnerable-dependencies-and-unusual-licenses" target="_blank" rel="noreferrer">查看来源：WebAiRadar（整理 GitHub 12-03 公告）</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="云端部署 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>云端部署</span>
+            <time datetime="2026-12-03">2026年12月3日</time>
+          </div>
+          <h3>workerd 支持多机集群自托管 Workers 与 Durable Objects（实验性）</h3>
+        </div>
+      </div>
+      <p>作为 Cloudflare Workers 背后的开源运行时，workerd 之前主要用于本地开发。12 月 3 日起，多个 workerd 实例可以组成集群，用对象存储桶做共享后端，从而在自有基础设施上跑 Workers 与 Durable Objects。同一个二进制里现在还包含 D1、R2 与 Workflows 的构建产物，并能直接读取 wrangler.json。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：对需要把计算放到自有环境、又不想重写边缘逻辑的团队，这是第一次有官方路径。但它是实验特性，且 Durable Objects 的一致性依赖对象存储的语义，性能与故障模型都和托管版不同，别指望「同一份代码搬过去行为一致」。</p>
+      </div>
+      <p class="hotspot-card__idea">可作为「边缘运行时自托管」选题的素材</p>
+      <a class="text-link" href="https://developers.cloudflare.com/changelog/post/2026-12-03-workerd-self-hosted-durable-objects/" target="_blank" rel="noreferrer">查看来源：Cloudflare Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg" alt="开发工具 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>开发工具</span>
+            <time datetime="2026-12-03">2026年12月3日</time>
+          </div>
+          <h3>Cloudflare Stream 事件可通过 Queues 订阅：14 类事件分别路由</h3>
+        </div>
+      </div>
+      <p>Stream 的事件现在可以通过 Queues 事件订阅投递到一个或多个队列，覆盖视频、直播输入、字幕与下载共 14 类事件。与 webhook 不同，每个订阅可以选择自己关心的事件，因此不同事件能路由到不同消费者。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：视频处理链路里最怕的是「上传完成了但转码回调丢了」。用队列订阅替代单点 webhook，等于给事件加了缓冲与重试。设计时注意按事件类型分队列，别让字幕事件堵在下载事件后面。</p>
+      </div>
+      <p class="hotspot-card__idea">可作为「事件驱动架构的缓冲设计」选题的素材</p>
+      <a class="text-link" href="https://releases.sh/cloudflare/developer-platform" target="_blank" rel="noreferrer">查看来源：Cloudflare 开发者平台发布说明</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg" alt="开发工具 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>开发工具</span>
+            <time datetime="2026-12-03">2026年12月3日</time>
+          </div>
+          <h3>Basin SQL 的 JSON 上限从 2 KB 提到 16 MiB，可直接查询事件里的 JSON 字符串</h3>
+        </div>
+      </div>
+      <p>Basin SQL 的 JSON 函数现在接受最大 16 MiB 的文档，此前上限是 2000 字节。新上限覆盖 json_get、json_get_str、json_contains 等标量函数，存成 JSON 字符串的应用事件与遥测记录可以在 Apache Iceberg 表里直接查询，不必先预处理或拆分字段。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：这个改动直接消掉了一类「先拆字段再入库」的管道。但要注意代价：单条记录变大后扫描成本也上升，仍然应该只 SELECT 需要的路径，而不是整段 JSON 取出来在应用层解析。</p>
+      </div>
+      <p class="hotspot-card__idea">可作为「日志表结构设计」选题的素材</p>
+      <a class="text-link" href="https://releases.sh/cloudflare/developer-platform" target="_blank" rel="noreferrer">查看来源：Cloudflare 开发者平台发布说明</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg" alt="开发工具 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>开发工具</span>
+            <time datetime="2026-12-01">2026年12月1日</time>
+          </div>
+          <h3>Cloudflare Workers 原生支持 Temporal API，日期库可以少打一个包</h3>
+        </div>
+      </div>
+      <p>12 月 1 日起，Workers 支持 Temporal API——JavaScript 处理日期时间的现代标准，能做时区转换与按日历正确的日期运算，不必再为了这些功能打包 Moment 之类的库。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：对冷启动敏感的 Worker 来说，少一个日期库就是少几十 KB。迁移时注意 Temporal 的 API 与 Moment、dayjs 完全不同（不可变对象、显式的时区类型），别做机械替换；先挑一个时区运算密集的函数改，验证完再推。</p>
+      </div>
+      <p class="hotspot-card__idea">可作为「Serverless 冷启动瘦身」选题的素材</p>
+      <a class="text-link" href="https://developers.cloudflare.com/changelog/post/2026-12-01-temporal-api/" target="_blank" rel="noreferrer">查看来源：Cloudflare Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="云端部署 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>云端部署</span>
+            <time datetime="2026-12-01">2026年12月1日</time>
+          </div>
+          <h3>R2 每个账户默认带宽上限 100 Gbps（上下行分别计算），超出会限流并返回 429</h3>
+        </div>
+      </div>
+      <p>12 月 1 日起，每个 Cloudflare 账户的 R2 默认带宽上限为每方向 100 Gbps，上传与下载分别计算，部分账户按历史流量被调高。超过上限的请求会被限流，新请求可能收到 429 Too Many Requests，可通过表单申请更高上限。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：做大批量同步、镜像回源或视频分发的团队，第一次遇到「带宽上限」这个词。要把 429 当成可预期的背压来处理——加指数退避与重试预算，而不是当成偶发故障告警。同时确认自己的用量曲线是否接近该上限。</p>
+      </div>
+      <p class="hotspot-card__idea">可作为「对象存储客户端的重试设计」选题的素材</p>
+      <a class="text-link" href="https://releases.sh/cloudflare/developer-platform" target="_blank" rel="noreferrer">查看来源：Cloudflare 开发者平台发布说明</a>
+    </article>
+
+    <article class="hotspot-card reveal">
+      <div class="hotspot-card__head">
+        <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="Copilot 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <div>
+          <div class="hotspot-card__meta">
+            <span>Copilot</span>
+            <time datetime="2026-11-30">2026年11月30日</time>
+          </div>
+          <h3>Copilot for JetBrains 加入定时自动化预览，可配置 Microsoft Foundry 与 Azure OpenAI 模型</h3>
+        </div>
+      </div>
+      <p>11 月 30 日的更新给 Copilot for JetBrains 带来 Automation（预览）：可以创建自动化任务并按固定计划运行；Copilot agent 支持配置 Microsoft Foundry 与 Azure OpenAI 的模型并选择 thinking effort，自定义 agent 会自动使用首选列表里第一个可用模型；IntelliJ IDEA 能直接打开 Copilot 应用里的会话继续。同时修复了可能删除聊天历史、大会话恢复卡住的问题，并停止支持 JetBrains 2025.2（需升到 2025.3 及以上）。</p>
+      <div class="hotspot-card__why">
+        <strong>为什么值得关注</strong>
+        <p>为什么值得关注：定时自动化把 Copilot 从「按需对话」推到了「后台任务」，权限与额度都需要重新评估——谁建的、跑在哪个仓库、失败谁管。另外 IDE 版本要求提高了，团队统一升级前，插件更新会静默停在旧版本。</p>
+      </div>
+      <p class="hotspot-card__idea">已并入教程《12 月 14 日六个模型退役》</p>
+      <a class="text-link" href="https://github.blog/changelog/2026-11-30-automation-and-more-in-github-copilot-for-jetbrains/" target="_blank" rel="noreferrer">查看来源：GitHub Changelog</a>
+    </article>
+
+    <article class="hotspot-card reveal">
       <div class="hotspot-card__head">
         <span class="hotspot-card__icon"><img class="visual-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="安全 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
         <div>
@@ -7357,9 +7717,9 @@
     </div>
   </footer>
 
-  <script src="assets/widgets.js?v=20261201-data-split" defer></script>
-  <script src="assets/data/site.js?v=20261201-data-split"></script>
-  <script src="assets/data/hotspots.js?v=20261201-data-split"></script>
-  <script src="assets/app.js?v=20261201-data-split"></script>
+  <script src="assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="assets/data/site.js?v=20261208-content-update"></script>
+  <script src="assets/data/hotspots.js?v=20261208-content-update"></script>
+  <script src="assets/app.js?v=20261208-content-update"></script>
 </body>
 </html>

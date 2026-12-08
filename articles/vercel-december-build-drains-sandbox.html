@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vercel 12 月三件事：14 vCPU 构建机、Drains 直投 S3、Sandbox 桌面串流 | 学习资源库</title>
+  <meta name="description" content="12 月 4 日到 7 日，Vercel 连着放了几个会影响日常用法的变更：弹性构建机不再限于 standard、enhanced、turbo 三档，可以直接选 14 vCPU；Drains 能把日志、链路、分析共七类数据直接投进 Amazon S3，不用再自己维护一个转发器；Sandbox 的桌面可以串流到浏览器或聊天客户端。三件事分别对应构建、观测、协作三个环节，这篇讲它们各自值得用的场景和容易忽略的成本。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://hello1yjx.github.io/articles/vercel-december-build-drains-sandbox.html">
+  <link rel="icon" type="image/png" href="../assets/images/brand-book-line.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Vercel 12 月三件事：14 vCPU 构建机、Drains 直投 S3、Sandbox 桌面串流","description":"12 月 4 日到 7 日，Vercel 连着放了几个会影响日常用法的变更：弹性构建机不再限于 standard、enhanced、turbo 三档，可以直接选 14 vCPU；Drains 能把日志、链路、分析共七类数据直接投进 Amazon S3，不用再自己维护一个转发器；Sandbox 的桌面可以串流到浏览器或聊天客户端。三件事分别对应构建、观测、协作三个环节，这篇讲它们各自值得用的场景和容易忽略的成本。","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Person","name":"Avery Lin","url":"https://hello1yjx.github.io/about.html"},"publisher":{"@type":"Organization","name":"学习资源库","url":"https://hello1yjx.github.io/"},"mainEntityOfPage":"https://hello1yjx.github.io/articles/vercel-december-build-drains-sandbox.html","inLanguage":"zh-CN"}</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6621999105936318" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell site-header__inner">
+      <a class="brand" href="../index.html" aria-label="返回首页">
+        <span class="brand-mark" aria-hidden="true"><img src="../assets/images/brand-book-line.png" alt="" width="36" height="33"></span>
+        <span class="brand-copy"><strong>学习资源库</strong><span>分享知识 · 提升自己 · 成就未来</span></span>
+      </a>
+      <button class="menu-button" data-menu-button aria-expanded="false" aria-label="切换导航菜单">☰</button>
+      <nav class="site-nav" data-mobile-nav>
+        <a href="../index.html">首页</a>
+        <a class="is-active" href="../posts.html" aria-current="page">教程</a>
+        <a href="../resources.html">资源下载</a>
+        <a href="../hotspots.html">技术资讯</a>
+        <a href="../projects.html">开源项目</a>
+        <a href="../vulns.html">漏洞分析</a>
+        <a href="../kaogong.html">考公专区</a>
+        <a href="../about.html">关于我们</a>
+      </nav>
+      <form class="header-search" action="../posts.html" method="get">
+        <input type="search" name="q" placeholder="搜索教程与资源">
+        <button type="submit" aria-label="搜索">/</button>
+      </form>
+      <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="" width="24" height="24">
+      </a>
+      <a class="header-cta" href="../posts.html">开始学习</a>
+    </div>
+  </header>
+
+  <main class="page-shell section article-page">
+    <header class="detail-hero">
+      <span class="pill">云端部署</span>
+      <h1>Vercel 12 月三件事：14 vCPU 构建机、Drains 直投 S3、Sandbox 桌面串流</h1>
+      <div class="detail-hero__meta">
+        <time datetime="2026-12-08">2026年12月8日</time>
+        <span>11 分钟</span>
+        <span>作者：Avery Lin</span>
+      </div>
+      <p>12 月 4 日到 7 日，Vercel 连着放了几个会影响日常用法的变更：弹性构建机不再限于 standard、enhanced、turbo 三档，可以直接选 14 vCPU；Drains 能把日志、链路、分析共七类数据直接投进 Amazon S3，不用再自己维护一个转发器；Sandbox 的桌面可以串流到浏览器或聊天客户端。三件事分别对应构建、观测、协作三个环节，这篇讲它们各自值得用的场景和容易忽略的成本。</p>
+    </header>
+    <div class="article-layout">
+      <article class="article-body">
+        <div class="inline-promo">
+          <p class="label">来源与增量价值</p>
+          <h3>本文基于官方资料整理，并补充适用场景、限制条件和实践检查步骤。</h3>
+          <p>首要来源：<a href="https://vercel.com/changelog/elastic-build-machines-can-now-select-a-14-vcpu-machine" target="_blank" rel="noreferrer">Elastic build machines 可选 14 vCPU 机型</a>。事实以原始来源为准，本站建议需结合自己的环境验证。</p>
+        </div>
+
+    <p>这次更新的共同点，是把「原本要自己搭一层」的东西变成了平台内置：构建机规格从三档固定机型变成可选的 vCPU 数，Drains 从「推到你的端点」扩展到「直接投 S3」，Sandbox 从「只能通过命令行进去」变成「桌面能串出来看」。</p><p>对个人项目来说，这些变化大多用不上；但如果你的项目构建时间已经超过五分钟、或者你在为日志留存单独维护一台小机器、又或者需要给别人演示一个跑在沙箱里的环境，这三条就会直接省事。</p><p>下面按「什么时候值得动、动了要注意什么」来写，不逐条翻译 changelog。所有费用与配额以控制台实际显示为准，不同计划之间差异较大。</p>
+    <h2>这篇内容适合谁</h2>
+    <ul><li>在 Vercel 上跑生产前端的开发者与前端负责人</li><li>需要长期留存日志与链路数据的平台工程师</li><li>要给非技术同事演示预发环境的产品与设计</li></ul>
+    <h2>实践与验证步骤</h2>
+    <ul><li>先看构建耗时构成，判断瓶颈在装依赖、编译还是缓存未命中</li><li>只有编译阶段占大头时，才考虑升到更高 vCPU 的弹性机型</li><li>把 Drains 的目标桶、权限、生命周期先设计好再开</li><li>确认日志里是否有需要脱敏的字段，落地前处理掉</li><li>用 Sandbox 串流做一次真实评审或演示，评估带宽与体验</li><li>对 stealth 预览模型只在试验项目里用，不写进生产链路</li><li>记录变更前后的构建时长与费用，两周后复盘</li><li>把三项决策写进部署文档，避免下次又从头评估</li></ul>
+    <h2>官方资料入口</h2>
+
+    <ul>
+
+            <li>
+              <a href="https://vercel.com/changelog/elastic-build-machines-can-now-select-a-14-vcpu-machine" target="_blank" rel="noreferrer">Elastic build machines 可选 14 vCPU 机型</a>
+              <span>：2026-12-04，构建机不再局限于 standard / enhanced / turbo 三档</span>
+            </li>
+
+            <li>
+              <a href="https://vercel.com/changelog/vercel-drains-can-now-deliver-logs-traces-and-analytics-to-amazon-s3" target="_blank" rel="noreferrer">Drains 支持直投 Amazon S3</a>
+              <span>：2026-12-04，七类数据直投，无需额外转发器</span>
+            </li>
+
+            <li>
+              <a href="https://vercel.com/changelog/stream-a-vercel-sandbox-desktop-to-your-browser-or-chat-client" target="_blank" rel="noreferrer">Sandbox 桌面可串流到浏览器或聊天客户端</a>
+              <span>：2026-12-07，串流方式的用法与限制</span>
+            </li>
+
+            <li>
+              <a href="https://vercel.com/changelog/tinsel-alpha-is-now-available-in-stealth-for-free-on-ai-gateway" target="_blank" rel="noreferrer">Tinsel Alpha 在 AI Gateway 免费 stealth 预览</a>
+              <span>：2026-12-04，stealth 状态意味着能力与可用性都可能随时调整</span>
+            </li>
+
+            <li>
+              <a href="https://vercel.com/docs" target="_blank" rel="noreferrer">Vercel 文档</a>
+              <span>：构建配置、Drains、Sandbox 的完整参数说明</span>
+            </li>
+
+    </ul>
+
+    <h2>重点判断与使用建议</h2>
+    <ul><li>构建机的变化本质是「按需选规格」：从固定三档变成可选 vCPU 数，14 vCPU 是新增的上限选项</li><li>升 vCPU 只对「能并行的阶段」有效；装依赖受网络与 registry 限制，缓存未命中时加核几乎没用</li><li>Drains 直投 S3 省掉的是一层自维护转发器，代价是桶的权限、分区、生命周期和脱敏都要自己设计好</li><li>Sandbox 桌面串流把「进沙箱看」变成「把沙箱的屏幕给别人看」，适合评审与演示，不适合当远程桌面长期用</li><li>Tinsel Alpha 是 stealth 预览且免费：可以试，但不要在它上面做依赖稳定性的架构决策</li></ul>
+
+        <h2>一、构建机：先拆时间构成，再决定加不加核</h2>
+        <p>构建慢的时候，人的第一反应是「加机器」。但构建时间通常由三段组成，只有一段真的能靠加核缩短。</p>
+        <ul><li><strong>装依赖</strong>：受 registry 网络与并发连接数限制，加 vCPU 收益很小，真正的解法是锁文件 + 缓存命中</li><li><strong>编译与打包</strong>：这一段最能并行，14 vCPU 对这种项目的收益最直接，尤其是大型前端 monorepo</li><li><strong>缓存未命中</strong>：命中率低的时候，任何规格都是白花钱，先把缓存键设计对</li><li>判断信号：构建日志里编译阶段占比超过一半，且缓存命中率稳定在八成以上，才值得升规格</li><li>注意成本结构：更高规格通常按分钟单价更高，构建时间缩短一半不一定省钱，要按「单次构建成本 × 日构建次数」算</li><li>对只在发布时跑一次的流水线，规格高一点完全可以接受；对每个 PR 都跑的场景，先优化缓存更划算</li></ul>
+
+
+
+        <h2>二、Drains 直投 S3：少一层转发，多几项责任</h2>
+        <p>以前要把日志送到对象存储，标准做法是 Drains 推到一个自建端点，再由端点写入 S3。现在这一步能省掉，但省掉的是「运维负担」而不是「设计负担」。</p>
+        <ul><li>七类数据（日志、链路、分析等）可以各自配置目标，不必全部塞进同一个桶</li><li>桶策略要最小化：只给写入权限，不开公共读；对象前缀按数据类型与环境分开，方便生命周期规则分别设置</li><li>生命周期要提前定：调试日志 7 到 30 天，审计相关按合规要求，别等账单涨上来才删</li><li>脱敏要在源头做：URL 查询串、Cookie、Authorization 头、用户标识，这些一旦进了对象存储，删除成本远高于过滤</li><li>跨区与合规：桶所在区域要符合数据留存要求，特别是涉及用户行为的分析数据</li><li>保留一个「回放验证」步骤：开启后抽查几小时的数据，确认字段完整、时间戳正确、没有重复投递</li></ul>
+
+
+
+        <h2>三、Sandbox 桌面串流：把「你看一下」变成可协作的动作</h2>
+        <p>以前让别人看沙箱里的东西，要么截图，要么让对方自己连进去。串流之后，沙箱的桌面可以直接出现在浏览器或聊天客户端里。</p>
+        <ul><li>最适合的场景：设计评审时看真实渲染、排查只在特定环境复现的问题、给非技术同事演示预发版本</li><li>不适合的场景：把它当长期远程桌面用。串流会持续占用带宽与沙箱时长，成本随会话时长线性增长</li><li>安全边界要清楚：串流出去的是整块屏幕，会话里不要留令牌、密钥、内部地址栏</li><li>分享链接要有时效，演示结束立刻停掉沙箱，别留着「下次还能用」</li><li>对需要交互演示的场景，提前把环境准备成「打开即用」，避免现场装依赖</li></ul>
+
+
+
+        <h2>四、Tinsel Alpha：免费但要认清 stealth 的含义</h2>
+        <p>12 月 4 日 Tinsel Alpha 以 stealth 方式在 AI Gateway 上免费预览。「stealth」这个词本身就是提示：它可能随时改、随时停、随时换名字。</p>
+        <ul><li>适合做技术验证与小流量试验，不适合作为生产链路的唯一依赖</li><li>免费期结束后通常会有定价变化，接入时就把「切换成本」算进去：调用是否集中在一个适配层</li><li>评估时用自己的真实提示词跑，不要只看官方示例的效果</li><li>把试验结论写下来（延迟、质量、失败率），比记住「当时觉得还行」有用</li></ul>
+
+
+
+        <h2>五、三种团队的不同优先级</h2>
+        <p>三项变更的价值高度依赖你现在的痛点。按团队类型给一个排序，省得三条一起上。</p>
+        <ul><li><strong>个人项目 / 小站</strong>：三项都用不上太多。真要动，先看构建缓存，再看 Drains（如果已经在为日志找地方）</li><li><strong>中型前端团队</strong>：优先 Drains 直投 S3——省掉一台转发机器和它的维护成本，收益最确定；构建机按项目单独评估</li><li><strong>需要对外演示的团队</strong>：Sandbox 串流最直接，能减少「截图说不清」的来回</li><li>无论哪类，先改一项、观察两周，再动第二项；三项一起改，出问题时无法归因</li></ul>
+
+
+
+        <h2>六、一张对照表：改之前先问三个问题</h2>
+        <p>把这三条放进同一个判断框架，决策会快很多。</p>
+        <ul><li><strong>它替我省掉的是人力还是钱</strong>：Drains 省人力（少维护一个转发器），构建机省钱与否要算，串流省沟通成本</li><li><strong>失败时我怎么知道</strong>：构建机看时长与失败率，Drains 看投递成功率与桶内数据量，串流看会话时长与带宽</li><li><strong>能不能一周内退回</strong>：三项都应该是配置级开关。任何需要改架构才能回退的变更，都该先在小项目验证</li><li>最后提醒一句：changelog 里的功能是否对你的计划开放，要在控制台确认，文档与入口有时不同步</li></ul>
+
+
+
+
+        <div class="inline-promo">
+          <p class="label">更正与更新</p>
+          <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
+          <p>本站会核对一手来源后更新内容，不使用无来源转载填充文章。</p>
+          <a class="button button--secondary" href="../editorial.html">查看内容标准</a>
+        </div>
+      </article>
+      <aside class="article-sidebar">
+        <div class="sidebar-card">
+          <p class="label">本页标签</p>
+          <div class="tag-row"><span>Vercel</span><span>构建优化</span><span>可观测性</span><span>Amazon S3</span><span>Sandbox</span><span>部署</span></div>
+        </div>
+        <div class="sidebar-card">
+          <p class="label">继续阅读</p>
+          <a href="7zip-p7zip-six-cve-response.html">7-Zip 与 p7zip 六个内存安全漏洞：影响范围、发行版对照与一周处置顺序</a><a href="server-unzip-untrusted-archive-boundaries.html">服务器解压用户上传的压缩包：六道边界把不可信文件关在外面</a><a href="copilot-review-dependency-license-scans.html">Copilot 代码评审开始查依赖漏洞与许可证：12 月三项变更的落地顺序</a><a href="copilot-model-retirement-dec-14-checklist.html">12 月 14 日六个模型退役：把 Copilot 里的模型依赖清一遍</a>
+        </div>
+        <div class="sidebar-card sidebar-card--accent">
+          <p class="label">作者与方法</p>
+          <h3>了解本站如何选题、核验来源与处理更正。</h3>
+          <a class="button button--dark" href="../about.html">关于作者</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="page-shell footer__inner">
+      <div><strong>学习资源库</strong><p>分享知识 · 提升自己 · 成就未来</p></div>
+      <div>
+        <a href="../editorial.html">内容标准</a><br>
+        <a href="../privacy.html">隐私政策</a><br>
+        <a href="../contact.html">联系</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var button = document.querySelector("[data-menu-button]");
+      var nav = document.querySelector("[data-mobile-nav]");
+      if (!button || !nav) return;
+      button.addEventListener("click", function () {
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        nav.classList.toggle("site-nav--open", !expanded);
+      });
+    });
+  </script>
+  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+</body>
+</html>

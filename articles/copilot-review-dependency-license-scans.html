@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Copilot 代码评审开始查依赖漏洞与许可证：12 月三项变更的落地顺序 | 学习资源库</title>
+  <meta name="description" content="12 月 3 日，Copilot 代码评审新增两个可选扫描：一个查 PR 里新增或更新的依赖有没有已知漏洞，一个查它们的许可证是否越出常见开源范围。两项都在公开预览、默认关闭、计入评审消耗的 AI credits。同一天 Copilot 还接了 17 个已验证的 MCP 连接器，12 月 7 日的 CLI 1.0.122 又把沙箱与工作区配置收了紧。这篇讲清楚开启前该算什么、按什么顺序开、开完怎么验收。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://hello1yjx.github.io/articles/copilot-review-dependency-license-scans.html">
+  <link rel="icon" type="image/png" href="../assets/images/brand-book-line.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Copilot 代码评审开始查依赖漏洞与许可证：12 月三项变更的落地顺序","description":"12 月 3 日，Copilot 代码评审新增两个可选扫描：一个查 PR 里新增或更新的依赖有没有已知漏洞，一个查它们的许可证是否越出常见开源范围。两项都在公开预览、默认关闭、计入评审消耗的 AI credits。同一天 Copilot 还接了 17 个已验证的 MCP 连接器，12 月 7 日的 CLI 1.0.122 又把沙箱与工作区配置收了紧。这篇讲清楚开启前该算什么、按什么顺序开、开完怎么验收。","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Person","name":"Avery Lin","url":"https://hello1yjx.github.io/about.html"},"publisher":{"@type":"Organization","name":"学习资源库","url":"https://hello1yjx.github.io/"},"mainEntityOfPage":"https://hello1yjx.github.io/articles/copilot-review-dependency-license-scans.html","inLanguage":"zh-CN"}</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6621999105936318" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell site-header__inner">
+      <a class="brand" href="../index.html" aria-label="返回首页">
+        <span class="brand-mark" aria-hidden="true"><img src="../assets/images/brand-book-line.png" alt="" width="36" height="33"></span>
+        <span class="brand-copy"><strong>学习资源库</strong><span>分享知识 · 提升自己 · 成就未来</span></span>
+      </a>
+      <button class="menu-button" data-menu-button aria-expanded="false" aria-label="切换导航菜单">☰</button>
+      <nav class="site-nav" data-mobile-nav>
+        <a href="../index.html">首页</a>
+        <a class="is-active" href="../posts.html" aria-current="page">教程</a>
+        <a href="../resources.html">资源下载</a>
+        <a href="../hotspots.html">技术资讯</a>
+        <a href="../projects.html">开源项目</a>
+        <a href="../vulns.html">漏洞分析</a>
+        <a href="../kaogong.html">考公专区</a>
+        <a href="../about.html">关于我们</a>
+      </nav>
+      <form class="header-search" action="../posts.html" method="get">
+        <input type="search" name="q" placeholder="搜索教程与资源">
+        <button type="submit" aria-label="搜索">/</button>
+      </form>
+      <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="" width="24" height="24">
+      </a>
+      <a class="header-cta" href="../posts.html">开始学习</a>
+    </div>
+  </header>
+
+  <main class="page-shell section article-page">
+    <header class="detail-hero">
+      <span class="pill">AI 编程</span>
+      <h1>Copilot 代码评审开始查依赖漏洞与许可证：12 月三项变更的落地顺序</h1>
+      <div class="detail-hero__meta">
+        <time datetime="2026-12-08">2026年12月8日</time>
+        <span>11 分钟</span>
+        <span>作者：Avery Lin</span>
+      </div>
+      <p>12 月 3 日，Copilot 代码评审新增两个可选扫描：一个查 PR 里新增或更新的依赖有没有已知漏洞，一个查它们的许可证是否越出常见开源范围。两项都在公开预览、默认关闭、计入评审消耗的 AI credits。同一天 Copilot 还接了 17 个已验证的 MCP 连接器，12 月 7 日的 CLI 1.0.122 又把沙箱与工作区配置收了紧。这篇讲清楚开启前该算什么、按什么顺序开、开完怎么验收。</p>
+    </header>
+    <div class="article-layout">
+      <article class="article-body">
+        <div class="inline-promo">
+          <p class="label">来源与增量价值</p>
+          <h3>本文基于官方资料整理，并补充适用场景、限制条件和实践检查步骤。</h3>
+          <p>首要来源：<a href="https://github.blog/changelog/label/copilot/" target="_blank" rel="noreferrer">GitHub Changelog · Copilot 分类</a>。事实以原始来源为准，本站建议需结合自己的环境验证。</p>
+        </div>
+
+    <p>代码评审里最容易被放过的两类问题，都很适合交给机器：一是「这个 PR 引入的包有没有已知漏洞」，二是「这个包的许可证能不能进我们的代码库」。前者靠人记不住，后者靠人看不懂。12 月 3 日 Copilot 代码评审把这两件事做成了两个可选项。</p><p>两个扫描的关键限制值得先说清楚：都处于公开预览、默认关闭、需要手动打开；都按评审消耗 AI credits 计费；适用范围是 Copilot Pro、Pro+、Max、Business 与 Enterprise。换句话说，它不是「开了就免费多一层防护」，而是一项需要算成本的治理动作。</p><p>同一天还有两件相关的事：Copilot 接入 17 个已验证的 MCP 连接器（Azure DevOps、Trello、Cypress、Semgrep 等在列），以及服务端到服务端认证正式可用；12 月 7 日的 CLI 1.0.122 则要求组织在开启 allow-all 时必须强制沙箱。三件事合起来，其实是同一个方向：让自动化更深入代码库，同时把权限与成本管住。</p>
+    <h2>这篇内容适合谁</h2>
+    <ul><li>负责 GitHub 组织策略与账单的平台或 DevOps 工程师</li><li>想用 AI 评审把依赖治理前置的研发负责人</li><li>要在团队里推 MCP 连接器、又担心权限扩散的安全同学</li></ul>
+    <h2>实践与验证步骤</h2>
+    <ul><li>统计近 90 天 PR 里依赖变更的比例，判断这两个扫描值不值得开</li><li>先在一个仓库试点开启依赖漏洞扫描，观察评论噪音与 credits 消耗</li><li>整理团队许可证白名单，写成可评审的策略文件</li><li>再开启许可证扫描，只对白名单之外的许可证发评论</li><li>把 Copilot 的评论与 Dependabot、SCA 工具的结论去重，避免三处告警</li><li>按数据敏感度分批接入 MCP 连接器，先只读后写入</li><li>CLI 侧检查是否强制沙箱、是否为本地 MCP 开了 workspaceIndependent</li><li>两周后复盘：拦截数、误报率、credits 增量，决定扩大还是回退</li></ul>
+    <h2>官方资料入口</h2>
+
+    <ul>
+
+            <li>
+              <a href="https://github.blog/changelog/label/copilot/" target="_blank" rel="noreferrer">GitHub Changelog · Copilot 分类</a>
+              <span>：12 月 3 日的两项扫描与 17 个连接器公告都在此列表内，条目以官方原文为准</span>
+            </li>
+
+            <li>
+              <a href="https://docs.github.com/en/copilot" target="_blank" rel="noreferrer">GitHub Docs · Copilot 文档</a>
+              <span>：各计划的功能范围、策略开关位置与计费说明</span>
+            </li>
+
+            <li>
+              <a href="https://github.blog/changelog/2026-11-30-automation-and-more-in-github-copilot-for-jetbrains/" target="_blank" rel="noreferrer">GitHub Changelog · Copilot for JetBrains（11-30）</a>
+              <span>：同一批更新里的定时自动化预览、模型与可靠性修复</span>
+            </li>
+
+            <li>
+              <a href="https://www.havoptic.com/r/github-copilot-v1.0.122" target="_blank" rel="noreferrer">Copilot CLI 1.0.122 发布说明（第三方整理）</a>
+              <span>：12 月 7 日的沙箱强制、workspaceIndependent、/rewind 等条目</span>
+            </li>
+
+            <li>
+              <a href="https://modelcontextprotocol.io/" target="_blank" rel="noreferrer">Model Context Protocol 规范</a>
+              <span>：连接器背后的协议，接入前值得读一遍工具授权模型</span>
+            </li>
+
+    </ul>
+
+    <h2>重点判断与使用建议</h2>
+    <ul><li>两个扫描都是「按需付费」型功能：默认关闭，开启后计入评审消耗的 AI credits，大仓库要先估量</li><li>依赖漏洞扫描的价值在「拦截在引入的那个 PR」，与周期性扫全量的 SCA 工具是互补而不是替代</li><li>许可证扫描不是法律意见，它只负责把「不常见许可证」挑出来给人看，判定仍要法务或开源办公室</li><li>17 个连接器都是 GitHub 验证过的 MCP 服务，处于公开预览；接入等于把外部数据源的读取权交给 Copilot 会话</li><li>CLI 1.0.122 的方向很明确：allow-all 这类「全放开」模式必须配强制沙箱，外部工具仍需单独授权</li><li>JetBrains 侧 11 月 30 日已不再支持 2025.2，需要升到 2025.3 以上才能继续拿更新</li></ul>
+
+        <h2>一、三项变更分别解决什么问题</h2>
+        <p>把它们放在一张表里看，会发现覆盖面是递进的：评审阶段管「进来的东西」，连接器管「评审时能看到什么」，CLI 管「自动化能碰什么」。</p>
+        <ul><li><strong>依赖漏洞扫描（12-03，公开预览）</strong>：PR 新增或更新包时，把该包与已知安全公告对照，直接在 PR 上留评论。解决的是「漏洞在合并前就进来」的问题</li><li><strong>许可证合规扫描（12-03，公开预览）</strong>：识别新增依赖的许可证是否落在常见开源许可之外，越界的在 PR 上提示。解决的是「合完了才发现许可不能用」的问题</li><li><strong>17 个 MCP 连接器（12-03，公开预览）</strong>：Azure DevOps、Trello、Cypress、Algolia、Attio、BrowserStack、ClickHouse、Evernote、Fathom、Fireflies、Granola、Klaviyo、Plaid、PlanetScale、Sanity、Semgrep、Todoist。解决的是「评审时看不到工单、测试、日志、扫描结果」的问题</li><li><strong>CLI 1.0.122（12-07）</strong>：组织可以规定 allow-all 只在强制沙箱下开启，外部工具单独授权；本地 MCP 可设 workspaceIndependent 加速跨工作区调用；/rewind 现在会保留文件改动</li></ul>
+
+
+
+        <h2>二、开启依赖漏洞扫描前，先算三件事</h2>
+        <p>这个功能最容易踩的坑不是漏报，而是「开了之后每个 PR 都来一条，团队两周后全体静音」。三个数字先算清楚，再决定开在哪。</p>
+        <ul><li><strong>值不值得开</strong>：统计近 90 天改动 lockfile 的 PR 占比。低于 10% 的仓库，收益有限；依赖更新频繁的服务端仓库收益最大</li><li><strong>credits 增量</strong>：两个扫描都计入评审消耗，先在一个中等规模仓库开一周，对比开启前后的用量，再乘以仓库数</li><li><strong>告警是否重复</strong>：如果已经在用 Dependabot 或第三方 SCA，先明确分工——周期扫描归它们，PR 内拦截归 Copilot，重复的评论要能关掉其中一个</li><li>试点仓库选「依赖多、合并频繁、有 CI 门禁」的那一个，问题暴露得最快</li></ul>
+
+
+
+        <h2>三、许可证扫描：白名单要先写出来</h2>
+        <p>许可证扫描只做识别与提示，不给结论。真正让它有用的是团队自己的白名单——没有白名单，它只会把 MIT、Apache-2.0 之外的一切都报出来，噪音大到没人看。</p>
+        <ul><li>白名单要区分「直接依赖」与「随产物分发的依赖」，后者标准更严</li><li>deny 里最该有的是 AGPL 与 SSPL：它们对网络服务分发的要求会改变整个产品的合规义务</li><li>UNLICENSED 与没有 LICENSE 文件的包同样要拦，默认拒绝比默认放行安全</li><li>例外记录要写到人、到原因、到到期日，否则一年后没人知道为什么它还在</li><li>扫描结论不能替代法务意见，尤其涉及专利条款与商标时</li></ul>
+
+        <pre><code class="language-yaml"># licenses-policy.yml —— 放在仓库根目录，供评审与人共读
+allow:
+  - MIT
+  - Apache-2.0
+  - BSD-2-Clause
+  - BSD-3-Clause
+  - ISC
+  - MPL-2.0
+review_required:
+  - LGPL-2.1
+  - LGPL-3.0
+  - EPL-2.0
+  - CDDL-1.0
+deny:
+  - AGPL-3.0
+  - SSPL-1.0
+  - BUSL-1.1
+  - UNLICENSED
+notes:
+  - 传递依赖同样适用；打包进产物的依赖按 deny 处理
+  - 双许可证（如 MIT OR Apache-2.0）取更宽松的一侧
+  - 例外需要法务书面确认，并在本文件记录原因与到期日</code></pre>
+
+        <h2>四、17 个连接器：按数据敏感度分三批接</h2>
+        <p>连接器的本质是把一个外部系统的读取能力交给 Copilot 会话。一次全开看起来很爽，但权限一旦扩散，事后很难收。建议按「只读查询 → 变更操作 → 敏感数据」分三批。</p>
+        <ul><li><strong>第一批（只读、低敏）</strong>：Semgrep（扫描结果）、Cypress 与 BrowserStack（测试执行与结果）、ClickHouse（分析查询）、Algolia（搜索配置）。这几个接入后能显著提升「评审时能看到证据」的比例</li><li><strong>第二批（协作流程）</strong>：Azure DevOps（把 PR 链路接上）、Trello 与 Todoist（工单上下文）、Sanity（内容模型）。注意这批涉及团队协作数据，先确认组织策略允许</li><li><strong>第三批（敏感）</strong>：Plaid（金融账户数据）、Klaviyo（营销与客户数据）、Attio（CRM）、PlanetScale（数据库结构）。这一批要么不接，要么只在受控账号与专用组织下接</li><li>接入路径：CLI 里执行 /mcp 打开 Connectors 页，或在 Copilot 应用里进 Customize → Connect</li><li>每接一个都在组织层面记录：谁批的、授了哪些 scope、哪个团队用、什么时候复核</li></ul>
+
+
+
+        <h2>五、CLI 1.0.122 里三个该改的开关</h2>
+        <p>这一版的措辞很值得注意：不是「禁止放开」，而是「放开必须配沙箱」。对已经在用 CLI 跑自动化的团队，这三条都得对着改。</p>
+        <ul><li><strong>allow-all 与沙箱绑定</strong>：组织可以要求只在强制沙箱下允许全放开模式，外部工具仍需单独授权。自动跑脚本的流水线必须显式声明沙箱，否则行为会变</li><li><strong>workspaceIndependent: true</strong>：让符合条件的本地 MCP 工具在不同工作区之间更快可用，代价是少了每次重连的隔离，别给高权限工具加这个字段</li><li><strong>/rewind 保留文件改动</strong>：回退对话不再连带撤销文件，回退前自己确认工作区状态；/restart 会保留通过 /limits 设的额度上限</li><li>顺带一提：/lsp list 现在能显示覆盖同名用户配置的项目级语言服务器，排查「为什么补全不对」时省事</li></ul>
+
+        <pre><code class="language-json"># MCP 配置里给本地工具加速：跨工作区复用，跳过每次重连
+{
+  "mcpServers": {
+    "local-tools": {
+      "command": "node",
+      "args": ["./mcp-server.js"],
+      "workspaceIndependent": true
+    }
+  }
+}</code></pre>
+
+        <h2>六、两周推行计划与验收口径</h2>
+        <p>这类功能失败的典型方式不是不好用，而是「开了、报了、没人管」。所以推行计划里必须带撤回条件。</p>
+        <ul><li>第 1 天：选一个依赖密集的试点仓库，只开依赖漏洞扫描，记录基线 credits 用量</li><li>第 3 天：看评论质量——有多少是真实已知漏洞、有多少是误报、有没有和 Dependabot 重复</li><li>第 5 天：写出许可证白名单草案，交给法务或开源办公室过一遍</li><li>第 7 天：开许可证扫描，只对 deny 与 review_required 两类发评论</li><li>第 8 到 10 天：接第一批连接器（Semgrep、Cypress 优先），验证会话里能读到扫描与测试结果</li><li>第 14 天复盘：拦截数、误报率、credits 增量三个数字。误报率超过三成、或 credits 增量超出预算，先缩小范围而不是硬推</li><li>全组织推广前，把「哪些仓库不开」写成名单，比「哪些开」更好维护</li></ul>
+
+
+
+
+        <div class="inline-promo">
+          <p class="label">更正与更新</p>
+          <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
+          <p>本站会核对一手来源后更新内容，不使用无来源转载填充文章。</p>
+          <a class="button button--secondary" href="../editorial.html">查看内容标准</a>
+        </div>
+      </article>
+      <aside class="article-sidebar">
+        <div class="sidebar-card">
+          <p class="label">本页标签</p>
+          <div class="tag-row"><span>GitHub Copilot</span><span>代码评审</span><span>依赖治理</span><span>许可证合规</span><span>MCP</span><span>CI/CD</span></div>
+        </div>
+        <div class="sidebar-card">
+          <p class="label">继续阅读</p>
+          <a href="static-site-low-value-content-audit.html">静态站被判「低价值内容」之后：124 篇文章做一次内容分层的六步</a><a href="drupal-fail2install-kev-emergency-guide.html">Drupal Fail2Install 在野利用应急：install.php 暴露面盘点、升级顺序与 user 1 核查清单</a><a href="optimizely-supply-chain-csp-defense-guide.html">Optimizely 供应链事件复盘：第三方脚本治理、CSP 与令牌轮换的防线清单</a><a href="vercel-workflow-5-8-flags-billing-guide.html">Vercel 11 月末更新实战：Workflow SDK 5.8 升级、Flags 免密钥、Pro 构建计费与 PrivateLink</a>
+        </div>
+        <div class="sidebar-card sidebar-card--accent">
+          <p class="label">作者与方法</p>
+          <h3>了解本站如何选题、核验来源与处理更正。</h3>
+          <a class="button button--dark" href="../about.html">关于作者</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="page-shell footer__inner">
+      <div><strong>学习资源库</strong><p>分享知识 · 提升自己 · 成就未来</p></div>
+      <div>
+        <a href="../editorial.html">内容标准</a><br>
+        <a href="../privacy.html">隐私政策</a><br>
+        <a href="../contact.html">联系</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var button = document.querySelector("[data-menu-button]");
+      var nav = document.querySelector("[data-mobile-nav]");
+      if (!button || !nav) return;
+      button.addEventListener("click", function () {
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        nav.classList.toggle("site-nav--open", !expanded);
+      });
+    });
+  </script>
+  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+</body>
+</html>

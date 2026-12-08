@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>服务器解压用户上传的压缩包：六道边界把不可信文件关在外面 | 学习资源库</title>
+  <meta name="description" content="上传功能里最危险的一步往往不是接收文件，而是解压：文件一解开，别人的目录结构、文件名、符号链接和体积就进入了你的文件系统。12 月 7 日公开的 7-Zip / p7zip 六个内存安全漏洞也说明，光靠把解析器升级到最新并不能兜住所有情况。这篇给一套可落地的六道边界：格式白名单、体积配额、路径约束、权限隔离、超时控制、产物处理。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://hello1yjx.github.io/articles/server-unzip-untrusted-archive-boundaries.html">
+  <link rel="icon" type="image/png" href="../assets/images/brand-book-line.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"服务器解压用户上传的压缩包：六道边界把不可信文件关在外面","description":"上传功能里最危险的一步往往不是接收文件，而是解压：文件一解开，别人的目录结构、文件名、符号链接和体积就进入了你的文件系统。12 月 7 日公开的 7-Zip / p7zip 六个内存安全漏洞也说明，光靠把解析器升级到最新并不能兜住所有情况。这篇给一套可落地的六道边界：格式白名单、体积配额、路径约束、权限隔离、超时控制、产物处理。","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Person","name":"Avery Lin","url":"https://hello1yjx.github.io/about.html"},"publisher":{"@type":"Organization","name":"学习资源库","url":"https://hello1yjx.github.io/"},"mainEntityOfPage":"https://hello1yjx.github.io/articles/server-unzip-untrusted-archive-boundaries.html","inLanguage":"zh-CN"}</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6621999105936318" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell site-header__inner">
+      <a class="brand" href="../index.html" aria-label="返回首页">
+        <span class="brand-mark" aria-hidden="true"><img src="../assets/images/brand-book-line.png" alt="" width="36" height="33"></span>
+        <span class="brand-copy"><strong>学习资源库</strong><span>分享知识 · 提升自己 · 成就未来</span></span>
+      </a>
+      <button class="menu-button" data-menu-button aria-expanded="false" aria-label="切换导航菜单">☰</button>
+      <nav class="site-nav" data-mobile-nav>
+        <a href="../index.html">首页</a>
+        <a class="is-active" href="../posts.html" aria-current="page">教程</a>
+        <a href="../resources.html">资源下载</a>
+        <a href="../hotspots.html">技术资讯</a>
+        <a href="../projects.html">开源项目</a>
+        <a href="../vulns.html">漏洞分析</a>
+        <a href="../kaogong.html">考公专区</a>
+        <a href="../about.html">关于我们</a>
+      </nav>
+      <form class="header-search" action="../posts.html" method="get">
+        <input type="search" name="q" placeholder="搜索教程与资源">
+        <button type="submit" aria-label="搜索">/</button>
+      </form>
+      <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="" width="24" height="24">
+      </a>
+      <a class="header-cta" href="../posts.html">开始学习</a>
+    </div>
+  </header>
+
+  <main class="page-shell section article-page">
+    <header class="detail-hero">
+      <span class="pill">建站安全</span>
+      <h1>服务器解压用户上传的压缩包：六道边界把不可信文件关在外面</h1>
+      <div class="detail-hero__meta">
+        <time datetime="2026-12-08">2026年12月8日</time>
+        <span>12 分钟</span>
+        <span>作者：Avery Lin</span>
+      </div>
+      <p>上传功能里最危险的一步往往不是接收文件，而是解压：文件一解开，别人的目录结构、文件名、符号链接和体积就进入了你的文件系统。12 月 7 日公开的 7-Zip / p7zip 六个内存安全漏洞也说明，光靠把解析器升级到最新并不能兜住所有情况。这篇给一套可落地的六道边界：格式白名单、体积配额、路径约束、权限隔离、超时控制、产物处理。</p>
+    </header>
+    <div class="article-layout">
+      <article class="article-body">
+        <div class="inline-promo">
+          <p class="label">来源与增量价值</p>
+          <h3>本文基于官方资料整理，并补充适用场景、限制条件和实践检查步骤。</h3>
+          <p>首要来源：<a href="https://www.7-zip.org/" target="_blank" rel="noreferrer">7-Zip 官方站点</a>。事实以原始来源为准，本站建议需结合自己的环境验证。</p>
+        </div>
+
+    <p>「支持上传 zip 批量导入」是很多后台功能里最省事的设计，也是最容易被忽略的一段代码。接收文件只是把字节落到磁盘，解压才是让外部数据第一次真正参与你的文件系统操作：它会创建目录、写入文件、还原权限位、有时还会还原符号链接。</p><p>常见的四类问题几乎都出在这一步：路径穿越（压缩包里带 ../ 或绝对路径）、解压炸弹（几 KB 压出几十 GB）、符号链接逃逸（解出的链接指向 /etc）、以及解析器本身的漏洞。前三个是设计问题，靠代码能彻底解决；第四个是概率问题，只能靠边界把影响面压小。</p><p>12 月 7 日公开的 7-Zip / p7zip 六个内存安全问题正好是个提醒：即使你用的是最新版本，解析不可信文件这件事本身也该被当成高风险操作来隔离。下面六道边界按「先拦住、再限制、最后兜底」的顺序给，能直接照着改。</p>
+    <h2>这篇内容适合谁</h2>
+    <ul><li>实现文件上传、批量导入、数据迁移功能的后端开发</li><li>负责容器与 systemd 单元配置的运维</li><li>评审上传相关代码的安全工程师</li></ul>
+    <h2>实践与验证步骤</h2>
+    <ul><li>列出系统里所有会解压外部文件的位置，标出是否在 Web 请求链路上</li><li>给解压调用加 -t 强制格式，并在入口按扩展名与签名双校验</li><li>解压前先列目录，算出条目数与解压后总大小，超过阈值直接拒绝</li><li>解压后逐项校验真实路径仍在目标目录内，拒绝符号链接与硬链接</li><li>用独立低权限用户或容器执行，配只读根文件系统与磁盘配额</li><li>设置超时与并发上限，把解压放进队列而不是同步请求</li><li>产物做类型嗅探与病毒扫描，落到不可执行的目录并设过期清理</li><li>把以上检查写成上线清单，纳入代码评审的固定项</li></ul>
+    <h2>官方资料入口</h2>
+
+    <ul>
+
+            <li>
+              <a href="https://www.7-zip.org/" target="_blank" rel="noreferrer">7-Zip 官方站点</a>
+              <span>：命令行语法、-t 格式开关与各平台版本</span>
+            </li>
+
+            <li>
+              <a href="https://seclists.org/oss-sec/2026/q4/1022" target="_blank" rel="noreferrer">oss-security：p7zip 与旧版 7-Zip 六个内存安全问题</a>
+              <span>：2026-12-07 公开，说明解析器本身也会成为攻击面</span>
+            </li>
+
+            <li>
+              <a href="https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html" target="_blank" rel="noreferrer">OWASP 文件上传防护速查表</a>
+              <span>：上传链路的通用检查项，含存储位置与文件名处理</span>
+            </li>
+
+            <li>
+              <a href="https://security.snyk.io/research/zip-slip-vulnerability" target="_blank" rel="noreferrer">Snyk：Zip Slip 路径穿越研究</a>
+              <span>：跨语言、跨库的路径穿越成因与修复方式</span>
+            </li>
+
+            <li>
+              <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html" target="_blank" rel="noreferrer">systemd 资源控制文档</a>
+              <span>：用 MemoryMax、TasksMax 等限制解压进程的资源</span>
+            </li>
+
+    </ul>
+
+    <h2>重点判断与使用建议</h2>
+    <ul><li>顺序不能颠倒：先在入口拒绝不该收的格式与超限包，再做路径校验，最后才谈权限隔离</li><li>解压前的 7z l 列目录比解压后再检查便宜得多，也更容易在超限时干净地拒绝</li><li>7z 默认按文件签名识别格式，加 -t 才是「只接受我预期的格式」；上传端的 Content-Type 完全不可信</li><li>解压进程要跑在低权限用户下，且目标目录不能是 Web 可执行目录，否则一个还原出来的 .php 就是后门</li><li>解析器漏洞（如本轮 p7zip 的六条）无法靠代码规避，只能靠隔离 + 不在不可信输入上跑旧版本这两条</li></ul>
+
+        <h2>一、先想清楚：解压这一步动了什么</h2>
+        <p>把解压当成一次「外部数据写本地文件系统」的操作，防护点就很清楚了。它至少涉及四件事：解析字节（可能触发解析器漏洞）、决定路径（可能写到目录之外）、决定大小（可能写满磁盘）、决定权限位与链接（可能造出可执行文件或跳板）。</p>
+        <ul><li>请求链路里同步解压，等于让外部输入直接占用 Web 进程的内存与 CPU，超时与并发必须先设</li><li>解压出来的文件名来自压缩包，等于让外部数据参与路径拼接，路径校验必须在写入前做</li><li>解压后的总大小与条目数在解压前就能读到，配额检查应该前置而不是等磁盘满</li><li>解压出来的权限位可能带可执行标志，落盘目录必须不可执行，且不要保留原始权限位</li></ul>
+
+
+
+        <h2>二、第一道：格式白名单，别让签名猜格式</h2>
+        <p>7z 对未知扩展名的文件会按签名逐个尝试解析器，这既方便也危险——你本来只想收 zip，用户传个磁盘映像进来，解析器照样会去读。强制格式是成本最低的一道闸。</p>
+        <ul><li>入口做双校验：扩展名在上传时就限制，解压时再用 -t 指定格式，两者不一致直接拒</li><li>不要相信 Content-Type，也不要用「能打开就算合法」的判断</li><li>业务只需要 zip 就别留 tar、7z、rar 的入口；格式越少，解析器暴露面越小</li><li>拒绝嵌套压缩包（包里有包），这类结构在实际业务里几乎没有正当需求，却是绕开配额的常见手法</li></ul>
+
+        <pre><code class="language-bash"># 只接受 zip，其他格式直接失败；-y 覆盖确认，-- 之后是输入文件
+7z x -tzip -y -o/data/import/20261208-001 -- /data/upload/pkg.bin
+
+# 先列目录不落盘，用于配额与结构检查
+7z l -slt -tzip /data/upload/pkg.bin | head -40</code></pre>
+
+        <h2>三、第二道：体积、条目数与压缩比配额</h2>
+        <p>解压炸弹不依靠漏洞，只需要一个合法的压缩包。几 KB 的文件解出几十 GB，磁盘满之后整台机器上的服务一起挂。对策是在解压前把三个数字算出来。</p>
+        <ul><li>三个阈值都要设：只看总大小会漏掉「很多小文件」这种耗尽 inode 的玩法</li><li>压缩比阈值定在 100 左右比较稳，正常业务包很少超过 20</li><li>列目录本身也要设超时，异常结构的包会让 7z l 卡住</li><li>配额拒绝要给用户明确原因，别让重试变成压测</li></ul>
+
+        <pre><code class="language-python">import os, re, subprocess
+
+LIMIT_BYTES = 512 * 1024 * 1024   # 解压后总大小上限
+LIMIT_FILES = 2000                # 条目数上限
+LIMIT_RATIO = 100                 # 压缩比上限
+
+def inspect(path, archive_type='zip'):
+    out = subprocess.run(['7z', 'l', '-slt', f'-t{archive_type}', path],
+                         capture_output=True, text=True, timeout=30).stdout
+    sizes = [int(m) for m in re.findall(r'^Size = (\d+)$', out, re.M)]
+    files = len(re.findall(r'^Path = ', out, re.M))
+    total = sum(sizes)
+    packed = max(1, os.path.getsize(path))
+    if total &gt; LIMIT_BYTES or files &gt; LIMIT_FILES or total / packed &gt; LIMIT_RATIO:
+        raise ValueError('archive exceeds quota')
+    return total, files</code></pre>
+
+        <h2>四、第三道：路径与符号链接（Zip Slip）</h2>
+        <p>压缩包里的路径由打包者决定，可以是 ../../etc/cron.d/x，也可以是绝对路径。所有解压库都出过这个问题，7z 会做一部分清洗，但不要依赖它——自己校验一遍最省事。</p>
+        <ul><li>校验用 resolve() 之后的真实路径，不要对原始字符串做前缀比较</li><li>符号链接必须单独判：它本身路径合法，指向的目标可能在目录之外</li><li>解压到「本次任务专属的空目录」，不要和已有数据混放，避免覆盖同名文件</li><li>文件名里的换行、控制字符、超长路径要一并清洗，落盘前统一重命名更省心</li></ul>
+
+        <pre><code class="language-python">from pathlib import Path
+
+BASE = Path('/data/import/20261208-001').resolve()
+
+def assert_inside(target: Path):
+    real = target.resolve()
+    if not str(real).startswith(str(BASE) + '/'):
+        raise ValueError(f'path escapes base: {target}')
+    return real
+
+# 解压后逐个校验：普通文件才放行，符号链接与硬链接直接删掉
+for item in BASE.rglob('*'):
+    if item.is_symlink():
+        item.unlink()
+        continue
+    assert_inside(item)</code></pre>
+
+        <h2>五、第四道：权限与隔离</h2>
+        <p>前三道解决的是「别写错地方、别写太多」，这一道解决「万一还是被绕过了怎么办」。原则很简单：解压进程不该有能力影响解压目录以外的任何东西。</p>
+        <ul><li>落盘目录不要放在 Web 根目录下，也不要给它执行权限（挂载时加 noexec 更彻底）</li><li>用 nobody 或专用账号，别用 www-data：Web 进程能读的东西，解压进程不一定要能读</li><li>容器方案同理：只读根文件系统，只挂一个可写卷，禁掉网络</li><li>解压出来的文件不要保留原始权限位，统一 0644、目录 0755</li></ul>
+
+        <pre><code class="language-bash"># 用临时用户 + 资源上限跑一次解压，跑完即回收
+systemd-run --uid=nobody --gid=nogroup \
+  --property=PrivateTmp=yes \
+  --property=ProtectSystem=strict \
+  --property=ReadWritePaths=/data/import \
+  --property=MemoryMax=1G \
+  --property=TasksMax=64 \
+  --property=RuntimeMaxSec=120 \
+  7z x -tzip -y -o/data/import/20261208-001 -- /data/upload/pkg.bin</code></pre>
+
+        <h2>六、第五道：超时、并发与队列</h2>
+        <p>解压是 CPU 与 IO 密集型操作，放在同步请求里就是给自己埋一颗雷：一个人传个大包，所有请求一起变慢。</p>
+        <ul><li>请求里只做落盘与排队，解压交给后台 worker，前端用任务 ID 查进度</li><li>单机并发解压数设上限（例如 CPU 核数的一半），排队超长时直接提示稍后重试</li><li>每次解压设硬超时，超时连同子进程一起杀掉，不要只 kill 父进程</li><li>给任务目录加生命周期：成功保留 24 小时，失败立即清理，避免磁盘被历史任务吃掉</li><li>监控三个指标：解压耗时 p95、失败率、单日解压总字节，异常增长通常意味着有人在刷</li></ul>
+
+
+
+        <h2>七、第六道：产物处理与清理</h2>
+        <p>文件解出来了不等于可以用了。产物本身还要过一遍检查，否则前面五道边界只是把风险从「系统层」挪到了「应用层」。</p>
+        <ul><li>对每个产物做真实类型嗅探（读文件头，不看扩展名），与期望类型不符的一律拒收</li><li>对可执行文件、脚本、宏文档做扫描或直接拒收，业务不需要就别放行</li><li>记录产物的 SHA-256 与来源任务，出问题时能追到是哪一次导入</li><li>导入数据库前先做一次结构校验（列数、编码、必填字段），别让脏数据绕过文件层防护进到库里</li><li>清理要可重入：任务失败、进程被杀、机器重启三种情况都要能清干净</li></ul>
+
+
+
+        <h2>八、写成一张上线检查表</h2>
+        <p>以上六道边界按这个顺序落到代码里，基本可以覆盖绝大多数上传解压场景。评审时逐条对照即可。</p>
+        <ul><li>解压调用是否显式指定 -t 格式，入口是否做了扩展名与格式双校验</li><li>是否在解压前算出条目数与总大小并做三档配额检查</li><li>是否解压到本次任务专属空目录，且落盘目录不可执行</li><li>是否对每个产物做真实路径校验，并删除符号链接与硬链接</li><li>是否用低权限账号或容器执行，是否设了内存、进程数、运行时长上限</li><li>是否异步执行、设了并发上限与任务目录生命周期</li><li>是否对产物做了类型嗅探与哈希留痕</li><li>所用 7z / p7zip 版本是否已排除本轮公开的受影响版本（p7zip 16.02、p7zip-project ≤ 17.06）</li></ul>
+
+
+
+
+        <div class="inline-promo">
+          <p class="label">更正与更新</p>
+          <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
+          <p>本站会核对一手来源后更新内容，不使用无来源转载填充文章。</p>
+          <a class="button button--secondary" href="../editorial.html">查看内容标准</a>
+        </div>
+      </article>
+      <aside class="article-sidebar">
+        <div class="sidebar-card">
+          <p class="label">本页标签</p>
+          <div class="tag-row"><span>文件上传</span><span>Zip Slip</span><span>解压炸弹</span><span>7-Zip</span><span>最小权限</span><span>后端安全</span></div>
+        </div>
+        <div class="sidebar-card">
+          <p class="label">继续阅读</p>
+          <a href="static-site-low-value-content-audit.html">静态站被判「低价值内容」之后：124 篇文章做一次内容分层的六步</a><a href="drupal-fail2install-kev-emergency-guide.html">Drupal Fail2Install 在野利用应急：install.php 暴露面盘点、升级顺序与 user 1 核查清单</a><a href="optimizely-supply-chain-csp-defense-guide.html">Optimizely 供应链事件复盘：第三方脚本治理、CSP 与令牌轮换的防线清单</a><a href="vercel-workflow-5-8-flags-billing-guide.html">Vercel 11 月末更新实战：Workflow SDK 5.8 升级、Flags 免密钥、Pro 构建计费与 PrivateLink</a>
+        </div>
+        <div class="sidebar-card sidebar-card--accent">
+          <p class="label">作者与方法</p>
+          <h3>了解本站如何选题、核验来源与处理更正。</h3>
+          <a class="button button--dark" href="../about.html">关于作者</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="page-shell footer__inner">
+      <div><strong>学习资源库</strong><p>分享知识 · 提升自己 · 成就未来</p></div>
+      <div>
+        <a href="../editorial.html">内容标准</a><br>
+        <a href="../privacy.html">隐私政策</a><br>
+        <a href="../contact.html">联系</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var button = document.querySelector("[data-menu-button]");
+      var nav = document.querySelector("[data-mobile-nav]");
+      if (!button || !nav) return;
+      button.addEventListener("click", function () {
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        nav.classList.toggle("site-nav--open", !expanded);
+      });
+    });
+  </script>
+  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+</body>
+</html>

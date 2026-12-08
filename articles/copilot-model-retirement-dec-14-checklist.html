@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12 月 14 日六个模型退役：把 Copilot 里的模型依赖清一遍 | 学习资源库</title>
+  <meta name="description" content="Copilot 的模型清单在两个月里连动两次：11 月 16 日已经退役 Claude Opus 4.8、Claude Opus 5 与 GPT-5.6 Terra，12 月 14 日还有一批要下线——Claude Fable 5、Claude Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6、Kimi K3。这两天真正会出问题的不是聊天窗口，而是把模型名写死在脚本、agent 配置、IDE 设置和评测基线里的地方。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://hello1yjx.github.io/articles/copilot-model-retirement-dec-14-checklist.html">
+  <link rel="icon" type="image/png" href="../assets/images/brand-book-line.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"12 月 14 日六个模型退役：把 Copilot 里的模型依赖清一遍","description":"Copilot 的模型清单在两个月里连动两次：11 月 16 日已经退役 Claude Opus 4.8、Claude Opus 5 与 GPT-5.6 Terra，12 月 14 日还有一批要下线——Claude Fable 5、Claude Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6、Kimi K3。这两天真正会出问题的不是聊天窗口，而是把模型名写死在脚本、agent 配置、IDE 设置和评测基线里的地方。","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Person","name":"Avery Lin","url":"https://hello1yjx.github.io/about.html"},"publisher":{"@type":"Organization","name":"学习资源库","url":"https://hello1yjx.github.io/"},"mainEntityOfPage":"https://hello1yjx.github.io/articles/copilot-model-retirement-dec-14-checklist.html","inLanguage":"zh-CN"}</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6621999105936318" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/styles.css?v=20261208-content-update">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell site-header__inner">
+      <a class="brand" href="../index.html" aria-label="返回首页">
+        <span class="brand-mark" aria-hidden="true"><img src="../assets/images/brand-book-line.png" alt="" width="36" height="33"></span>
+        <span class="brand-copy"><strong>学习资源库</strong><span>分享知识 · 提升自己 · 成就未来</span></span>
+      </a>
+      <button class="menu-button" data-menu-button aria-expanded="false" aria-label="切换导航菜单">☰</button>
+      <nav class="site-nav" data-mobile-nav>
+        <a href="../index.html">首页</a>
+        <a class="is-active" href="../posts.html" aria-current="page">教程</a>
+        <a href="../resources.html">资源下载</a>
+        <a href="../hotspots.html">技术资讯</a>
+        <a href="../projects.html">开源项目</a>
+        <a href="../vulns.html">漏洞分析</a>
+        <a href="../kaogong.html">考公专区</a>
+        <a href="../about.html">关于我们</a>
+      </nav>
+      <form class="header-search" action="../posts.html" method="get">
+        <input type="search" name="q" placeholder="搜索教程与资源">
+        <button type="submit" aria-label="搜索">/</button>
+      </form>
+      <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="" width="24" height="24">
+      </a>
+      <a class="header-cta" href="../posts.html">开始学习</a>
+    </div>
+  </header>
+
+  <main class="page-shell section article-page">
+    <header class="detail-hero">
+      <span class="pill">AI 工具</span>
+      <h1>12 月 14 日六个模型退役：把 Copilot 里的模型依赖清一遍</h1>
+      <div class="detail-hero__meta">
+        <time datetime="2026-12-08">2026年12月8日</time>
+        <span>10 分钟</span>
+        <span>作者：Avery Lin</span>
+      </div>
+      <p>Copilot 的模型清单在两个月里连动两次：11 月 16 日已经退役 Claude Opus 4.8、Claude Opus 5 与 GPT-5.6 Terra，12 月 14 日还有一批要下线——Claude Fable 5、Claude Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6、Kimi K3。这两天真正会出问题的不是聊天窗口，而是把模型名写死在脚本、agent 配置、IDE 设置和评测基线里的地方。</p>
+    </header>
+    <div class="article-layout">
+      <article class="article-body">
+        <div class="inline-promo">
+          <p class="label">来源与增量价值</p>
+          <h3>本文基于官方资料整理，并补充适用场景、限制条件和实践检查步骤。</h3>
+          <p>首要来源：<a href="https://github.blog/changelog/label/copilot/" target="_blank" rel="noreferrer">GitHub Changelog · Copilot 分类</a>。事实以原始来源为准，本站建议需结合自己的环境验证。</p>
+        </div>
+
+    <p>模型退役本身不稀奇，麻烦在于 Copilot 的模型名已经渗进了很多不该出现的地方：CI 里跑批处理的命令行参数、自定义 agent 的配置文件、团队共享的 IDE 设置、还有那份上季度做出来的效果对比表。名单一变，这些地方不是报错，就是悄悄换了模型继续跑——后者更危险。</p><p>这次的名单分成两批。11 月 16 日已经退役的是 Claude Opus 4.8、Claude Opus 5、GPT-5.6 Terra；12 月 14 日要退役的是 Claude Fable 5、Claude Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6 与 Kimi K3。官方在弃用通知里给了建议替代，Business 与 Enterprise 在默认模型启用策略下会自动启用替代模型。</p><p>自动替代听起来省事，实际上把「换了模型」这件事藏了起来：功能不会坏，但输出风格、上下文长度、费用结构都可能变。这篇给一套两天内能做完的清理方法，重点是让模型选择变成可观测的配置，而不是散落在各处的字符串。</p>
+    <h2>这篇内容适合谁</h2>
+    <ul><li>在团队里维护 Copilot 配置与 CI 自动化的工程师</li><li>把模型名写进脚本或内部工具的个人开发者</li><li>负责 AI 工具预算与选型的技术负责人</li></ul>
+    <h2>实践与验证步骤</h2>
+    <ul><li>拉出 11/16 与 12/14 两批退役名单，标注自己在用的</li><li>在代码、配置、CI、IDE 设置里全量搜索模型名</li><li>把所有硬编码改成「首选 + 回退链」或能力标签</li><li>为回退链里的每个模型确认上下文长度与工具调用支持</li><li>换模型后重跑提示词回归、代码通过率、成本三类基线</li><li>检查组织的默认模型启用策略，明确谁有权改</li><li>在团队内公布新的模型约定与查阅位置</li><li>把下次退役检查加入月度例会议程</li></ul>
+    <h2>官方资料入口</h2>
+
+    <ul>
+
+            <li>
+              <a href="https://github.blog/changelog/label/copilot/" target="_blank" rel="noreferrer">GitHub Changelog · Copilot 分类</a>
+              <span>：模型弃用与替换通知集中在此，条目按日期排列</span>
+            </li>
+
+            <li>
+              <a href="https://docs.github.com/en/copilot" target="_blank" rel="noreferrer">GitHub Docs · Copilot</a>
+              <span>：各计划可用模型、默认模型启用策略与管理员开关</span>
+            </li>
+
+            <li>
+              <a href="https://github.blog/changelog/2026-11-30-claude-opus-4-8-fast-deprecated-on-november-30-2026/" target="_blank" rel="noreferrer">GitHub Changelog · Claude Opus 4.8 (fast) 弃用（11-30）</a>
+              <span>：11 月 30 日单模型下线的原文，含替代说明</span>
+            </li>
+
+            <li>
+              <a href="https://github.blog/changelog/2026-11-30-automation-and-more-in-github-copilot-for-jetbrains/" target="_blank" rel="noreferrer">GitHub Changelog · Copilot for JetBrains（11-30）</a>
+              <span>：自定义 agent 如何按首选列表自动选模型，以及 thinking effort 设置</span>
+            </li>
+
+            <li>
+              <a href="https://releases.sh/github" target="_blank" rel="noreferrer">GitHub 发布说明聚合（第三方整理）</a>
+              <span>：两批退役名单与新进选择器的模型汇总，核对时以官方公告为准</span>
+            </li>
+
+    </ul>
+
+    <h2>重点判断与使用建议</h2>
+    <ul><li>11 月 16 日已退役：Claude Opus 4.8、Claude Opus 5、GPT-5.6 Terra；12 月 14 日将退役：Claude Fable 5、Claude Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6、Kimi K3</li><li>Business 与 Enterprise 在默认模型启用策略下会自动启用替代模型，被弃用的模型不需要手动移除——但这意味着团队可能在不知情的情况下换了模型</li><li>11 月 30 日还有一次单模型下线：Claude Opus 4.8 (fast)，原因是 Anthropic 结束该模型访问；这类「供应商侧下线」不会提前很久通知</li><li>JetBrains 侧的自定义 agent 会自动使用首选列表里第一个可用模型，这是天然的容错设计，值得在别处照抄</li><li>把模型名当参数传进 CI 的做法风险最高：名单更新后任务仍然「成功」，只是质量基线已经漂移</li></ul>
+
+        <h2>一、两批名单，先分清哪个已经过期</h2>
+        <p>很多人看到「12 月 14 日退役」才动手，其实 11 月 16 日那批已经生效了。先确认自己踩的是哪一批。</p>
+        <ul><li><strong>已生效（11 月 16 日）</strong>：Claude Opus 4.8、Claude Opus 5、GPT-5.6 Terra。如果脚本里写着这三个名字，现在应该已经在报错或静默降级</li><li><strong>即将生效（12 月 14 日）</strong>：Claude Fable 5、Claude Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6、Kimi K3</li><li><strong>单独下线（11 月 30 日）</strong>：Claude Opus 4.8 (fast)，随 Anthropic 结束访问一起下线，替代为「最新的 Opus」</li><li>新进选择器的一批模型（含 MAI Code 2、MAI Code 2 Flash 与新版 Gemini）由第三方汇总整理，接入前建议在组织设置里核对实际可用性</li></ul>
+
+
+
+        <h2>二、模型名通常被写死在哪四个地方</h2>
+        <p>第一个地方最好找，后三个才是漏网的重灾区。按这个顺序查，一次能清掉八成。</p>
+        <ul><li><strong>脚本与流水线</strong>：CI 里的命令行参数、批处理脚本、内部小工具。改起来最容易，影响面也最大</li><li><strong>自定义 agent 配置</strong>：agent 定义里的模型字段、首选列表、thinking effort 设置；JetBrains 侧已支持配置 Microsoft Foundry 与 Azure OpenAI 的模型</li><li><strong>IDE 与客户端设置</strong>：团队共享的 settings 文件、插件配置、聊天预设。这类文件常被提交进仓库，等于把模型名固化进代码库</li><li><strong>文档与评测基线</strong>：上季度的对比报告、提示词库里记录的「在某某模型上效果最好」。这些不改不会报错，但会持续误导决策</li></ul>
+
+
+
+        <h2>三、用一条命令把存量挖出来</h2>
+        <p>在仓库根目录跑一遍，把可能的模型名一次性列出来。名字不全也没关系，关键是建立「搜得到」的习惯。</p>
+        <ul><li>搜索结果分两类处理：配置类立刻改，文档类加注「已于某日退役」并指向新基线</li><li>私有仓库之外别忘了团队共享的 dotfiles 与 IDE 模板仓库</li><li>如果模型名出现在数据库或环境变量里，改完记得同步更新部署配置</li></ul>
+
+        <pre><code class="language-bash"># 在仓库里搜退役模型名与常见的模型配置字段
+grep -rniE 'opus[- ]?4\.8|opus[- ]?5|gpt-5\.6|fable[- ]?5|haiku[- ]?4\.5|gemini[- ]?3\.8|gemini[- ]?4[- ]?argon|grok[- ]?4\.6|kimi[- ]?k3' \
+  --include='*.json' --include='*.yml' --include='*.yaml' \
+  --include='*.toml' --include='*.sh' --include='*.md' .
+
+# 顺带看一眼模型字段都在哪些文件里出现
+grep -rniE '"(model|modelId|modelName)"\s*:' --include='*.json' --include='*.yml' . | head -30</code></pre>
+
+        <h2>四、把硬编码换成「首选 + 回退链」</h2>
+        <p>这次清理的目标不是换一批新名字，而是让下次退役时不用再改代码。做法是声明能力需求与候选顺序，让程序自己挑第一个可用的。</p>
+        <ul><li>用「用途 + 档位」描述需求（如 code-review / balanced），比写模型 ID 稳</li><li>回退链要满足硬条件：上下文长度、工具调用、结构化输出支持，任一不满足就不能进链</li><li>必须记录「本次实际用了哪个模型」，否则质量变化无法归因</li><li>首选模型不可用时自动降级，但要在日志里显式标注，别让降级变成静默的常态</li></ul>
+
+        <pre><code class="language-yaml"># model-policy.yml —— 声明意图，而不是钉死模型
+purpose: code-review
+tier: balanced
+thinking: medium
+candidates:
+  - gemini-4-neon
+  - gpt-5.6-successor
+  - claude-sonnet-latest
+guard:
+  max_context_tokens: 200000
+  require_tool_calling: true
+  fallback_on_error: true
+  log_chosen_model: true</code></pre>
+
+        <h2>五、换完模型后要重跑的三类基线</h2>
+        <p>自动替代最容易掩盖的问题就是「看起来还能用」。三类基线跑完，才有资格说这次切换是安全的。</p>
+        <ul><li><strong>提示词回归</strong>：把团队里最常用的 20 到 30 条提示词固定成测试集，比对输出结构与关键字段，而不是比文字相似度</li><li><strong>任务通过率</strong>：代码评审建议的采纳率、单测一次通过率、agent 完成任务的比例。这三个数字最能反映「换模型之后是否变笨」</li><li><strong>成本与延迟</strong>：同样的工作量下 token 消耗、评审耗时、并发上限。费用结构变了往往比效果变化更早被财务发现</li><li>基线要存进仓库，标上日期与模型组合，下次再换时直接对比，不用重新搭</li></ul>
+
+
+
+        <h2>六、企业侧的开关：默认启用策略</h2>
+        <p>组织管理员这里有两个容易混淆的概念，值得在内部文档里写清楚。</p>
+        <ul><li><strong>默认模型启用</strong>：新模型上线后按策略自动对成员开放。好处是替代模型无缝可用，坏处是成员可能没意识到模型换了</li><li><strong>显式禁用</strong>：管理员可以关掉全局默认、或单独禁用某个模型。禁用的模型不需要手动移除，退役时会自然消失</li><li>建议做法：默认启用保持开，但把「本月生效的模型变更」写进月度公告，让效果变化有解释</li><li>成员侧的自定义 agent 走首选列表，管理员改策略后行为会跟着变，测试环境要先跑一遍</li></ul>
+
+
+
+        <h2>七、两天内可以做完的时间表</h2>
+        <p>这类治理不需要立项，两个半天足够，关键是别等到 12 月 14 日当天才发现流水线红了。</p>
+        <ul><li>第一天上午：跑搜索，产出「模型名出现位置」清单，标出属于配置还是文档</li><li>第一天下午：改配置，统一换成首选 + 回退链，加日志字段记录实际使用的模型</li><li>第二天上午：跑三类基线，记录数字并与上一版对比</li><li>第二天下午：更新团队文档与内部公告，把退役检查写进月度例会议程</li><li>留一个提醒：下次名单变化通常不会给很久的窗口，11 月 30 日那次单模型下线距生效只有几周</li></ul>
+
+
+
+
+        <div class="inline-promo">
+          <p class="label">更正与更新</p>
+          <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
+          <p>本站会核对一手来源后更新内容，不使用无来源转载填充文章。</p>
+          <a class="button button--secondary" href="../editorial.html">查看内容标准</a>
+        </div>
+      </article>
+      <aside class="article-sidebar">
+        <div class="sidebar-card">
+          <p class="label">本页标签</p>
+          <div class="tag-row"><span>GitHub Copilot</span><span>模型弃用</span><span>配置治理</span><span>AI 编程</span><span>成本控制</span><span>评测基线</span></div>
+        </div>
+        <div class="sidebar-card">
+          <p class="label">继续阅读</p>
+          <a href="static-site-low-value-content-audit.html">静态站被判「低价值内容」之后：124 篇文章做一次内容分层的六步</a><a href="drupal-fail2install-kev-emergency-guide.html">Drupal Fail2Install 在野利用应急：install.php 暴露面盘点、升级顺序与 user 1 核查清单</a><a href="optimizely-supply-chain-csp-defense-guide.html">Optimizely 供应链事件复盘：第三方脚本治理、CSP 与令牌轮换的防线清单</a><a href="vercel-workflow-5-8-flags-billing-guide.html">Vercel 11 月末更新实战：Workflow SDK 5.8 升级、Flags 免密钥、Pro 构建计费与 PrivateLink</a>
+        </div>
+        <div class="sidebar-card sidebar-card--accent">
+          <p class="label">作者与方法</p>
+          <h3>了解本站如何选题、核验来源与处理更正。</h3>
+          <a class="button button--dark" href="../about.html">关于作者</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="page-shell footer__inner">
+      <div><strong>学习资源库</strong><p>分享知识 · 提升自己 · 成就未来</p></div>
+      <div>
+        <a href="../editorial.html">内容标准</a><br>
+        <a href="../privacy.html">隐私政策</a><br>
+        <a href="../contact.html">联系</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var button = document.querySelector("[data-menu-button]");
+      var nav = document.querySelector("[data-mobile-nav]");
+      if (!button || !nav) return;
+      button.addEventListener("click", function () {
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        nav.classList.toggle("site-nav--open", !expanded);
+      });
+    });
+  </script>
+  <script src="../assets/widgets.js?v=20261208-content-update" defer></script>
+</body>
+</html>

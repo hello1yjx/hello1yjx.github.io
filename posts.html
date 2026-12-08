@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="assets/styles.css?v=20261201-data-split">
+  <link rel="stylesheet" href="assets/styles.css?v=20261208-content-update">
 </head>
 <body>
   <header class="site-header">
@@ -71,6 +71,108 @@
       <div class="content-grid" data-post-list>
         <!-- STATIC_POSTS_START -->
 <article class="article-card reveal">
+      <a class="article-card__media article-card__media--github" href="articles/7zip-p7zip-six-cve-response.html">
+        <span class="article-card__badge">推荐</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="安全 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>安全</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>安全</span>
+          <span>13 分钟</span>
+          <time datetime="2026-12-08">2026年12月8日</time>
+        </div>
+        <h3><a href="articles/7zip-p7zip-six-cve-response.html">7-Zip 与 p7zip 六个内存安全漏洞：影响范围、发行版对照与一周处置顺序</a></h3>
+        <p>12 月 7 日，一份 oss-security 报告把 7-Zip 多年「静默修复」的六处内存安全问题公开出来，VulnCheck 为每处分了 CVE。官方 7-Zip 当前版本不受影响，风险集中在 p7zip 16.02 与 p7zip-project 17.x 这两条早已没人跟进的支线上，而 Ubuntu 18.04 到 22.04 的 p7zip-full 正好就是 16.02。这篇按「这批是什么、我在不在里面、一周内怎么处置、长期怎么防」四段讲清，不涉及利用细节。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
+      <a class="article-card__media article-card__media--github" href="articles/server-unzip-untrusted-archive-boundaries.html">
+        <span class="article-card__badge">建站安全</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="建站安全 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>建站安全</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>建站安全</span>
+          <span>12 分钟</span>
+          <time datetime="2026-12-08">2026年12月8日</time>
+        </div>
+        <h3><a href="articles/server-unzip-untrusted-archive-boundaries.html">服务器解压用户上传的压缩包：六道边界把不可信文件关在外面</a></h3>
+        <p>上传功能里最危险的一步往往不是接收文件，而是解压：文件一解开，别人的目录结构、文件名、符号链接和体积就进入了你的文件系统。12 月 7 日公开的 7-Zip / p7zip 六个内存安全漏洞也说明，光靠把解析器升级到最新并不能兜住所有情况。这篇给一套可落地的六道边界：格式白名单、体积配额、路径约束、权限隔离、超时控制、产物处理。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
+      <a class="article-card__media article-card__media--ai" href="articles/copilot-review-dependency-license-scans.html">
+        <span class="article-card__badge">推荐</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="AI 编程 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>AI 编程</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>AI 编程</span>
+          <span>11 分钟</span>
+          <time datetime="2026-12-08">2026年12月8日</time>
+        </div>
+        <h3><a href="articles/copilot-review-dependency-license-scans.html">Copilot 代码评审开始查依赖漏洞与许可证：12 月三项变更的落地顺序</a></h3>
+        <p>12 月 3 日，Copilot 代码评审新增两个可选扫描：一个查 PR 里新增或更新的依赖有没有已知漏洞，一个查它们的许可证是否越出常见开源范围。两项都在公开预览、默认关闭、计入评审消耗的 AI credits。同一天 Copilot 还接了 17 个已验证的 MCP 连接器，12 月 7 日的 CLI 1.0.122 又把沙箱与工作区配置收了紧。这篇讲清楚开启前该算什么、按什么顺序开、开完怎么验收。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
+      <a class="article-card__media article-card__media--ai" href="articles/copilot-model-retirement-dec-14-checklist.html">
+        <span class="article-card__badge">AI 工具</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="AI 工具 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>AI 工具</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>AI 工具</span>
+          <span>10 分钟</span>
+          <time datetime="2026-12-08">2026年12月8日</time>
+        </div>
+        <h3><a href="articles/copilot-model-retirement-dec-14-checklist.html">12 月 14 日六个模型退役：把 Copilot 里的模型依赖清一遍</a></h3>
+        <p>Copilot 的模型清单在两个月里连动两次：11 月 16 日已经退役 Claude Opus 4.8、Claude Opus 5 与 GPT-5.6 Terra，12 月 14 日还有一批要下线——Claude Fable 5、Claude Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6、Kimi K3。这两天真正会出问题的不是聊天窗口，而是把模型名写死在脚本、agent 配置、IDE 设置和评测基线里的地方。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
+      <a class="article-card__media article-card__media--github" href="articles/vercel-december-build-drains-sandbox.html">
+        <span class="article-card__badge">云端部署</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="云端部署 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>云端部署</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>云端部署</span>
+          <span>11 分钟</span>
+          <time datetime="2026-12-08">2026年12月8日</time>
+        </div>
+        <h3><a href="articles/vercel-december-build-drains-sandbox.html">Vercel 12 月三件事：14 vCPU 构建机、Drains 直投 S3、Sandbox 桌面串流</a></h3>
+        <p>12 月 4 日到 7 日，Vercel 连着放了几个会影响日常用法的变更：弹性构建机不再限于 standard、enhanced、turbo 三档，可以直接选 14 vCPU；Drains 能把日志、链路、分析共七类数据直接投进 Amazon S3，不用再自己维护一个转发器；Sandbox 的桌面可以串流到浏览器或聊天客户端。三件事分别对应构建、观测、协作三个环节，这篇讲它们各自值得用的场景和容易忽略的成本。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
+      <a class="article-card__media article-card__media--github" href="articles/static-site-low-value-content-audit.html">
+        <span class="article-card__badge">建站</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="建站 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>建站</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>建站</span>
+          <span>13 分钟</span>
+          <time datetime="2026-12-08">2026年12月8日</time>
+        </div>
+        <h3><a href="articles/static-site-low-value-content-audit.html">静态站被判「低价值内容」之后：124 篇文章做一次内容分层的六步</a></h3>
+        <p>广告平台反复以「低价值内容」驳回，是最让人无从下手的一类反馈：站点能打开、sitemap 提交了、canonical 也对、文章一篇篇都是几百上千字，看上去没什么可改的。问题往往不在技术层，而在「这些页面凭什么值得被收录和投放」。这篇用本站 124 篇文章、363 条热点的真实情况做样本，给一套六步自查改造法：内容分层、聚合页改造、单篇加固、内链瘦身、信任页重写、复审节奏。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
       <a class="article-card__media article-card__media--github" href="articles/drupal-fail2install-kev-emergency-guide.html">
         <span class="article-card__badge">推荐</span>
         <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="安全 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
@@ -2196,9 +2298,9 @@
     </div>
   </footer>
 
-  <script src="assets/widgets.js?v=20261201-data-split" defer></script>
-  <script src="assets/data/site.js?v=20261201-data-split"></script>
-  <script src="assets/data/posts.js?v=20261201-data-split"></script>
-  <script src="assets/app.js?v=20261201-data-split"></script>
+  <script src="assets/widgets.js?v=20261208-content-update" defer></script>
+  <script src="assets/data/site.js?v=20261208-content-update"></script>
+  <script src="assets/data/posts.js?v=20261208-content-update"></script>
+  <script src="assets/app.js?v=20261208-content-update"></script>
 </body>
 </html>
