@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>十二天四批 KEV：F5 BIG-IP 的 9.8、Cisco 邮件网关的「低分 root」，和 12 月 16 日一次收录的 22 条 | 学习资源库</title>
+  <meta name="description" content="从 12 月 9 日到 12 月 16 日，CISA 的已知被利用漏洞目录连开四批：6 条、4 条、22 条，以及夹在中间的旧洞新用。评分在这里几乎失去参考价值——Cisco Secure Email Gateway 只有 6.5 分却能未授权拿到 root，WhatsApp 只有 3.5 分却被真实利用，而 Next.js 的 9.1 分要等到一年半后才进目录。这篇不逐条复述描述，只做一件事：把「该先修哪个」拆成可以照着执行的判据和清单。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://hello1yjx.github.io/articles/kev-december-four-batches-priority.html">
+  <link rel="icon" type="image/png" href="../assets/images/brand-book-line.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"十二天四批 KEV：F5 BIG-IP 的 9.8、Cisco 邮件网关的「低分 root」，和 12 月 16 日一次收录的 22 条","description":"从 12 月 9 日到 12 月 16 日，CISA 的已知被利用漏洞目录连开四批：6 条、4 条、22 条，以及夹在中间的旧洞新用。评分在这里几乎失去参考价值——Cisco Secure Email Gateway 只有 6.5 分却能未授权拿到 root，WhatsApp 只有 3.5 分却被真实利用，而 Next.js 的 9.1 分要等到一年半后才进目录。这篇不逐条复述描述，只做一件事：把「该先修哪个」拆成可以照着执行的判据和清单。","datePublished":"2026-12-17","dateModified":"2026-12-17","author":{"@type":"Person","name":"Avery Lin","url":"https://hello1yjx.github.io/about.html"},"publisher":{"@type":"Organization","name":"学习资源库","url":"https://hello1yjx.github.io/"},"mainEntityOfPage":"https://hello1yjx.github.io/articles/kev-december-four-batches-priority.html","inLanguage":"zh-CN"}</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6621999105936318" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/styles.css?v=20261217-content-update">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell site-header__inner">
+      <a class="brand" href="../index.html" aria-label="返回首页">
+        <span class="brand-mark" aria-hidden="true"><img src="../assets/images/brand-book-line.png" alt="" width="36" height="33"></span>
+        <span class="brand-copy"><strong>学习资源库</strong><span>分享知识 · 提升自己 · 成就未来</span></span>
+      </a>
+      <button class="menu-button" data-menu-button aria-expanded="false" aria-label="切换导航菜单">☰</button>
+      <nav class="site-nav" data-mobile-nav>
+        <a href="../index.html">首页</a>
+        <a class="is-active" href="../posts.html" aria-current="page">教程</a>
+        <a href="../resources.html">资源下载</a>
+        <a href="../hotspots.html">技术资讯</a>
+        <a href="../projects.html">开源项目</a>
+        <a href="../vulns.html">漏洞分析</a>
+        <a href="../kaogong.html">考公专区</a>
+        <a href="../about.html">关于我们</a>
+      </nav>
+      <form class="header-search" action="../posts.html" method="get">
+        <input type="search" name="q" placeholder="搜索教程与资源">
+        <button type="submit" aria-label="搜索">/</button>
+      </form>
+      <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="" width="24" height="24">
+      </a>
+      <a class="header-cta" href="../posts.html">开始学习</a>
+    </div>
+  </header>
+
+  <main class="page-shell section article-page">
+    <header class="detail-hero">
+      <span class="pill">安全</span>
+      <h1>十二天四批 KEV：F5 BIG-IP 的 9.8、Cisco 邮件网关的「低分 root」，和 12 月 16 日一次收录的 22 条</h1>
+      <div class="detail-hero__meta">
+        <time datetime="2026-12-17">2026年12月17日</time>
+        <span>13 分钟</span>
+        <span>作者：Avery Lin</span>
+      </div>
+      <p>从 12 月 9 日到 12 月 16 日，CISA 的已知被利用漏洞目录连开四批：6 条、4 条、22 条，以及夹在中间的旧洞新用。评分在这里几乎失去参考价值——Cisco Secure Email Gateway 只有 6.5 分却能未授权拿到 root，WhatsApp 只有 3.5 分却被真实利用，而 Next.js 的 9.1 分要等到一年半后才进目录。这篇不逐条复述描述，只做一件事：把「该先修哪个」拆成可以照着执行的判据和清单。</p>
+    </header>
+    <div class="article-layout">
+      <article class="article-body">
+        <div class="inline-promo">
+          <p class="label">来源与增量价值</p>
+          <h3>本文基于官方资料整理，并补充适用场景、限制条件和实践检查步骤。</h3>
+          <p>首要来源：<a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noreferrer">CISA KEV 目录</a>。事实以原始来源为准，本站建议需结合自己的环境验证。</p>
+        </div>
+
+    <p>12 月的 KEV 目录节奏明显加快。9 日一批 6 条，10 日一批 4 条，16 日一次性收了 22 条——最后这批里既有 2023 年的 Tomcat 老洞，也有 2025 年的 Next.js 中间件绕过，还有 2026 年 12 月刚发的 FortiWeb、Veeam、SAP NetWeaver。对运维来说，这种批量收录最麻烦的地方不是数量，而是它把「补丁管理」变成了「分诊」。</p><p>分诊的难点在于评分会骗人。12 月 9 日那批里，Cisco Secure Email Gateway 的 CVE-2026-131530 只有 6.5 分，但它的后果是未授权远程代码执行、且直接拿到 root；同批的 WhatsApp CVE-2026-23871 只有 3.5 分，CISA 仍然收录，因为攻击者已经在用它做真实的信息收集。反过来，F5 BIG-IP APM 的 9.8 分要成立，需要目标上配了 VDI 配置档。</p><p>这篇按「这十二天发生了什么、每一批里真正该动的是哪条、优先级用什么判据排、按产品线怎么落地」四段写。所有条目只讲影响面与修复动作，不涉及利用细节；期限以 KEV 页面为准，本文标注的是收录当天页面上的日期。</p>
+
+    <h2>这篇内容适合谁</h2>
+    <ul><li>负责边界设备、邮件网关与虚拟化接入的运维与网络工程师</li><li>要给管理层解释「为什么这条 6.5 分要先修」的安全负责人</li><li>做补丁分诊与漏洞管理流程设计的工程师</li></ul>
+    <h2>实践与验证步骤</h2>
+    <ul><li>把 KEV 页面按发布日期拉一份 12 月 1 日至 17 日的完整清单，作为本轮基线</li><li>用资产台账匹配产品线，而不是匹配 CVE 编号——大部分团队根本不知道自己有 F5 APM 或 FortiWeb</li><li>对公网可达且能直接接管设备的条目，当天进入应急变更</li><li>对需要前置条件（如特定配置档、特定组件）的条目，先确认条件是否成立，再决定是否插队</li><li>把 CI 服务器、制品库、备份服务器单独列一类，它们常被当成内网设备而排在最后</li><li>修复后复核版本与配置，而不是只看补丁是否装上</li><li>对无法立即修复的条目写明补偿控制与到期日，纳入周会跟踪</li><li>把本轮结论沉淀成「暴露面 × 接管成本」的固定判据，下一批收录时直接套用</li></ul>
+
+    <h2>官方资料入口</h2>
+
+    <ul>
+
+            <li>
+              <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noreferrer">CISA KEV 目录</a>
+              <span>：权威清单，含每条的在野利用说明与修复期限，可按日期排序</span>
+            </li>
+
+            <li>
+              <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-145717" target="_blank" rel="noreferrer">NVD · CVE-2026-145717</a>
+              <span>：CVE-2026-145717 的受影响版本、VDI 配置档前提与修复版本</span>
+            </li>
+
+            <li>
+              <a href="https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-rce-fix-Kt3Qw8Z" target="_blank" rel="noreferrer">Cisco 安全公告 · Secure Email Gateway</a>
+              <span>：CVE-2026-131530 的影响组件（AsyncOS 反垃圾隔离区）与无工作区间的说明</span>
+            </li>
+
+            <li>
+              <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-142748" target="_blank" rel="noreferrer">NVD · CVE-2026-142748</a>
+              <span>：同批的 .NET Framework 条目，9.8 分，详见本站漏洞专区的专门章节</span>
+            </li>
+
+            <li>
+              <a href="https://www.cisa.gov/news-events/directives" target="_blank" rel="noreferrer">CISA 指令页面</a>
+              <span>：理解为什么 KEV 收录会带「取证排查」要求，以及三天期限的来源</span>
+            </li>
+
+    </ul>
+
+    <h2>重点判断与使用建议</h2>
+    <ul><li>结论先行：本轮最该当天处理的三条是 F5 BIG-IP APM（9.8，边界设备）、Cisco Secure Email Gateway（6.5 但未授权 root）、.NET Framework（9.8，默认配置可命中）</li><li>评分只能用来排序，不能用来决定修不修：KEV 的门槛是「已被真实利用」，进了目录就说明有人在打</li><li>12 月 16 日的 22 条里，最容易被漏掉的是自建 Tomcat、Grafana 与 Argo CD——它们通常由业务团队自己部署，不进运维台账</li><li>旧洞新用是这批收录的主要特征：Tomcat 2023 年的请求走私、Next.js 2025 年的中间件绕过，说明「当年评估为不影响」的判断需要重跑一遍</li><li>修复期限不是建议：12 月 9 日那批里三条的期限是 12 月 12 日，等于只给三天，按季度变更窗口排期的团队必然逾期</li><li>如果你只能用一句话向管理层解释优先级：能被互联网直接访问、且打通后能完全接管设备的，排在最前面；评分高低是第二位</li></ul>
+
+        <h2>一、十二天里发生了什么</h2>
+        <p>把四批放在一条时间线上，节奏很不均匀。9 日与 10 日是常规批次，16 日是一次罕见的批量收录，中间还夹着若干条属于「厂商补了、目录才补录」的旧洞。</p>
+        <ul><li><strong>12 月 9 日，6 条</strong>：WhatsApp、Linux 内核 BPF、Cisco Secure Email Gateway、.NET Framework、F5 AI Guardrails、F5 BIG-IP APM。其中三条的修复期限直接定在 12 月 12 日</li><li><strong>12 月 10 日，4 条</strong>：PAN-OS、Windows、JetBrains TeamCity、Fortinet 的 FortiAnalyzer 与 FortiManager</li><li><strong>12 月 16 日，22 条</strong>：一次收录的数量级明显不同，覆盖 Web 中间件、监控、备份、防火墙、ERP、移动端与桌面软件多个品类</li><li>22 条那批里能确认的包括 Tomcat、Apache HTTP Server、Grafana、Next.js、Veeam、FortiWeb、Cisco ASA 与 FTD、SAP NetWeaver、Windows、Argo CD、Liferay、Adobe Experience Manager、ADOdb、Chromium、Apple 的两条、Zyxel 与 Claris FileMaker</li><li>批量收录通常意味着两件事之一：某个研究团队集中公开了一批在野利用证据，或者 CISA 在做年度清账。两种情况下，处置逻辑都一样——按暴露面分诊，不按编号顺序</li></ul>
+
+
+
+        <h2>二、12 月 9 日六条：两条 9.8 与两条「低分高能」</h2>
+        <p>这一批的构成很有代表性：两条 9.8 是标准的边界设备风险，两条低分却是真实攻击正在用的东西。把它们放在一起看，正好说明为什么不能只盯评分。</p>
+        <ul><li><strong>F5 BIG-IP APM · CVE-2026-145717，9.8</strong>：TMM 进程里的注入问题，前提是目标配置了 VDI 配置档并对外提供访问入口。命中后是完全接管，属于「一封邮件就要开会」的级别</li><li><strong>.NET Framework · CVE-2026-142748，9.8</strong>：运行时编译管道的代码注入，默认 IIS 即可命中，影响 Exchange、SharePoint 等一整片产品。这条单独写了完整章节，此处只提优先级</li><li><strong>Cisco Secure Email Gateway · CVE-2026-131530，6.5</strong>：反垃圾隔离区组件里的缺陷，未授权即可执行代码，且执行身份是 root；厂商标注没有可用的工作区。低分的原因是攻击复杂度或影响范围被评估得保守，不代表后果轻</li><li><strong>F5 AI Guardrails · CVE-2026-144435，8.5（CVSS 4.0）/ 6.5</strong>：服务端请求伪造，两个评分体系给出完全不同的结论——这正是「同一漏洞两个分数」让人困惑的典型，处置时按较高的那个准备</li><li><strong>WhatsApp · CVE-2026-23871，3.5</strong>：CISA 的说明是点击 WhatsApp 广告回复时，媒体文件的 URL 会泄漏设备 IP。分数低，但它被用来做定位与画像，属于情报价值优先的收录</li><li><strong>Linux 内核 BPF · CVE-2026-52910，6.4</strong>：reuseport 的释放后使用，本地低权限用户可提权。容器环境要特别看，因为提权后往往能跳出隔离</li></ul>
+
+
+
+        <h2>三、12 月 10 日四条：边界设备与 CI 服务器</h2>
+        <p>这一批只有四条，但覆盖面很典型：一条边界网关、一条操作系统、一条 CI 服务器、一条网络管理平台。这四类资产恰好是「平时不进应用清单、出事最要命」的那一类。</p>
+        <ul><li><strong>PAN-OS · CVE-2026-0342</strong>：签名校验相关的问题，与 GlobalProtect 客户端的更新链路有关，后果是降级或跳转到非预期地址。对使用 GlobalProtect 的组织，重点看客户端版本与门户配置</li><li><strong>Windows · CVE-2026-105519</strong>：路径等价性判断不当，属于本地提权类，常被当作攻击链里的第二跳。单看评分不高，但它能把「只拿到普通账号」变成「拿到系统权限」</li><li><strong>JetBrains TeamCity · CVE-2026-136858</strong>：授权绕过。CI 服务器的特殊性在于它天然持有代码仓库凭据、部署密钥与制品签名能力，一台被接管的 CI 等于供应链入口</li><li><strong>FortiAnalyzer 与 FortiManager · CVE-2026-147577</strong>：认证不当。这两台设备管着全网 FortiGate 的策略下发，一旦被控，攻击者可以改防火墙规则而不用碰任何一台防火墙</li><li>这四条的共性是「控制面资产」：它们不承载业务流量，但决定业务流量怎么走、代码怎么发。分诊时应该单独成组，不要和内网办公终端一起排队</li></ul>
+
+
+
+        <h2>四、12 月 16 日的 22 条：批量收录意味着什么</h2>
+        <p>22 条一起收录，最现实的后果是工单系统被打爆，然后团队按 CVSS 从上往下刷，最后把真正该先修的漏在后面。这一批的正确读法是先按品类分组，再在组内排序。</p>
+        <ul><li><strong>Web 中间件与运行时</strong>：Tomcat（请求走私，2023 年的编号）、Apache HTTP Server、Next.js 中间件绕过（2025 年的编号）。共同点是「自建、由业务团队部署、不在运维台账」</li><li><strong>监控与可观测性</strong>：Grafana。这类系统通常持有大量数据源凭据，被控后能横向读取整个环境的数据，但往往被当成「只读工具」而排在最后</li><li><strong>备份与数据保护</strong>：Veeam 的两条。备份服务器是勒索软件的首要目标，优先级不应低于生产系统</li><li><strong>边界与网关</strong>：FortiWeb、Cisco ASA 与 FTD。与 12 月 10 日的 FortiManager 属于同一类控制面资产</li><li><strong>业务系统</strong>：SAP NetWeaver、Adobe Experience Manager、Liferay。这类系统的补丁周期通常以季度计，需要提前和业务方对齐停机窗口</li><li><strong>终端与移动端</strong>：Chromium、Apple 的两条、Zyxel、Claris FileMaker。终端类条目靠统一推送解决，前提是资产清单里真的包含它们</li><li>还有一条容易被忽略：Argo CD。它管着 Kubernetes 的部署，被控的后果与 CI 服务器同级，但很多团队把它算在「开发工具」里，不纳入安全台账</li></ul>
+
+
+
+        <h2>五、优先级怎么排：四个判据</h2>
+        <p>KEV 只告诉你「有人在利用」，不告诉你「你该多快修」。下面四个判据按顺序问，任何一个答案为否，就往下一档放。这套判据的好处是可以直接写进流程文档，不依赖个人经验。</p>
+        <ul><li><strong>判据一：公网可达吗</strong>：能直接从互联网访问的，无论评分高低都进第一档；只能从内网访问的，看下一档。注意「内网」是否真的内网——很多 VPN 后面的系统对攻击者来说等同于公网</li><li><strong>判据二：打通后能接管设备吗</strong>：能拿到 root、系统权限、或设备管理面的，进第一档；只能读取有限信息、或需要二次利用的，降到第二档</li><li><strong>判据三：这台设备持有高价值凭据吗</strong>：CI 服务器、备份服务器、监控平台、堡垒机、代码仓库，即便不可公网访问，也因为「被控即横向」而进第一档</li><li><strong>判据四：有可靠的补偿控制吗</strong>：如果 WAF 规则或网络隔离能确定性地挡住，可以争取时间；如果只有「我们监控着」这类软控制，就不要用它换时间</li><li>把四个判据叠起来，绝大多数批次会得到 3 到 5 条「今天必须动」的清单，其余按周处理。这比刷评分表有效得多</li><li>一个实践细节：把判据写成工单模板里的四个勾选项，让提交人自己填，能显著减少「这条要不要插队」的反复讨论</li></ul>
+
+
+
+        <h2>六、按产品线的处置清单</h2>
+        <p>下面这份清单按「先做什么」排列，可以直接贴进应急群。每条都只写动作，不写漏洞原理——处置窗口里没人有空读原理。</p>
+        <ul><li><strong>F5 BIG-IP</strong>：确认是否有 APM 与 VDI 配置档；有则当天升级到厂商指定版本，无法升级的先限制管理面与虚拟桌面入口的访问来源</li><li><strong>Cisco Secure Email Gateway</strong>：升级 AsyncOS；厂商标注无工作区，因此在升级前应把管理接口与隔离区的对外暴露降到最低</li><li><strong>.NET Framework 与 IIS</strong>：按 build 号核对并重启；Exchange 服务器全部安装，具体步骤见漏洞专区的 NemesIIS 章节</li><li><strong>Tomcat</strong>：核对是否启用 AJP 与反向代理组合，升级到厂商修复版本；自建 Tomcat 要单独盘点，别只查应用服务器清单</li><li><strong>Grafana</strong>：升级插件与主程序；同时轮换数据源凭据，因为被控期间凭据可能已经泄漏</li><li><strong>Veeam</strong>：优先修，且把备份服务器从域环境里摘出来；修复后检查备份仓库是否有异常登录</li><li><strong>FortiWeb / FortiManager / FortiAnalyzer / PAN-OS</strong>：统一按边界设备流程处理，升级后核对配置是否被改动</li><li><strong>CI 与部署链</strong>：TeamCity、Argo CD 升级后，轮换仓库令牌与部署密钥——这是最容易被跳过、后果最长的一步</li></ul>
+
+
+
+        <h2>七、别只修 CVSS 最高的那条</h2>
+        <p>这一轮十二天的收录，给出的最有用的一条经验不是「哪些产品有洞」，而是「什么样的漏洞会被真实利用」。答案与评分的关系比想象中小。</p>
+        <ul><li>被真实利用的漏洞，绝大多数满足两个条件之一：不需要凭据，或者凭据太容易拿到。评分模型会把这两点折算成数字，但数字会掩盖「门槛」这个关键差异</li><li>低分高能的条目往往出现在「后果被低估」的组件上：邮件网关的隔离区、监控平台的数据源、备份系统的管理接口——它们不是业务主路径，所以评分保守</li><li>旧洞新用是常态：Tomcat 与 Next.js 的编号都是往年的，但它们在 12 月才进目录。这意味着「当年评估过、结论是不影响」的记录需要定期重跑，而不是一劳永逸</li><li>批量收录之后，真正拉开团队差距的是资产台账的完整度，而不是响应速度。不知道自己有 Grafana 的团队，再快也修不到</li><li>对个人和小团队，可执行的最小版本是：先把自己暴露在公网的设备列出来（路由器、NAS、监控、CI），再对着 KEV 逐条比对。这一步做完，已经能覆盖大部分真实风险</li></ul>
+
+
+
+
+
+        <div class="inline-promo">
+          <p class="label">更正与更新</p>
+          <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
+          <p>本站会核对一手来源后更新内容，不使用无来源转载填充文章。</p>
+          <a class="button button--secondary" href="../editorial.html">查看内容标准</a>
+        </div>
+      </article>
+      <aside class="article-sidebar">
+        <div class="sidebar-card">
+          <p class="label">本页标签</p>
+          <div class="tag-row"><span>CISA KEV</span><span>F5 BIG-IP</span><span>Cisco Secure Email</span><span>Tomcat</span><span>Grafana</span><span>Veeam</span><span>漏洞优先级</span></div>
+        </div>
+        <div class="sidebar-card">
+          <p class="label">继续阅读</p>
+          <a href="copilot-run-program-tool-calling-astra.html">Copilot 的程序化工具调用：run_program 把一串工具调用写成一个程序，顺手省掉几十轮对话</a><a href="copilot-desktop-4-office-canvas-artifacts.html">GitHub Desktop 4.0 与 Copilot 的文档化转向：提交身份按账号、改动按逻辑拆成多个提交</a><a href="7zip-p7zip-six-cve-response.html">7-Zip 与 p7zip 六个内存安全漏洞：影响范围、发行版对照与一周处置顺序</a><a href="server-unzip-untrusted-archive-boundaries.html">服务器解压用户上传的压缩包：六道边界把不可信文件关在外面</a>
+        </div>
+        <div class="sidebar-card sidebar-card--accent">
+          <p class="label">作者与方法</p>
+          <h3>了解本站如何选题、核验来源与处理更正。</h3>
+          <a class="button button--dark" href="../about.html">关于作者</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="page-shell footer__inner">
+      <div><strong>学习资源库</strong><p>分享知识 · 提升自己 · 成就未来</p></div>
+      <div>
+        <a href="../editorial.html">内容标准</a><br>
+        <a href="../privacy.html">隐私政策</a><br>
+        <a href="../contact.html">联系</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var button = document.querySelector("[data-menu-button]");
+      var nav = document.querySelector("[data-mobile-nav]");
+      if (!button || !nav) return;
+      button.addEventListener("click", function () {
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        nav.classList.toggle("site-nav--open", !expanded);
+      });
+    });
+  </script>
+  <script src="../assets/widgets.js?v=20261217-content-update" defer></script>
+</body>
+</html>

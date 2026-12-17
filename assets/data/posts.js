@@ -1,5 +1,1142 @@
 window.__posts = [
   {
+    "id": "nemesiis-aspnet-runtime-compilation-rce",
+    "title": "NemesIIS（CVE-2026-142748）：ASP.NET 运行时编译管道的代码注入，默认 IIS 也在射程内",
+    "date": "2026-12-17",
+    "category": "建站安全",
+    "readTime": "14 分钟",
+    "excerpt": "12 月 8 日微软为 .NET Framework 发布安全更新，12 月 9 日 MSRC 页面把这条标成「已观察到攻击」并进了 CISA KEV，修复期限 12 月 12 日。问题不在某个应用里，而在 ASP.NET 的运行时编译管道：请求路径会被写进生成的编译指令，路径中的引号与行分隔符没有被转义。默认安装的 IIS 自带可编译的 VB 页面，所以一台「没有业务代码」的服务器同样在射程内。这篇讲清触发条件、影响面判断、补丁与重启、WAF 与 legacy path handling 两种过渡控制，以及打完补丁后必须做的入侵排查。",
+    "tags": [
+      "CVE-2026-142748",
+      "NemesIIS",
+      "ASP.NET",
+      "IIS",
+      ".NET Framework",
+      "CISA KEV",
+      "漏洞处置"
+    ],
+    "featured": true,
+    "intro": [
+      "12 月 8 日，微软在月度更新里给 .NET Framework 发了一批补丁，其中一条被研究者命名为 NemesIIS，编号 CVE-2026-142748。12 月 9 日，MSRC 的漏洞页面把「是否已观察到攻击」从否改成是，CISA 同一天把它加入 KEV，联邦机构的修复期限定在 12 月 12 日——从公开到强制修复只有三天。",
+      "这条漏洞值得单独写一篇，原因不是评分高（CVSS 3.1 是 9.8，高危里不算罕见），而是它的命中条件低得反常。攻击面不是你的业务代码，而是 ASP.NET 的运行时编译管道：一个请求的路径会被拼进服务器端生成的源码，再被编译执行。默认安装的 IIS 里就带着可以编译的页面，不需要事先上传任何文件、不需要登录、也不需要目标站点有自定义功能。",
+      "本文按「漏洞在哪、为什么默认配置也能命中、影响面怎么判断、先做什么、过渡期怎么挡、事后怎么查」六段来讲。凡是涉及请求构造的细节都不写，只保留判断依据和处置动作——这类漏洞的处置窗口只有几十小时，读的人需要的是能直接执行的动作清单，而不是复现步骤。"
+    ],
+    "audience": [
+      "维护 Windows Server 与 IIS 的运维、系统管理员",
+      "把 ASP.NET Web Forms、MVC、Web Pages 应用放在公网的后端开发者",
+      "做资产盘点与应急响应的安全工程师"
+    ],
+    "format": [
+      "版本范围、修复 build 号与时间线取自 MSRC 漏洞页、CVE 记录与 NVD，第三方分析（BSI、NCSC Ireland、Searchlight Cyber）只用于补充触发条件与影响面",
+      "只写识别、处置与排查，不提供请求构造、payload 与利用脚本"
+    ],
+    "roadmap": [
+      "盘点所有对公网开放 80/443 的 Windows 主机，确认是否启用 IIS 与 ASP.NET",
+      "在每台机器上查 .NET Framework 版本与 System.Web.dll 的 build 号，比对修复基线",
+      "按「公网优先、Exchange 与 SharePoint 次之」的顺序安装 12 月更新并重启",
+      "重启后用 build 号复核，确认 w3wp 工作进程是在更新之后启动的",
+      "补丁没到位前，在 WAF 或反向代理上拦掉已知特征，并关闭 legacy path handling",
+      "对暴露过且未及时打补丁的机器做入侵排查：webshell、新增文件、w3wp 子进程",
+      "确认有可疑痕迹时轮换 ASP.NET machine key、连接字符串密码与 web.config 中可读的凭据",
+      "把「IIS + .NET Framework」加入常态资产台账，避免下一次同类漏洞再从零盘点"
+    ],
+    "officialLinks": [
+      {
+        "label": "MSRC · CVE-2026-142748",
+        "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748",
+        "note": "官方定性、CVSS 向量、受影响版本与补丁清单，12 月 9 日起标注已观察到攻击"
+      },
+      {
+        "label": "NVD · CVE-2026-142748",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-142748",
+        "note": "受影响 CPE 与逐版本 build 基线，含 Windows 与 .NET Framework 组合"
+      },
+      {
+        "label": "CVE 记录",
+        "url": "https://www.cve.org/CVERecord?id=CVE-2026-142748",
+        "note": "CNA 为微软，CWE-94，含 Siemens 等下游产品的受影响声明"
+      },
+      {
+        "label": "CISA KEV 目录（按 CVE 过滤）",
+        "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-142748",
+        "note": "12 月 9 日收录，期限 12 月 12 日，含 BOD 26-04 的取证要求"
+      },
+      {
+        "label": "BSI 安全公告 2026-315340-1032",
+        "url": "https://www.bsi.bund.de/SharedDocs/Cybersicherheitswarnungen/DE/2026/2026-315340-1032.pdf?__blob=publicationFile&v=3",
+        "note": "德语公告，对默认配置可命中与依赖该管道的企业产品清单写得最细"
+      }
+    ],
+    "curatedLinks": [
+      "结论先行：这不是「某个 ASP.NET 应用写错了」，而是运行时编译管道本身的问题；没有业务代码、只有默认 IIS 的机器也可能被命中",
+      "修复基线看 build 号而不是版本号：4.8 修到 4.8.4813.0，4.8.1 修到 4.8.9366.0，4.6.2 至 4.7.2 修到 4.7.4152.0，3.5 按 Windows 版本修到 2.0.50727.8990、9077 或 9192",
+      "装了补丁不等于修好：w3wp 进程把旧代码留在内存里，必须重启才生效，验证方式是确认所有工作进程的启动时间晚于更新时间",
+      "Windows Server 2012 与 2012 R2 没有对应补丁，只能靠下线、隔离或前置拦截",
+      ".NET 5 及以上与 .NET Core 不受影响，别把 ASP.NET Core 的资产也算进来，那会稀释处置优先级",
+      "四条 CVE 之外还有一个次生风险：这条漏洞被 KEV 收录后，扫描器会在几天内全网跑特征，未修补的主机会在很短时间内被扫到"
+    ],
+    "extraSections": [
+      {
+        "title": "一、一句话说清它为什么特殊",
+        "text": "把这条漏洞和常见的 Web 漏洞放在一起看，差别在两处：入口是框架的编译阶段，不是业务逻辑；命中条件是默认配置，不是特殊写法。这两点叠加，导致「我们没上线新功能」这种常见的心安理由在这里不成立。",
+        "items": [
+          "<strong>入口在编译期</strong>：ASP.NET 在第一次请求某个页面时，把页面转成源码、在服务器上编译、再执行。这个「生成源码」的环节里，页面文件路径会被写进编译器指令",
+          "<strong>注入点是路径</strong>：生成源码时，VB 页面的路径没有做转义，路径里出现引号或 Unicode 行分隔符就能提前闭合指令、插入新的代码行",
+          "<strong>默认配置即可命中</strong>：IIS 安装后自带可编译的页面，不需要站点部署任何应用；研究者在一台刚装好 IIS 与 ASP.NET 的 Windows 上验证通过",
+          "<strong>无需凭据、无需交互</strong>：CVSS 向量是 AV:N/AC:L/PR:N/UI:N，单次请求即可，没有前置条件",
+          "<strong>后果是应用池身份</strong>：注入的代码以 w3wp 工作进程的身份运行，能读应用文件、配置、连接字符串，并落地 webshell"
+        ]
+      },
+      {
+        "title": "二、漏洞在哪：路径进了编译器指令",
+        "text": "微软自己的描述是「对代码生成控制不当」（CWE-94）。翻成运维能理解的话：服务器在运行时把「这个页面在磁盘上的路径」写进一段将要被编译的源码，写入时没有对路径里的特殊字符做处理，于是路径不再只是路径，而成了源码的一部分。",
+        "items": [
+          "生成源码时，ASP.NET 会在文件顶部写编译器指令，把页面路径作为指令参数；VB 页面的写法是把路径直接拼进去，没有加引号转义",
+          "路径里出现成对的引号，可以提前闭合这个参数；再插入行分隔符，就能在指令之后追加任意代码行",
+          "被追加的代码和页面本身一起被编译，编译产物是程序集，随后由工作进程加载执行",
+          "关键在于「路径可控」：请求 URI 的一部分会参与页面定位，攻击者不需要往磁盘写文件，只需要让框架去找一个路径里带特殊字符的页面",
+          "这也是为什么补丁改的是 System.Web 而不是某个模板引擎——问题在管道，不在应用"
+        ]
+      },
+      {
+        "title": "三、默认 IIS 也能打通的三块拼图",
+        "text": "公开分析里提到，这条链路由三块相互独立的旧行为拼起来。每一块单独看都算不上漏洞，凑在一起才让「路径可控」变成现实。理解这三块的价值在于：你能判断自己的过渡控制到底挡住了哪一步。",
+        "items": [
+          "<strong>legacy path handling</strong>：老式路径规范化把一个由三个及以上点组成的段当成上级目录。只要应用的 targetFramework 没声明到 4.6.2 或以上，这个行为就是开着的，而默认配置与多数存量应用都属于这一类",
+          "<strong>长路径校验偏弱</strong>：路径超过 259 个字符时，ASP.NET 对可疑路径的检查会走另一条分支，判定比短路径宽松，给构造留出了空间",
+          "<strong>cookieless 会话令牌</strong>：默认开启。它会把查询串的一部分搬进路径，于是攻击者可以通过 URL 影响最终参与定位的路径内容，而不只是影响查询参数",
+          "三块拼图的意义：关掉 legacy path handling 相当于抽掉其中一块，能显著提高利用门槛，但微软没有承诺这样就能完全阻断",
+          "反过来看，这也解释了为什么「我们应用写得很规范」不构成豁免——这三块行为由框架与配置决定，不由业务代码决定"
+        ]
+      },
+      {
+        "title": "四、影响面：不只是你自己的 ASP.NET 应用",
+        "text": "微软在 FAQ 里明确说过：漏洞在运行时编译管道，第三方应用与第三方 Web 框架也会用到这条管道，所以任何使用它的应用都可能受影响。这句话把影响面从「自研站点」扩大到了「装了 .NET Framework 的商业产品」。",
+        "items": [
+          "微软点名的自身产品线包括 Exchange、SharePoint，Exchange 团队已单独发公告要求所有 Exchange 服务器装上这次 .NET 更新",
+          "BSI 的公告列出了更多依赖该管道的企业产品：RD Web Access、Sitecore、Citrix Workspace 与 Storefront、Symantec Enterprise Vault 等",
+          "Searchlight Cyber 的验证结论是「不需要特定应用」；有公开分析称在测试环境里对 Exchange 无需登录即可命中，对 SharePoint 则需要一个能编辑站点内容的账号，这一点微软未做评论",
+          "Siemens 通过 CVE 记录声明了 Desigo CC、SiPass、Siveillance Video 等产品受影响，说明 OT 侧的集成系统也在范围内",
+          "规模参考：Censys 在德国扫到约 2.7 万台相关系统，VulnCheck 估计全球可能有超过 200 万台 IIS 实例处于潜在受影响状态；这类数字只能当量级参考，不能当清单用",
+          "最容易漏掉的资产是内部管理后台、老旧的报表系统与第三方运维工具自带的管理站点——它们往往也挂在 IIS 上，但不在应用清单里"
+        ]
+      },
+      {
+        "title": "五、处置顺序与验证",
+        "text": "三天的修复期限意味着不能按常规变更节奏走。下面这个顺序的原则是：先缩小暴露面，再修，最后验证修没修上。三步都做完才算闭环，只做第一步会让缺口一直开着。",
+        "items": [
+          "<strong>第一步，先断暴露</strong>：把不必要的公网 IIS 站点下线或加访问控制；Exchange 的 OWA、ECP 这类必须开放的入口，先在 WAF 上挂拦截规则",
+          "<strong>第二步，装更新并重启</strong>：按 Windows 版本与已安装的 .NET Framework 版本选对应补丁，公网主机优先，Exchange 与 SharePoint 紧跟；装完必须重启，不能只装不重启",
+          "<strong>第三步，用 build 号复核</strong>：查 System.Web.dll 的文件版本，对照 4.8.4813.0、4.8.9366.0、4.7.4152.0 这几条基线；版本号（4.8、4.8.1）不变，变的只有 build",
+          "<strong>第四步，确认进程是新的</strong>：IIS 会复用工作进程，更新后没重启的机器仍在跑旧代码；确认每个 w3wp 的启动时间晚于补丁安装时间",
+          "<strong>第五步，处理无补丁的系统</strong>：Windows Server 2012 与 2012 R2 以及 .NET Framework 4.6.1 及更早版本没有更新，只能下线、隔离或长期依赖前置拦截，并把这个决定写进风险登记",
+          "<strong>第六步，留证据</strong>：记录每台机器的补丁时间、build 号、重启时间与谁验证的。KEV 期限过后如果有审计，这份记录就是唯一的证明"
+        ],
+        "code": "# 查已安装的 .NET Framework 版本（注册表 Release 值）\nreg query \"HKLM\\SOFTWARE\\Microsoft\\NET Framework Setup\\NDP\\v4\\Full\" /v Release\n\n# 查 System.Web.dll 的实际文件版本，这是补丁是否生效的直接证据\nGet-ChildItem \"$env:WINDIR\\Microsoft.NET\\Framework64\\v4.0.30319\\System.Web.dll\" |\n  Select-Object FullName, @{n='FileVersion';e={$_.VersionInfo.FileVersion}}, LastWriteTime\n\n# 列出 IIS 工作进程与启动时间，确认是否在补丁之后重启过\nGet-CimInstance Win32_Process -Filter \"Name='w3wp.exe'\" |\n  Select-Object ProcessId, CreationDate, CommandLine",
+        "language": "powershell"
+      },
+      {
+        "title": "六、过渡控制：WAF 规则与 legacy path handling",
+        "text": "补丁没有全面铺开之前，两种过渡控制可以叠加使用。要清楚它们的边界：WAF 只保护经过它的流量，规则只匹配已知特征；关 legacy path handling 会影响兼容性，需要先在测试环境验证。两者都是「降风险」，不是「修好了」。",
+        "items": [
+          "微软为 Azure Front Door 与 Application Gateway 发布了自定义规则，措辞很谨慎：是补丁的补充，不是替代",
+          "Akamai 侧对应规则号为 3000993；Searchlight Cyber 表示已与 Cloudflare、Akamai 共享缓解方案",
+          "WAF 的三个盲区：内网直连、绕过 WAF 的备用域名、以及规则未覆盖的新变体；上线后要把命中日志打开，否则你不知道它是否真的在挡",
+          "关闭 legacy path handling 的方式是在应用配置里把 httpRuntime 的 targetFramework 声明到 4.6.2 或以上，这一步对老应用有兼容风险，必须先在预发环境跑一遍关键流程",
+          "另一条更彻底的思路是临时禁用运行时编译（预编译发布），代价是部署流程要改，适合能改发布管道的自研应用",
+          "无论选哪种，都要把「临时」写进变更单并设到期日，否则过渡控制会变成永久配置，下一次漏洞再从同一个口子进来"
+        ]
+      },
+      {
+        "title": "七、打完补丁之后：入侵排查与凭据轮换",
+        "text": "KEV 收录意味着在补丁发布前后已经有真实攻击。补丁只堵住入口，不清理已经进去的东西。NCSC Ireland 的公告给了一份很实用的排查清单，照着做比凭感觉翻日志可靠。",
+        "items": [
+          "<strong>找 webshell</strong>：重点看应用目录、上传目录、以及 .aspx、.ashx、.asmx 的异常新增文件；按创建时间排序，对照部署记录",
+          "<strong>看进程树</strong>：w3wp.exe 派生的 cmd、powershell、net、whoami 之类子进程是强信号；正常的应用池进程不应该去起命令行",
+          "<strong>看文件时间戳</strong>：被编译过的临时目录、Temporary ASP.NET Files 下的异常程序集，配合 IIS 日志里的请求时间做交叉比对",
+          "<strong>轮换 machine key</strong>：确认有可疑活动后必须换 ASP.NET machine key，否则攻击者可能继续伪造认证票据与视图状态",
+          "<strong>轮换配置里的凭据</strong>：web.config 中的连接字符串、API key、SMTP 口令都要换；这些正是以应用池身份能直接读到的东西",
+          "<strong>按 BOD 26-04 的取证要求留档</strong>：这条 CVE 被标记为需要取证排查，日志与镜像的保留周期要按合规要求设置，别在排查结束前被日志轮转覆盖"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kev-december-four-batches-priority",
+    "title": "十二天四批 KEV：F5 BIG-IP 的 9.8、Cisco 邮件网关的「低分 root」，和 12 月 16 日一次收录的 22 条",
+    "date": "2026-12-17",
+    "category": "安全",
+    "readTime": "13 分钟",
+    "excerpt": "从 12 月 9 日到 12 月 16 日，CISA 的已知被利用漏洞目录连开四批：6 条、4 条、22 条，以及夹在中间的旧洞新用。评分在这里几乎失去参考价值——Cisco Secure Email Gateway 只有 6.5 分却能未授权拿到 root，WhatsApp 只有 3.5 分却被真实利用，而 Next.js 的 9.1 分要等到一年半后才进目录。这篇不逐条复述描述，只做一件事：把「该先修哪个」拆成可以照着执行的判据和清单。",
+    "tags": [
+      "CISA KEV",
+      "F5 BIG-IP",
+      "Cisco Secure Email",
+      "Tomcat",
+      "Grafana",
+      "Veeam",
+      "漏洞优先级"
+    ],
+    "featured": true,
+    "intro": [
+      "12 月的 KEV 目录节奏明显加快。9 日一批 6 条，10 日一批 4 条，16 日一次性收了 22 条——最后这批里既有 2023 年的 Tomcat 老洞，也有 2025 年的 Next.js 中间件绕过，还有 2026 年 12 月刚发的 FortiWeb、Veeam、SAP NetWeaver。对运维来说，这种批量收录最麻烦的地方不是数量，而是它把「补丁管理」变成了「分诊」。",
+      "分诊的难点在于评分会骗人。12 月 9 日那批里，Cisco Secure Email Gateway 的 CVE-2026-131530 只有 6.5 分，但它的后果是未授权远程代码执行、且直接拿到 root；同批的 WhatsApp CVE-2026-23871 只有 3.5 分，CISA 仍然收录，因为攻击者已经在用它做真实的信息收集。反过来，F5 BIG-IP APM 的 9.8 分要成立，需要目标上配了 VDI 配置档。",
+      "这篇按「这十二天发生了什么、每一批里真正该动的是哪条、优先级用什么判据排、按产品线怎么落地」四段写。所有条目只讲影响面与修复动作，不涉及利用细节；期限以 KEV 页面为准，本文标注的是收录当天页面上的日期。"
+    ],
+    "audience": [
+      "负责边界设备、邮件网关与虚拟化接入的运维与网络工程师",
+      "要给管理层解释「为什么这条 6.5 分要先修」的安全负责人",
+      "做补丁分诊与漏洞管理流程设计的工程师"
+    ],
+    "format": [
+      "条目、评分与修复期限取自 CISA KEV 目录与 NVD 记录；厂商侧细节（如 F5 的触发前提、Cisco 的影响组件）以厂商公告为准",
+      "只讲优先级判断与修复动作，不提供利用方式"
+    ],
+    "roadmap": [
+      "把 KEV 页面按发布日期拉一份 12 月 1 日至 17 日的完整清单，作为本轮基线",
+      "用资产台账匹配产品线，而不是匹配 CVE 编号——大部分团队根本不知道自己有 F5 APM 或 FortiWeb",
+      "对公网可达且能直接接管设备的条目，当天进入应急变更",
+      "对需要前置条件（如特定配置档、特定组件）的条目，先确认条件是否成立，再决定是否插队",
+      "把 CI 服务器、制品库、备份服务器单独列一类，它们常被当成内网设备而排在最后",
+      "修复后复核版本与配置，而不是只看补丁是否装上",
+      "对无法立即修复的条目写明补偿控制与到期日，纳入周会跟踪",
+      "把本轮结论沉淀成「暴露面 × 接管成本」的固定判据，下一批收录时直接套用"
+    ],
+    "officialLinks": [
+      {
+        "label": "CISA KEV 目录",
+        "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+        "note": "权威清单，含每条的在野利用说明与修复期限，可按日期排序"
+      },
+      {
+        "label": "NVD · CVE-2026-145717",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145717",
+        "note": "CVE-2026-145717 的受影响版本、VDI 配置档前提与修复版本"
+      },
+      {
+        "label": "Cisco 安全公告 · Secure Email Gateway",
+        "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-rce-fix-Kt3Qw8Z",
+        "note": "CVE-2026-131530 的影响组件（AsyncOS 反垃圾隔离区）与无工作区间的说明"
+      },
+      {
+        "label": "NVD · CVE-2026-142748",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-142748",
+        "note": "同批的 .NET Framework 条目，9.8 分，详见本站漏洞专区的专门章节"
+      },
+      {
+        "label": "CISA 指令页面",
+        "url": "https://www.cisa.gov/news-events/directives",
+        "note": "理解为什么 KEV 收录会带「取证排查」要求，以及三天期限的来源"
+      }
+    ],
+    "curatedLinks": [
+      "结论先行：本轮最该当天处理的三条是 F5 BIG-IP APM（9.8，边界设备）、Cisco Secure Email Gateway（6.5 但未授权 root）、.NET Framework（9.8，默认配置可命中）",
+      "评分只能用来排序，不能用来决定修不修：KEV 的门槛是「已被真实利用」，进了目录就说明有人在打",
+      "12 月 16 日的 22 条里，最容易被漏掉的是自建 Tomcat、Grafana 与 Argo CD——它们通常由业务团队自己部署，不进运维台账",
+      "旧洞新用是这批收录的主要特征：Tomcat 2023 年的请求走私、Next.js 2025 年的中间件绕过，说明「当年评估为不影响」的判断需要重跑一遍",
+      "修复期限不是建议：12 月 9 日那批里三条的期限是 12 月 12 日，等于只给三天，按季度变更窗口排期的团队必然逾期",
+      "如果你只能用一句话向管理层解释优先级：能被互联网直接访问、且打通后能完全接管设备的，排在最前面；评分高低是第二位"
+    ],
+    "extraSections": [
+      {
+        "title": "一、十二天里发生了什么",
+        "text": "把四批放在一条时间线上，节奏很不均匀。9 日与 10 日是常规批次，16 日是一次罕见的批量收录，中间还夹着若干条属于「厂商补了、目录才补录」的旧洞。",
+        "items": [
+          "<strong>12 月 9 日，6 条</strong>：WhatsApp、Linux 内核 BPF、Cisco Secure Email Gateway、.NET Framework、F5 AI Guardrails、F5 BIG-IP APM。其中三条的修复期限直接定在 12 月 12 日",
+          "<strong>12 月 10 日，4 条</strong>：PAN-OS、Windows、JetBrains TeamCity、Fortinet 的 FortiAnalyzer 与 FortiManager",
+          "<strong>12 月 16 日，22 条</strong>：一次收录的数量级明显不同，覆盖 Web 中间件、监控、备份、防火墙、ERP、移动端与桌面软件多个品类",
+          "22 条那批里能确认的包括 Tomcat、Apache HTTP Server、Grafana、Next.js、Veeam、FortiWeb、Cisco ASA 与 FTD、SAP NetWeaver、Windows、Argo CD、Liferay、Adobe Experience Manager、ADOdb、Chromium、Apple 的两条、Zyxel 与 Claris FileMaker",
+          "批量收录通常意味着两件事之一：某个研究团队集中公开了一批在野利用证据，或者 CISA 在做年度清账。两种情况下，处置逻辑都一样——按暴露面分诊，不按编号顺序"
+        ]
+      },
+      {
+        "title": "二、12 月 9 日六条：两条 9.8 与两条「低分高能」",
+        "text": "这一批的构成很有代表性：两条 9.8 是标准的边界设备风险，两条低分却是真实攻击正在用的东西。把它们放在一起看，正好说明为什么不能只盯评分。",
+        "items": [
+          "<strong>F5 BIG-IP APM · CVE-2026-145717，9.8</strong>：TMM 进程里的注入问题，前提是目标配置了 VDI 配置档并对外提供访问入口。命中后是完全接管，属于「一封邮件就要开会」的级别",
+          "<strong>.NET Framework · CVE-2026-142748，9.8</strong>：运行时编译管道的代码注入，默认 IIS 即可命中，影响 Exchange、SharePoint 等一整片产品。这条单独写了完整章节，此处只提优先级",
+          "<strong>Cisco Secure Email Gateway · CVE-2026-131530，6.5</strong>：反垃圾隔离区组件里的缺陷，未授权即可执行代码，且执行身份是 root；厂商标注没有可用的工作区。低分的原因是攻击复杂度或影响范围被评估得保守，不代表后果轻",
+          "<strong>F5 AI Guardrails · CVE-2026-144435，8.5（CVSS 4.0）/ 6.5</strong>：服务端请求伪造，两个评分体系给出完全不同的结论——这正是「同一漏洞两个分数」让人困惑的典型，处置时按较高的那个准备",
+          "<strong>WhatsApp · CVE-2026-23871，3.5</strong>：CISA 的说明是点击 WhatsApp 广告回复时，媒体文件的 URL 会泄漏设备 IP。分数低，但它被用来做定位与画像，属于情报价值优先的收录",
+          "<strong>Linux 内核 BPF · CVE-2026-52910，6.4</strong>：reuseport 的释放后使用，本地低权限用户可提权。容器环境要特别看，因为提权后往往能跳出隔离"
+        ]
+      },
+      {
+        "title": "三、12 月 10 日四条：边界设备与 CI 服务器",
+        "text": "这一批只有四条，但覆盖面很典型：一条边界网关、一条操作系统、一条 CI 服务器、一条网络管理平台。这四类资产恰好是「平时不进应用清单、出事最要命」的那一类。",
+        "items": [
+          "<strong>PAN-OS · CVE-2026-0342</strong>：签名校验相关的问题，与 GlobalProtect 客户端的更新链路有关，后果是降级或跳转到非预期地址。对使用 GlobalProtect 的组织，重点看客户端版本与门户配置",
+          "<strong>Windows · CVE-2026-105519</strong>：路径等价性判断不当，属于本地提权类，常被当作攻击链里的第二跳。单看评分不高，但它能把「只拿到普通账号」变成「拿到系统权限」",
+          "<strong>JetBrains TeamCity · CVE-2026-136858</strong>：授权绕过。CI 服务器的特殊性在于它天然持有代码仓库凭据、部署密钥与制品签名能力，一台被接管的 CI 等于供应链入口",
+          "<strong>FortiAnalyzer 与 FortiManager · CVE-2026-147577</strong>：认证不当。这两台设备管着全网 FortiGate 的策略下发，一旦被控，攻击者可以改防火墙规则而不用碰任何一台防火墙",
+          "这四条的共性是「控制面资产」：它们不承载业务流量，但决定业务流量怎么走、代码怎么发。分诊时应该单独成组，不要和内网办公终端一起排队"
+        ]
+      },
+      {
+        "title": "四、12 月 16 日的 22 条：批量收录意味着什么",
+        "text": "22 条一起收录，最现实的后果是工单系统被打爆，然后团队按 CVSS 从上往下刷，最后把真正该先修的漏在后面。这一批的正确读法是先按品类分组，再在组内排序。",
+        "items": [
+          "<strong>Web 中间件与运行时</strong>：Tomcat（请求走私，2023 年的编号）、Apache HTTP Server、Next.js 中间件绕过（2025 年的编号）。共同点是「自建、由业务团队部署、不在运维台账」",
+          "<strong>监控与可观测性</strong>：Grafana。这类系统通常持有大量数据源凭据，被控后能横向读取整个环境的数据，但往往被当成「只读工具」而排在最后",
+          "<strong>备份与数据保护</strong>：Veeam 的两条。备份服务器是勒索软件的首要目标，优先级不应低于生产系统",
+          "<strong>边界与网关</strong>：FortiWeb、Cisco ASA 与 FTD。与 12 月 10 日的 FortiManager 属于同一类控制面资产",
+          "<strong>业务系统</strong>：SAP NetWeaver、Adobe Experience Manager、Liferay。这类系统的补丁周期通常以季度计，需要提前和业务方对齐停机窗口",
+          "<strong>终端与移动端</strong>：Chromium、Apple 的两条、Zyxel、Claris FileMaker。终端类条目靠统一推送解决，前提是资产清单里真的包含它们",
+          "还有一条容易被忽略：Argo CD。它管着 Kubernetes 的部署，被控的后果与 CI 服务器同级，但很多团队把它算在「开发工具」里，不纳入安全台账"
+        ]
+      },
+      {
+        "title": "五、优先级怎么排：四个判据",
+        "text": "KEV 只告诉你「有人在利用」，不告诉你「你该多快修」。下面四个判据按顺序问，任何一个答案为否，就往下一档放。这套判据的好处是可以直接写进流程文档，不依赖个人经验。",
+        "items": [
+          "<strong>判据一：公网可达吗</strong>：能直接从互联网访问的，无论评分高低都进第一档；只能从内网访问的，看下一档。注意「内网」是否真的内网——很多 VPN 后面的系统对攻击者来说等同于公网",
+          "<strong>判据二：打通后能接管设备吗</strong>：能拿到 root、系统权限、或设备管理面的，进第一档；只能读取有限信息、或需要二次利用的，降到第二档",
+          "<strong>判据三：这台设备持有高价值凭据吗</strong>：CI 服务器、备份服务器、监控平台、堡垒机、代码仓库，即便不可公网访问，也因为「被控即横向」而进第一档",
+          "<strong>判据四：有可靠的补偿控制吗</strong>：如果 WAF 规则或网络隔离能确定性地挡住，可以争取时间；如果只有「我们监控着」这类软控制，就不要用它换时间",
+          "把四个判据叠起来，绝大多数批次会得到 3 到 5 条「今天必须动」的清单，其余按周处理。这比刷评分表有效得多",
+          "一个实践细节：把判据写成工单模板里的四个勾选项，让提交人自己填，能显著减少「这条要不要插队」的反复讨论"
+        ]
+      },
+      {
+        "title": "六、按产品线的处置清单",
+        "text": "下面这份清单按「先做什么」排列，可以直接贴进应急群。每条都只写动作，不写漏洞原理——处置窗口里没人有空读原理。",
+        "items": [
+          "<strong>F5 BIG-IP</strong>：确认是否有 APM 与 VDI 配置档；有则当天升级到厂商指定版本，无法升级的先限制管理面与虚拟桌面入口的访问来源",
+          "<strong>Cisco Secure Email Gateway</strong>：升级 AsyncOS；厂商标注无工作区，因此在升级前应把管理接口与隔离区的对外暴露降到最低",
+          "<strong>.NET Framework 与 IIS</strong>：按 build 号核对并重启；Exchange 服务器全部安装，具体步骤见漏洞专区的 NemesIIS 章节",
+          "<strong>Tomcat</strong>：核对是否启用 AJP 与反向代理组合，升级到厂商修复版本；自建 Tomcat 要单独盘点，别只查应用服务器清单",
+          "<strong>Grafana</strong>：升级插件与主程序；同时轮换数据源凭据，因为被控期间凭据可能已经泄漏",
+          "<strong>Veeam</strong>：优先修，且把备份服务器从域环境里摘出来；修复后检查备份仓库是否有异常登录",
+          "<strong>FortiWeb / FortiManager / FortiAnalyzer / PAN-OS</strong>：统一按边界设备流程处理，升级后核对配置是否被改动",
+          "<strong>CI 与部署链</strong>：TeamCity、Argo CD 升级后，轮换仓库令牌与部署密钥——这是最容易被跳过、后果最长的一步"
+        ]
+      },
+      {
+        "title": "七、别只修 CVSS 最高的那条",
+        "text": "这一轮十二天的收录，给出的最有用的一条经验不是「哪些产品有洞」，而是「什么样的漏洞会被真实利用」。答案与评分的关系比想象中小。",
+        "items": [
+          "被真实利用的漏洞，绝大多数满足两个条件之一：不需要凭据，或者凭据太容易拿到。评分模型会把这两点折算成数字，但数字会掩盖「门槛」这个关键差异",
+          "低分高能的条目往往出现在「后果被低估」的组件上：邮件网关的隔离区、监控平台的数据源、备份系统的管理接口——它们不是业务主路径，所以评分保守",
+          "旧洞新用是常态：Tomcat 与 Next.js 的编号都是往年的，但它们在 12 月才进目录。这意味着「当年评估过、结论是不影响」的记录需要定期重跑，而不是一劳永逸",
+          "批量收录之后，真正拉开团队差距的是资产台账的完整度，而不是响应速度。不知道自己有 Grafana 的团队，再快也修不到",
+          "对个人和小团队，可执行的最小版本是：先把自己暴露在公网的设备列出来（路由器、NAS、监控、CI），再对着 KEV 逐条比对。这一步做完，已经能覆盖大部分真实风险"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nextjs-middleware-bypass-kev-recheck",
+    "title": "一个 2025 年的 Next.js 鉴权绕过，为什么在 12 月 16 日才进 KEV：CVE-2025-29927 的复查清单",
+    "date": "2026-12-16",
+    "category": "建站安全",
+    "readTime": "12 分钟",
+    "excerpt": "12 月 16 日 CISA 一次性收录 22 条漏洞，其中一条编号是 2025 年的：Next.js 中间件鉴权绕过 CVE-2025-29927，CVSS 9.1。补丁在 2025 年 3 月就发了，但大量自托管应用至今没升——它们当年评估「我们没用中间件做鉴权」或「我们在 Vercel 上」。这篇讲清这个漏洞到底绕过什么、哪些部署方式天然免疫、十分钟自查怎么做，以及为什么真正的修法不是升级，而是把鉴权从中间件挪到数据层。",
+    "tags": [
+      "Next.js",
+      "CVE-2025-29927",
+      "中间件",
+      "鉴权绕过",
+      "CISA KEV",
+      "自托管"
+    ],
+    "featured": false,
+    "intro": [
+      "CVE-2025-29927 不是新漏洞。2025 年 3 月，GitHub 作为 CNA 发布了这条记录，Vercel 同期发了修复与事后复盘，影响的版本在四天后就有了补丁版本。它在 2026 年 12 月 16 日被列入 CISA 的已知被利用漏洞目录，原因是「已被观察到在野利用」——换句话说，一年多过去，还有足够多的实例没修，攻击者仍在从中获利。",
+      "这条漏洞的技术核心很窄：Next.js 的中间件可以被一个特定请求头跳过。中间件常被用来做登录校验、区域限制、A/B 分流、重写路由，一旦校验环节被跳过，请求会直接落到后面的路由处理逻辑上。如果应用把「只有登录用户能访问」这个判断完全放在中间件里，那么绕过中间件就等于绕过登录。",
+      "值得写一篇复查清单的原因在于：它对部署方式极其敏感。静态导出、Vercel 托管、Netlify、Cloudflare Workers 这几类不受影响，因为它们把路由与中间件解耦了；受影响的是自托管跑 next start 或 output: standalone 的实例。而自托管恰好是国内团队最常用的方式，也是资产台账最容易漏掉的一类。"
+    ],
+    "audience": [
+      "用 Next.js 做管理后台、SaaS 或内部工具的全栈开发者",
+      "维护自托管 Node 应用、反向代理与容器编排的运维",
+      "需要给存量资产做一轮「旧洞复查」的安全工程师"
+    ],
+    "format": [
+      "受影响版本区间、修复版本与 CVSS 取自 CVE 记录与 Vercel 官方事后复盘；「哪些部署方式不受影响」以 Vercel 复盘原文为准",
+      "请求头相关内容只用于编写拦截规则与自查，不提供可用的攻击步骤"
+    ],
+    "roadmap": [
+      "列出所有 Next.js 应用，标注部署方式：Vercel、Netlify、Cloudflare、静态导出，还是自托管",
+      "对自托管的实例，读 package.json 与 lockfile 确认框架版本，不要凭印象",
+      "确认鉴权到底写在哪里：只在 middleware.ts 里，还是在每个路由与服务端函数里也做了校验",
+      "对受影响版本，升级到 12.3.5、13.5.9、14.2.25 或 15.2.3 及以上",
+      "暂时不能升级的，在反向代理层剥离对应请求头，并确认剥离规则对内部调用也生效",
+      "把鉴权判断下沉到数据访问层，让「中间件被跳过」不再等于「校验被跳过」",
+      "用未登录状态直接请求受保护路由，验证返回的是登录页或 401，而不是页面内容",
+      "把这条写进季度复查清单，因为同类「中间件承担安全职责」的设计还会再出现"
+    ],
+    "officialLinks": [
+      {
+        "label": "CVE 记录 · CVE-2025-29927",
+        "url": "https://www.cve.org/CVERecord?id=CVE-2025-29927",
+        "note": "GitHub 作为 CNA 的原始记录，含 CVSS 向量与受影响版本区间"
+      },
+      {
+        "label": "NVD · CVE-2025-29927",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-29927",
+        "note": "CVSS 3.1 9.1，AV:N/AC:L/PR:N/UI:N，CWE-285 与 CWE-863"
+      },
+      {
+        "label": "Vercel 事后复盘",
+        "url": "https://vercel.com/blog/postmortem-on-next-js-middleware-bypass",
+        "note": "官方对成因、影响范围与修复的说明，明确列出不受影响的部署方式"
+      },
+      {
+        "label": "Next.js 官方公告",
+        "url": "https://nextjs.org/blog/cve-2025-29927",
+        "note": "修复版本对照表与升级方式，含各主版本的补丁版本号"
+      },
+      {
+        "label": "CISA KEV 目录",
+        "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+        "note": "2026 年 12 月 16 日批次，共 22 条，本条在其中"
+      }
+    ],
+    "curatedLinks": [
+      "结论先行：如果应用把「是否登录」只写在 middleware 里，并且是自托管部署，那么这条漏洞等于没有鉴权",
+      "受影响区间：11.1.4 至 12.3.4、13.0.0 至 13.5.8、14.0.0 至 14.2.24、15.0.0 至 15.2.2；修复版本分别是 12.3.5、13.5.9、14.2.25、15.2.3",
+      "不受影响的四类：静态导出、Vercel 托管、Netlify、Cloudflare Workers——它们不依赖中间件做路由前置判断，请求头的语义在这些平台上没有作用",
+      "受影响的典型形态：next start 常驻进程、output 为 standalone 的容器镜像、用 Nginx 或 Traefik 反代的 Node 服务",
+      "评分 9.1 的来源是「机密性与完整性高、可用性无影响」：它不改数据、不搞崩服务，只是让你看到不该看到的东西——所以很难从监控上发现",
+      "12 月 16 日这批收录还带了一个信号：KEV 不只看新漏洞，也在清理「补丁发了但没人装」的存量"
+    ],
+    "extraSections": [
+      {
+        "title": "一、为什么一个 2025 年的漏洞在 12 月才进 KEV",
+        "text": "KEV 的收录标准不是「漏洞多严重」，而是「是否已被真实利用」。一个老漏洞进目录，说明攻击者仍在稳定地从它身上获利，而这通常意味着修复率低到值得继续投入。",
+        "items": [
+          "补丁在 2025 年 3 月就发布了，但 Next.js 的主版本迭代很快，很多团队卡在 13.x 或 14.x 的旧次版本上，升级要连带改配置",
+          "自托管部署的实例没有平台侧强制升级：Vercel 上的项目会被平台推着走，而跑在自己服务器上的 Docker 镜像不动就永远不动",
+          "这类漏洞的利用不需要写 exploit：一个请求头而已，扫描器与自动化工具可以直接批量打，成本极低",
+          "后果是「读取」而不是「破坏」，所以即便被利用也很难触发告警——没有异常进程、没有文件落地、没有服务中断",
+          "12 月 16 日那次批量收录一共 22 条，多条属于同类：Tomcat 2023 年的请求走私、Grafana 2025 年的路径问题。这是一次系统性的存量清账"
+        ]
+      },
+      {
+        "title": "二、问题机制：中间件可以被请求头跳过",
+        "text": "Next.js 为了在内部子请求之间传递「这次请求已经过中间件」的信息，用一个自定义请求头做标记。问题在于，这个标记来自外部时也被信任了——服务端看到请求头就认为中间件已经执行过，于是直接进入路由处理。",
+        "items": [
+          "正常的内部调用里，框架自己加上这个头，避免同一请求重复跑中间件逻辑；这是性能优化，本身合理",
+          "缺陷是缺少来源校验：外部请求自带同样的头时，框架无法区分它和内部子请求",
+          "于是一个原本会被中间件重定向到登录页的请求，会直接进入页面或接口的处理函数",
+          "请求头的值与版本有关：13.x 至 15.x 是把 middleware 段重复数次并用冒号连接，12.2 之后是 middleware 或 src/middleware；写拦截规则时要按版本覆盖几种形态，不能只匹配一种",
+          "影响范围取决于鉴权写在哪：如果每个服务端函数里还有独立的会话校验，绕过中间件只是少了一层跳转；如果校验只在中间件里，那就是完全绕过"
+        ]
+      },
+      {
+        "title": "三、谁受影响、谁不受影响",
+        "text": "这张对照表是整篇文章里最该记住的部分。很多团队当年就是因为「我们在托管平台上」而正确地跳过了这条，但也有团队用错了前提——比如把「用了 Vercel 的域名」当成「部署在 Vercel 上」。",
+        "items": [
+          "<strong>不受影响：静态导出</strong>。导出的产物没有服务端中间件，路由由 CDN 或静态服务器决定",
+          "<strong>不受影响：Vercel 托管</strong>。平台侧把路由与中间件解耦，请求头的语义不参与路由决策",
+          "<strong>不受影响：Netlify、Cloudflare Workers</strong>。同上，各平台的适配层已经把这条路径改掉",
+          "<strong>受影响：next start 常驻进程</strong>。这是最典型的自托管形态，也是国内最常见的形态",
+          "<strong>受影响：output 为 standalone 的容器镜像</strong>。产物自带的最小服务器仍然走同一套中间件逻辑",
+          "<strong>需要单独确认：用 Nginx 或 Traefik 反代、前面还有一层 WAF 的部署</strong>。WAF 默认不一定拦这个头，是否拦住取决于规则集，不能假设"
+        ]
+      },
+      {
+        "title": "四、十分钟自查：三件事",
+        "text": "自查不需要搭环境，三条命令加一次手工请求就够了。重点是把「版本」和「鉴权位置」这两件事都确认下来——只确认一件，结论都是不完整的。",
+        "items": [
+          "<strong>第一件，看真实版本</strong>：读 lockfile 而不是 package.json，因为 package.json 里的 ^ 范围不代表实际安装的版本",
+          "<strong>第二件，看鉴权写在哪</strong>：搜 middleware 文件里是否有会话判断，再搜每个受保护路由与服务端函数里是否也有判断。只有前者，就是高危",
+          "<strong>第三件，手工验证</strong>：用未登录状态直接请求一个受保护路由，正常应返回登录页或 401；如果返回了页面内容或接口数据，说明校验可被绕过",
+          "验证时要清掉 Cookie，并注意有些应用会把未登录用户也渲染成「空数据页面」，这种情况看接口返回状态码更准",
+          "如果前面有 CDN 或反代，验证要绕过缓存：带一个随机查询串，或直接打源站地址",
+          "把这套检查写成脚本放进 CI，每次依赖升级后自动跑一遍，比人工复查可靠"
+        ],
+        "code": "# 1) 看实际安装的 Next.js 版本\nnpm ls next --depth=0\n# 或从 lockfile 里取值，避免 package.json 的范围写法造成误判\ngrep -A2 '\"node_modules/next\"' package-lock.json | head -5\n\n# 2) 受影响区间：11.1.4-12.3.4 / 13.0.0-13.5.8 / 14.0.0-14.2.24 / 15.0.0-15.2.2\n#    修复版本：12.3.5 / 13.5.9 / 14.2.25 / 15.2.3\n\n# 3) 确认鉴权是否只写在中间件里\nls middleware.ts src/middleware.ts 2>/dev/null\ngrep -rn \"getServerSession\\|getToken\\|auth()\" middleware.ts src/middleware.ts 2>/dev/null",
+        "language": "bash"
+      },
+      {
+        "title": "五、修复：升级只是第一步",
+        "text": "升级到修复版本能关掉这个入口，但不会改变「鉴权只在一个可以被跳过的地方执行」这个结构问题。这一步的意义在于：先止血，再改造。",
+        "items": [
+          "按主版本选目标：12.x 升到 12.3.5，13.x 升到 13.5.9，14.x 升到 14.2.25，15.x 升到 15.2.3；跨主版本升级要单独排期，别在应急窗口里做",
+          "升级后重跑一遍自查第三条：未登录请求受保护路由，确认返回登录页或 401",
+          "同时检查 Next.js 的其他已知问题：这条漏洞的同年还有缓存投毒与图片优化相关的条目，一次升级能顺带覆盖",
+          "容器镜像要重新构建并推送，只改 lockfile 不重建镜像等于没修；Kubernetes 环境还要确认滚动更新真的拉到了新镜像",
+          "如果应用依赖 CDN 缓存页面，升级后清一次缓存，否则旧版本的响应可能还在边缘节点上",
+          "把版本号写进部署检查清单，让「不是修复版本就不许发布」成为流水线的一部分"
+        ]
+      },
+      {
+        "title": "六、无法升级时的临时拦截",
+        "text": "卡在旧主版本、短期升不动的团队，可以在反向代理层把这个头剥掉。这类控制有效但有边界：它只保护经过代理的流量，且需要覆盖所有入口。",
+        "items": [
+          "<strong>Nginx</strong>：在对应 location 里用 proxy_set_header 把该请求头置空，注意要写在包含应用流量的那个 location，而不是只写在 server 级",
+          "<strong>Apache</strong>：用 RequestHeader unset 剥掉同名头，mod_proxy 与 mod_headers 都要加载",
+          "<strong>云 WAF</strong>：在自定义规则里直接拒绝携带该请求头的请求。比剥离更激进，但要注意内部调用是否需要它",
+          "<strong>容器入口</strong>：如果前面是 Traefik 或 Envoy，在路由中间件里加一条 header 删除规则，别只改边界那一层",
+          "三个容易漏的入口：健康检查路径、静态资源路径、以及给内部服务调用的第二个域名或端口",
+          "拦截上线后要看日志命中量：如果一条都没有，很可能是规则没生效，而不是没人打",
+          "把这条规则标注为临时措施并设到期日，否则它会一直留着，而下一次升级又会以「反正有 WAF」为由被推迟"
+        ],
+        "code": "# Nginx：在应用所在的 location 内剥离该请求头\nlocation / {\n    proxy_set_header x-middleware-subrequest \"\";\n    proxy_pass http://next_app;\n}\n\n# Apache：卸载同名请求头\nRequestHeader unset x-middleware-subrequest\n\n# 验证：带该请求头请求受保护路径，应仍返回登录页或 401\ncurl -s -o /dev/null -w '%{http_code}\\n' \\\n  -H 'x-middleware-subrequest: middleware' https://example.com/dashboard",
+        "language": "bash"
+      },
+      {
+        "title": "七、把鉴权从中间件搬走：长期结构",
+        "text": "这条漏洞最值得记住的教训与 Next.js 无关：任何「只在请求管线的一个可跳过环节做安全判断」的设计，都会在某一天被绕过。区别只是绕过的方式是一个请求头、一个路径变体，还是一个配置项。",
+        "items": [
+          "把会话校验下沉到数据访问层：每个读取用户数据的函数自己校验会话与资源归属，而不是依赖上游已经校验过",
+          "中间件保留为「体验层」职责：未登录跳登录页、按区域重写路由、灰度分流。这些做错了是体验问题，不是安全问题",
+          "服务端函数里做「授权」而不只是「认证」：认证回答「你是谁」，授权回答「你能不能看这条记录」，后者必须在数据查询里做",
+          "接口层再加一道：即使是内部调用，也带上可验证的凭据，不要用「来自内网」当作信任依据",
+          "在代码评审清单里加一条：新增受保护路由时，必须能看到服务端侧的校验代码，只改 middleware 的 PR 不予通过",
+          "对已经上线的存量应用，用「未登录直接请求」的自动化脚本做回归，覆盖所有受保护路径，跑在每次发布前"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cloudflare-oidc-bindings-workers",
+    "title": "Cloudflare Workers 的 OIDC 绑定：用五分钟令牌替掉写死在代码里的云密钥",
+    "date": "2026-12-16",
+    "category": "云端部署",
+    "readTime": "12 分钟",
+    "excerpt": "12 月 16 日 Cloudflare 开放了 Workers 的 OIDC 绑定公测：Worker 可以按需换取一个有效期五分钟的令牌，去调 AWS、Google Cloud、Anthropic 或 OpenAI，凭据不再需要随部署一起塞进环境变量。这条更新解决的是 Serverless 里最尴尬的一类问题——函数没有固定身份、没有磁盘、也没有守护进程，长期密钥只能明文存放。这篇讲清两种绑定各自做什么、五个值得信任的设计取舍、以及什么时候不该用。",
+    "tags": [
+      "Cloudflare Workers",
+      "OIDC",
+      "无密钥鉴权",
+      "AWS SigV4",
+      "AI Gateway",
+      "Serverless 安全"
+    ],
+    "featured": false,
+    "intro": [
+      "Serverless 平台的密钥问题一直很别扭。传统服务器可以把凭据放在一个只有特定进程能读的文件里，再用实例角色或机器身份去换临时令牌；而 Worker 跑在别人的运行时上，没有固定主机、没有可持久化的文件系统，最省事的做法就是把长期密钥写进环境变量或 Secret——能跑，但一旦泄漏就是永久有效。",
+      "12 月 16 日 Cloudflare 把 OIDC 绑定开放公测。思路很直接：Worker 向 Cloudflare 的令牌服务证明「我是哪个 Worker」，换回一个短命的 JWT，再用它去换下游云的临时凭据。Cloudflare 在这里扮演的是身份提供方，下游云扮演的是信任方，而 Worker 自己不需要持有任何长期密钥。",
+      "这篇按「它解决什么问题、两种绑定分别做什么、设计上有哪些取舍、什么场景该用、怎么迁移」五段写。示例只保留结构，具体的配置字段以官方文档为准——公测期的字段名会变，把不确定的写死反而误事。"
+    ],
+    "audience": [
+      "在 Workers 上跑 API、定时任务与 Agent 的后端开发者",
+      "负责云上密钥治理、想把长期 AK 清掉的安全工程师",
+      "用 Workers 调 AI 模型、需要区分环境与团队额度的平台工程师"
+    ],
+    "format": [
+      "绑定类型、issuer 路径、JWT 有效期与拒绝规则取自 Cloudflare 官方博客（2026-12-16）",
+      "示例只展示调用结构，配置字段以控制台与 wrangler 文档为准；公测期接口可能调整"
+    ],
+    "roadmap": [
+      "盘点 Worker 里现有的长期密钥：哪些是云的访问密钥，哪些是模型服务的 API key",
+      "确认下游云是否支持以 OIDC 方式建立信任，AWS 与 Google Cloud 是首选",
+      "在控制台为 Worker 添加 federated_credentials 绑定，并只授予需要的那一个下游服务",
+      "把代码里的密钥读取改成通过绑定发起请求，保留原有的错误处理与重试",
+      "在云侧把信任策略限定到具体 issuer 与 Worker 身份，不要用通配",
+      "灰度：先在非生产环境验证令牌换取与权限边界，再切生产",
+      "删除环境变量里的旧密钥，并确认删除后应用仍正常",
+      "为「令牌换取失败」加监控，这是迁移后最常见的新故障点"
+    ],
+    "officialLinks": [
+      {
+        "label": "Cloudflare 博客 · OIDC 绑定",
+        "url": "https://blog.cloudflare.com/oidc-workers-bindings/",
+        "note": "两种绑定的语义、issuer 路径、五分钟有效期与拒绝规则的一手说明"
+      },
+      {
+        "label": "Cloudflare Workers 文档",
+        "url": "https://developers.cloudflare.com/workers/",
+        "note": "绑定机制、运行时 API 与部署方式，公测期以这里为准"
+      },
+      {
+        "label": "AWS · 以 Web Identity 换取临时凭据",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html",
+        "note": "配置信任策略时的官方参照，重点是条件下的 aud 与 sub"
+      },
+      {
+        "label": "Google Cloud · Workload Identity Federation",
+        "url": "https://cloud.google.com/iam/docs/workload-identity-federation",
+        "note": "属性映射与条件限制的写法，对应 Cloudflare 的 issuer 与 Worker 身份"
+      },
+      {
+        "label": "Cloudflare AI Gateway 文档",
+        "url": "https://developers.cloudflare.com/ai-gateway/",
+        "note": "把模型调用收敛到网关，再让网关持凭据的推荐结构"
+      }
+    ],
+    "curatedLinks": [
+      "结论先行：这套机制的价值不在于「少配一个密钥」，而在于把凭据的有效期从「永久」压到「五分钟」，泄漏窗口缩短了几个数量级",
+      "两种绑定分工明确：federated_credentials 直接给一个带凭据的 fetch，oidc_tokens 只给原始 JWT，前者省事，后者灵活",
+      "AWS 会自动做 SigV4 签名，调用方不用手写签名逻辑；Google Cloud 侧则通过专门的授权头传令牌",
+      "Cloudflare 给每个 Worker 分配一个永久的身份标识，改名字不变、删除重建才变——这一点决定了信任策略能不能长期稳定",
+      "公测期不要把它用在「不能失败」的关键路径上：先做非关键业务，观察令牌换取的成功率与延迟",
+      "一个反直觉的提醒：这套方案不能替代最小权限。短期令牌如果权限过大，泄漏五分钟也够用"
+    ],
+    "extraSections": [
+      {
+        "title": "一、它解决什么问题：把静态密钥换成短期令牌",
+        "text": "把长期密钥放进环境变量，问题不在「明文」，而在「永久」。一个泄漏的长期密钥，攻击者可以慢慢用、慢慢找数据，而团队只能靠事后轮换止损。短期令牌把这个博弈反过来了：攻击者拿到的东西几分钟后就失效。",
+        "items": [
+          "传统服务器的解法是实例角色：机器向云的身份服务证明自己，换临时凭据。Worker 没有固定主机，这套不成立",
+          "Workers 的现状是把密钥放在 Secret 里，随部署下发，生命周期与应用同寿，轮换要靠人工排期",
+          "OIDC 绑定的做法是补上「身份」这一环：Cloudflare 证明「这个请求来自某个具体 Worker」，下游云据此签发临时凭据",
+          "好处有三层：密钥不落地、有效期极短、权限可以按 Worker 粒度切分",
+          "对 Agent 类应用尤其重要——它们会调外部工具、执行别人写的代码，凭据被带出去的概率比普通 API 高得多"
+        ]
+      },
+      {
+        "title": "二、两种绑定：federated_credentials 与 oidc_tokens",
+        "text": "这两种绑定不是替代关系，是两种抽象层次。一个把「换凭据 + 发请求」打包好，一个只给你令牌，剩下的自己接。选哪个取决于下游服务是否在支持列表里。",
+        "items": [
+          "<strong>federated_credentials</strong>：绑定上暴露一个 fetch 方法，调用它时由平台负责换令牌、按目标服务的规范签名，然后把请求发出去",
+          "它内置支持 AWS、Google Cloud、Anthropic、OpenAI 四类目标，覆盖了「对象存储 + 模型调用」这两大高频场景",
+          "对 AWS，平台会自动完成 SigV4 签名；对 Google Cloud 的 Cloud Run，令牌放在专门的授权头里而不是标准的 Bearer 头",
+          "<strong>oidc_tokens</strong>：只暴露 getToken 方法，返回原始 JWT，由调用方自己决定放哪个头、怎么换",
+          "适合下游不在内置列表里的情况，比如自建的鉴权服务、或者需要把令牌转交给另一个系统的场景",
+          "两者可以并存：同一 Worker 里，调 S3 用前者，调自建服务用后者，不必二选一"
+        ]
+      },
+      {
+        "title": "三、五个安全设计细节",
+        "text": "这套机制里有几个设计选择值得单独说，因为它们决定了「出事时能收得住」。理解这些，你在写信任策略时才知道哪些条件必须加。",
+        "items": [
+          "<strong>两个独立的 issuer</strong>：一个给 federated_credentials，一个给 oidc_tokens。分开的意义是下游可以要求「只接受来自 federated 绑定的令牌」，从而排除自行取令牌再转手的路径",
+          "<strong>五分钟有效期</strong>：短到不足以做持久化利用，也短到必须每次现取——这正是它安全的原因，别为了性能把它缓存成小时级",
+          "<strong>永久且稳定的 Worker 标识</strong>：每个 Worker 部署后获得一个固定 ID，改名不影响，删除重建才变。云侧的信任策略可以绑定到这个 ID，避免「同名不同人」的冒用",
+          "<strong>绑定层的目标校验</strong>：拒绝非 HTTPS、拒绝自定义端口、拒绝 URL 里带用户信息、拒绝不在允许列表里的主机。这四条堵的是「把凭据发到攻击者服务器」这类低级但常见的错误",
+          "<strong>与调用方内存隔离</strong>：换取凭据的组件不与业务代码共享内存空间，日志打印、恶意依赖、提示注入都拿不到令牌本体",
+          "还有一个能力容易被忽略：oidc_tokens 可以被指向另一个绑定里的自定义网关 Worker。这样业务代码只看到一个 fetch，真正持凭据的环节被隔离在单独的 Worker 里，权限边界更清楚"
+        ]
+      },
+      {
+        "title": "四、什么时候值得用、什么时候别用",
+        "text": "这套东西不是所有 Worker 都需要。判断标准很简单：是否有长期密钥、密钥的权限是否足够大、泄漏后能不能快速止损。三条里占两条，就值得迁移。",
+        "items": [
+          "<strong>值得用</strong>：Worker 里存着 AWS 访问密钥、Google Cloud 服务账号、或模型服务的 API key，且这些密钥有写权限",
+          "<strong>值得用</strong>：多个团队共用一个 Worker 代码库，但需要按环境区分下游权限——OIDC 可以让每个环境的 Worker 拿到不同范围的凭据",
+          "<strong>值得用</strong>：Agent 会调用模型与工具，提示注入与依赖投毒是现实威胁",
+          "<strong>可以不用</strong>：只读访问公开数据、下游根本不支持 OIDC、或者下游是自建服务且已有成熟的 mTLS",
+          "<strong>暂时别用在关键路径</strong>：公测期，可用性与配额没有 SLA 承诺；先用旁路业务验证",
+          "<strong>别指望它解决权限设计</strong>：短期令牌照样可以被滥用五分钟，最小权限与审计仍然要做"
+        ]
+      },
+      {
+        "title": "五、一个最小示例与迁移步骤",
+        "text": "下面只保留调用结构，不写具体配置字段——公测期字段名可能调整，照抄容易踩空。思路是：绑定在环境里，代码从环境里取绑定，调用方式与普通 fetch 一致。",
+        "items": [
+          "第一步，在 Worker 的设置里添加绑定，选择 federated_credentials，指定目标服务与允许的主机",
+          "第二步，代码里不再从环境变量读密钥，而是拿到绑定对象，用它的 fetch 发请求",
+          "第三步，如果下游是 AWS，确认角色信任策略里的条件包含 issuer 与 Worker 标识两个维度，不要只写服务名",
+          "第四步，如果下游不在内置列表，改用 oidc_tokens 取原始令牌，自己拼 Authorization 头",
+          "第五步，在日志里打印「换取成功/失败」与耗时，但不要打印令牌本身；绑定层会隔离，自己别把口子打开",
+          "第六步，切换完成后删除环境变量里的旧密钥，并在一周后复查是否还有代码在引用它"
+        ],
+        "code": "// 结构示意：绑定挂在 env 上，调用方式与 fetch 一致\nimport { env } from \"cloudflare:workers\";\n\nexport default {\n  async fetch(request) {\n    // 方式一：federated_credentials —— 平台负责换令牌与签名\n    const res = await env.MY_AWS_BINDING.fetch(\n      \"https://my-bucket.s3.amazonaws.com/report.json\",\n      { method: \"GET\" }\n    );\n\n    // 方式二：oidc_tokens —— 只拿原始 JWT，头部自己拼\n    const token = await env.MY_OIDC_BINDING.getToken();\n    const upstream = await fetch(\"https://internal.example.com/api\", {\n      headers: { Authorization: `Bearer ${token}` },\n    });\n\n    return new Response(JSON.stringify({ ok: res.ok, up: upstream.status }), {\n      headers: { \"content-type\": \"application/json\" },\n    });\n  },\n};",
+        "language": "javascript"
+      },
+      {
+        "title": "六、和既有做法的对比",
+        "text": "把四种常见做法放在一起看，能更清楚这套机制的定位：它不是「更安全的密钥管理」，而是「不再需要管理密钥」。",
+        "items": [
+          "<strong>环境变量存长期密钥</strong>：最简单，泄漏即长期失守，轮换靠人；适合权限极小的只读场景",
+          "<strong>Workers Secrets</strong>：比明文环境变量好，有加密与访问控制，但生命周期仍是「不换就永远有效」",
+          "<strong>自建中转服务</strong>：在自己的服务器上换凭据再转发，安全但引入额外跳数与运维成本，还要保护那台中转机",
+          "<strong>OIDC 绑定</strong>：把身份交给平台，凭据现取现用；代价是绑定平台的身份体系，迁移时需要重建信任",
+          "选择时的实际考量：如果你的 Worker 已经在 Cloudflare 上，边际成本几乎为零；如果只是偶尔调一次模型，用网关集中持凭据更划算"
+        ]
+      },
+      {
+        "title": "七、限制与后续",
+        "text": "公测期的功能边界要说清楚，避免把它当成万能方案。下面几条是目前已知的限制，以及各自对应的绕行方式。",
+        "items": [
+          "内置目标只有四类，其他服务要靠 oidc_tokens 自己接；这意味着签名、刷新、错误处理都要自己写",
+          "五分钟有效期意味着高频调用会有额外的换取开销；实测前不要假设它能忽略不计，尤其是批量任务",
+          "身份绑定在 Worker 粒度，不细分到「同一个 Worker 的不同请求」；需要更细粒度时，在令牌之外再加应用层授权",
+          "删除并重建 Worker 会换新标识，云侧信任策略要同步更新——这是迁移与重建时必须检查的一项",
+          "多环境（开发、预发、生产）要分别配置信任关系，别用同一个 Worker 承担所有环境的下游权限",
+          "对个人项目，最实用的起步方式是：先把一个存着写权限密钥的 Worker 迁过来，跑一周看成功率，再决定要不要全面铺开"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vercel-december-ci-gate-flag-cleanup-2fa",
+    "title": "Vercel 12 月这七条：CI 结果变成上线闸门、Agent 自动清理失效开关、以及 2027 年前的强制 2FA",
+    "date": "2026-12-15",
+    "category": "云端部署",
+    "readTime": "12 分钟",
+    "excerpt": "12 月 9 日到 15 日，Vercel 连着发了七八条更新，方向很一致：把「部署」这件事从「点一下按钮」变成「有前置条件、有事后清理、有身份约束的流程」。Vercel CI 变成了 Deployment Check，没过就不许提升到生产；Vercel Agent 会在功能开关只服务一个值三天后自动开 PR 删掉它；2027 年 1 月 20 日之前所有账号必须开双因素。这篇按「哪些改变流程、哪些只是加了个选项」分开讲。",
+    "tags": [
+      "Vercel",
+      "Deployment Check",
+      "Feature Flags",
+      "双因素认证",
+      "Python 3.15",
+      "Terraform",
+      "AI Gateway"
+    ],
+    "featured": false,
+    "intro": [
+      "这一轮更新里最重要的不是某个新功能，而是部署流程里多了一道「不通过就不许上线」的关卡。Vercel CI 从「一个可以单独跑的检查」变成了 Deployment Check 的一种：检查不通过时，部署不会被提升到生产环境。对习惯了「构建成功就上线」的团队，这是一个需要改流程的变化。",
+      "第二条值得单独说：Vercel Agent 开始处理功能开关的技术债。当一个开关在生产环境只服务同一个值超过三天，Agent 会自动开 PR 把失效的分支删掉。这件事人工做起来枯燥、容易漏，但拖着不做，代码里会积一堆永远不会走到的路径——它们不报错，只是让每次改动都更危险。",
+      "其余几条更偏「选项」：Python 3.15 支持、GitHub SHA-256 仓库、Terraform 的 OIDC 换取、Secure Compute 的连接测试、AI Gateway 的模型增减。本篇把它们按「改流程」「改配置」「只是多一个能力」三类分开，方便判断哪些需要动作。"
+    ],
+    "audience": [
+      "用 Vercel 部署前端与全栈应用、负责发布流程的工程师",
+      "管理团队账号安全与合规的安全负责人",
+      "用 Terraform 管理平台配置、需要把凭据收口的平台工程师"
+    ],
+    "format": [
+      "条目与日期取自 Vercel 官方 changelog（12 月 9 日至 15 日）；具体开关位置与限制以官方文档为准",
+      "只讲配置与流程影响，不涉及平台内部实现"
+    ],
+    "roadmap": [
+      "确认项目是否已经启用 Vercel CI，以及它是否被设置为阻断式检查",
+      "梳理生产环境的功能开关，找出「长期只服务一个值」的条目",
+      "评估是否让 Agent 自动开清理 PR：先只在一个仓库试用，观察 PR 质量",
+      "检查账号是否已开双因素，并把 2027 年 1 月 20 日这个截止日记进合规日历",
+      "需要 Python 3.15 的项目显式指定运行时版本，不要依赖默认值",
+      "Terraform 管理的项目把长期令牌换成 OIDC 换取，减少静态凭据",
+      "GitHub 仓库启用了 SHA-256 的，确认部署链路能正常读取",
+      "把「部署前置检查」和「开关清理」写进发布规范，否则新能力很快会被忘掉"
+    ],
+    "officialLinks": [
+      {
+        "label": "Vercel Changelog",
+        "url": "https://vercel.com/changelog",
+        "note": "本轮所有条目的原始出处，按日期排列"
+      },
+      {
+        "label": "Vercel CI 文档",
+        "url": "https://vercel.com/docs/vercel-cI",
+        "note": "作为 Deployment Check 的配置方式与阻断行为"
+      },
+      {
+        "label": "Vercel 双因素认证说明",
+        "url": "https://vercel.com/docs/two-factor-authentication",
+        "note": "强制时间点、支持的验证方式与团队成员的例外处理"
+      },
+      {
+        "label": "Vercel Feature Flags 文档",
+        "url": "https://vercel.com/docs/feature-flags",
+        "note": "开关的定义方式，以及 Agent 清理 PR 的触发条件"
+      },
+      {
+        "label": "Vercel Terraform Provider",
+        "url": "https://registry.terraform.io/providers/vercel/vercel/latest/docs",
+        "note": "OIDC 令牌换取相关配置，替代长期 API 令牌"
+      }
+    ],
+    "curatedLinks": [
+      "结论先行：这一轮真正需要改流程的只有两条——把 CI 设成阻断式检查、以及安排功能开关的清理机制；其余都是可选项",
+      "阻断式检查的价值在于把「构建通过」和「可以上线」分开：前者只说明代码能编译，后者才说明质量门禁过了",
+      "Agent 自动清理开关的触发条件是「生产环境只服务一个值超过三天」，不是「代码里没引用」——这两者的区别很重要，后者容易误删灰度中的开关",
+      "2027 年 1 月 20 日是硬期限，不是建议；团队账号越多，越要提前处理，因为总会有几个长期不登录的成员卡住",
+      "Python 3.15 只是「支持」，默认仍然是 3.12；不显式指定的项目不会自动升级，这一点既省事也容易误判",
+      "AI Gateway 的模型列表变化很快，把模型名写死在代码里的项目每月都该对一次账"
+    ],
+    "extraSections": [
+      {
+        "title": "一、部署门禁：CI 结果变成「能不能上线」的开关",
+        "text": "Vercel CI 原来的定位是「一个可以并行跑的检查」，现在它可以是 Deployment Check 的一种：检查不通过，部署就不会被提升到生产。差别在于「提示」与「阻断」。",
+        "items": [
+          "Deployment Check 是部署流程里的一个环节，成功才允许提升；CI 接进来之后，测试、类型检查、构建校验都能挂在这个环节上",
+          "对团队的实际影响：以前「测试红了但急着发」还能手动跳过，现在需要有人去改检查配置，这个动作会留下记录",
+          "配置时的取舍：把所有检查都设成阻断会让发布变慢，建议只阻断「失败即不可上线」的那几项，其余保持提示",
+          "注意区分 Preview 与 Production：多数团队只在 Production 上阻断，Preview 保持宽松，避免每个 PR 都卡住",
+          "这条能力与 Vercel Agent 的代码评审是互补的：评审负责发现问题，CI 负责拦住结果",
+          "一个容易忽略的细节：阻断式检查会让「回滚」也走同一条路径，回滚前要确认检查本身没坏，否则紧急时刻会被自己的门禁挡住"
+        ]
+      },
+      {
+        "title": "二、Agent 开始清理失效开关",
+        "text": "功能开关的问题不在「加」，在「减」。一个上线三个月的开关，如果一直只走 true 分支，那 false 分支就是死代码；它不会报错，但会让每次阅读和改动都多一层判断。",
+        "items": [
+          "触发条件：某个开关在生产环境连续三天只服务同一个值。这个判据比「代码里没引用」更贴近事实——它看的是运行数据，不是静态搜索",
+          "动作：Agent 自动开一个 PR，删掉失效分支与相关配置，等人审。不是自动合并，这一点决定了它可以安全地开在存量仓库上",
+          "第一天该做的：先在一个不关键的仓库打开，观察它开的 PR 质量，尤其是对「灰度中的开关」会不会误判",
+          "需要人工把关的三类：涉及计费与权限的开关、与外部合同绑定的开关、以及「故意留着做应急回退」的开关",
+          "把清理 PR 纳入常规评审节奏，避免积压——一堆没人看的自动 PR 比没有更糟，会稀释评审注意力",
+          "这条能力真正的价值是把「技术债清理」从「想起来才做」变成「有数据触发的常规动作」"
+        ]
+      },
+      {
+        "title": "三、2FA 强制：2027 年 1 月 20 日",
+        "text": "平台把双因素从「建议」改成「必须」，对团队的影响不在技术，在流程：总会有几个成员因为换手机、长期不登录、或用了不支持的验证方式而卡住。",
+        "items": [
+          "硬期限是 2027 年 1 月 20 日，所有账号都要在此之前完成设置；未完成的账号在到期后会影响登录与部署权限",
+          "提前处理的三类人：长期不登录但仍在团队成员列表里的、用共享账号的、以及只在本地保存恢复码的",
+          "恢复码要单独存放：2FA 一旦丢失设备，恢复码是唯一的进入方式，把它和密码放在同一个密码管理器里等于没有备份",
+          "团队层面建议指定一个人负责核对成员列表，把「离任未移除」的账号清掉——这类账号既是安全风险，也是 2FA 推进的阻力",
+          "对 CI 与自动化，别用个人账号的令牌绕过 2FA：应该走团队级令牌或 OIDC 换取，这也正好对应本轮 Terraform 的那条更新",
+          "把截止日写进合规日历并设两个提醒点：提前 90 天与提前 30 天，后者留给「有人真的搞不定」的兜底时间"
+        ]
+      },
+      {
+        "title": "四、运行时与仓库：Python 3.15、SHA-256、Entire",
+        "text": "这三条都属于「多了一个选项」，但如果你的项目正好在相关场景里，忽略它们会带来意外的行为差异。",
+        "items": [
+          "<strong>Python 3.15 支持</strong>：可以显式指定，默认运行时仍然是 3.12。这意味着不指定版本的项目不会自动升级——升级带来的行为差异也就不会突然出现，但同时拿不到新版本的语言特性",
+          "<strong>GitHub SHA-256 仓库</strong>：GitHub 正在推进用 SHA-256 作为对象哈希，平台侧开始支持这类仓库。如果你的仓库已经切换，部署链路要验证一遍，尤其是依赖提交哈希做缓存键的环节",
+          "<strong>Entire Git 仓库</strong>：支持接入完整的仓库形态，适合需要保留历史与多分支的大型项目；对小型静态站没有实际差别",
+          "这三条的共同建议：在项目配置里显式声明版本与仓库类型，不要依赖平台默认值。默认值会在某一天改变，而改变不会通知到每个项目",
+          "对 Python 项目，升级前先在 Preview 环境跑一遍依赖安装：3.15 上部分含 C 扩展的包可能还没有预编译轮子，构建时间会明显变长"
+        ]
+      },
+      {
+        "title": "五、AI Gateway 的模型变动",
+        "text": "这一周 AI Gateway 上架了新的模型，也有短期免费的额度。对用网关统一管理模型调用的团队，这类变动的处理方式应该固定下来，而不是每次临时决定。",
+        "items": [
+          "新模型上架后，先在测试项目里跑一遍既有的提示词回归集，再决定是否切流量；不要因为「更新更强」就直接替换生产模型",
+          "短期免费额度适合做对比测试：同一批输入分别跑旧模型与新模型，比较输出质量、延迟与 token 消耗",
+          "把模型名做成配置项而不是常量：模型会下架、会改名、会改计费，写死在代码里的项目每次都要改代码发版",
+          "网关侧的价值是统一计费与限流：即便模型换了，配额与告警策略不用重做",
+          "对成本敏感的团队，建议给每个环境设置不同的预算上限，避免测试流量吃掉生产额度",
+          "下架通知要有人负责接收：模型下线通常只发一次通知，错过之后表现为「线上突然报模型不存在」"
+        ]
+      },
+      {
+        "title": "六、Terraform 与 Secure Compute",
+        "text": "这两条都在解决同一个问题：让基础设施变更走可审计的路径，而不是靠人在控制台点。",
+        "items": [
+          "Terraform provider 支持 OIDC 令牌换取，意味着不必再把长期 API 令牌写进 CI 的变量里；令牌现取现用，泄漏窗口大幅缩短",
+          "迁移顺序：先在只读的 plan 流程里试，确认换取成功，再把 apply 流程切过去；apply 权限更大，出错代价更高",
+          "Secure Compute 的连接测试可以在改动网络配置前验证连通性，避免「改完才发现不通，先回滚再说」",
+          "这两条与 2FA 强制的关联：自动化不该依赖个人账号，OIDC 与团队级凭据是让「强制 2FA」与「自动部署」共存的唯一方式",
+          "对只用 Hobby 计划的个人项目，这些能力多数用不上，不必为了「规范化」去搭一套 Terraform"
+        ]
+      },
+      {
+        "title": "七、这七条里现在就该动的三件",
+        "text": "更新读完容易，落地难。按投入产出排，下面三件事的收益最直接，且都能在一周内完成。",
+        "items": [
+          "<strong>第一件，给生产环境加阻断式检查</strong>：只挂「失败即不可上线」的两三项，先跑两周看误报率，再决定是否扩大",
+          "<strong>第二件，清一遍功能开关</strong>：哪怕不开 Agent 自动开 PR，也先导出「连续一周只服务一个值」的开关清单，人工评估哪些该删",
+          "<strong>第三件，核对 2FA 覆盖率</strong>：把团队成员列表拉出来逐个确认，顺便清掉离任账号——这件事越晚做越麻烦",
+          "其余四条按项目实际情况处理：Python 项目对一次运行时版本，用 Terraform 的团队试一次 OIDC 换取，用 AI Gateway 的团队对一次模型清单",
+          "一个提醒：这些能力都在快速迭代，配置项的默认值会变。把「显式声明」当成习惯，比记住某个版本的默认行为更可靠"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "copilot-run-program-tool-calling-astra",
+    "title": "Copilot 的程序化工具调用：run_program 把一串工具调用写成一个程序，顺手省掉几十轮对话",
+    "date": "2026-12-15",
+    "category": "AI 编程",
+    "readTime": "13 分钟",
+    "excerpt": "12 月 10 日 GitHub 给 Copilot 开放了程序化工具调用的公测：模型不再一个一个调工具、每轮都把结果读回上下文，而是写一段受限的 JavaScript，在沙箱里连续调用工具、在程序里过滤和聚合，只把最终结果带回对话。12 月 11 日 GPT-6.3 Astra 正式可用，按 OpenAI 牌价计费、默认启用。这两条放在一起看，指向同一件事：把「贵的那部分」从上下文窗口里挪出去。",
+    "tags": [
+      "GitHub Copilot",
+      "run_program",
+      "工具调用",
+      "GPT-6.3 Astra",
+      "上下文成本",
+      "AI 编程"
+    ],
+    "featured": true,
+    "intro": [
+      "Copilot 里的工具调用一直是「一轮一个」：模型决定调哪个工具，运行时执行，结果整段塞回上下文，模型再决定下一步。查三个文件还好，查三十个文件就不一样了——三十次往返、三十段结果，全部压在上下文里，既慢又贵，还容易在长上下文里丢掉早期的关键信息。",
+      "12 月 10 日开放公测的程序化工具调用改的就是这个结构。模型可以写一段 JavaScript，在受限的沙箱里连续调用工具，用循环、条件、数组操作把结果处理完，只把需要的那部分返回对话。GitHub 给的适用场景很具体：过滤、连接、去重、先抽取再加工——这些恰好是「用自然语言描述很啰嗦、用代码写三行」的事情。",
+      "同一天到第二天，Copilot 还连着发了图片生成正式可用、GPT-6.3 Astra 上线、代码评审不再计入云代理用量。这几条的共同点是「成本结构变了」，而不是「能力变强了」。这篇按「机制、收益、开关、模型、省钱」五段讲，最后给团队三条落地规则。"
+    ],
+    "audience": [
+      "每天用 Copilot 做批量重构、跨文件搜索与依赖分析的开发者",
+      "给团队管 Copilot 预算与策略的技术负责人",
+      "在 Copilot SDK 上搭内部工具的平台工程师"
+    ],
+    "format": [
+      "功能范围、沙箱限制、版本门槛与计费口径取自 GitHub Changelog（2026-12-10 至 12-12）",
+      "示例代码为结构示意，实际 API 以官方文档与 SDK 版本为准"
+    ],
+    "roadmap": [
+      "确认团队使用的 Copilot 入口版本是否达到门槛：CLI、桌面应用、VS Code 扩展、SDK 各有自己的最低版本",
+      "在个人环境里打开程序化工具调用，先用「跨十个文件找一处配置」这类任务试一次",
+      "对比同一任务的两种跑法：一轮一调 vs 写程序，记录轮次、耗时与输出质量",
+      "把适合的任务类型列出来：批量过滤、去重、跨文件聚合；把不适合的也列出来：需要频繁人工确认的",
+      "管理员侧确认 GPT-6.3 Astra 是否默认启用，以及是否需要先审后用",
+      "核对计费口径：新模型的输入输出单价、图片生成是否计入 AI credits",
+      "把「模型名不写死」写进内部规范，改成首选加回退的组合",
+      "一个月后回看账单与任务通过率，再决定是否扩大使用范围"
+    ],
+    "officialLinks": [
+      {
+        "label": "GitHub Changelog · 程序化工具调用",
+        "url": "https://github.blog/changelog/label/copilot/",
+        "note": "run_program 的定位、沙箱限制、各入口的最低版本与默认关闭说明"
+      },
+      {
+        "label": "GitHub Changelog · GPT-6.3 Astra",
+        "url": "https://github.blog/changelog/label/copilot/",
+        "note": "可用计划、按牌价计费的口径与管理员开关"
+      },
+      {
+        "label": "GitHub Changelog · 图片生成正式可用",
+        "url": "https://github.blog/changelog/label/copilot/",
+        "note": "可用计划、AI credits 计费与「Made with AI」水印选项"
+      },
+      {
+        "label": "GitHub Changelog · 决策模型公测",
+        "url": "https://github.blog/changelog/label/copilot/",
+        "note": "单请求最多 32 个问题的限制与 CLI 的 JSONL 输出"
+      },
+      {
+        "label": "Copilot 文档",
+        "url": "https://docs.github.com/en/copilot",
+        "note": "各入口的功能对照与版本要求，公测期以这里为准"
+      }
+    ],
+    "curatedLinks": [
+      "结论先行：run_program 省的不是「模型思考」的钱，是「把工具结果反复读进上下文」的钱；任务涉及的文件越多，收益越明显",
+      "默认关闭是刻意的：它让模型执行自己写的代码，虽然沙箱受限，但对「不可信输入」敏感的项目应该先评估再开",
+      "GPT-6.3 Astra 默认启用，管理员没关就会用上；计费按 OpenAI 牌价，输入 8 美元、输出 40 美元每百万 token",
+      "代码评审不再计入云代理用量，这条对重度使用评审的团队影响最大，等于同一份预算能多跑很多次",
+      "决策模型单请求最多 32 个问题，适合「一次性把方案选项问清」，不适合需要来回追问的探索",
+      "12 月 14 日那批模型退役已经落地，Kimi K3 顺延到 12 月 18 日；把模型名写死在 CI 参数里的项目要在这几天改完"
+    ],
+    "extraSections": [
+      {
+        "title": "一、run_program：把一串工具调用收敛成一段程序",
+        "text": "机制本身不复杂：给模型一个新工具，这个工具的执行体是一段 JavaScript，在受限环境里跑，能调用其他工具。区别在于「谁来做循环」——以前是模型在对话里一轮一轮地做，现在是程序在沙箱里做。",
+        "items": [
+          "以前的形态：模型输出「调用工具 A」，运行时执行，结果全文回到上下文，模型看到结果再输出「调用工具 B」。每一步都要一次模型推理",
+          "现在的形态：模型输出一段程序，程序里连续调用 A、B、C，中间用数组方法过滤去重，最后只返回汇总结果。整个过程只有一次模型推理",
+          "沙箱边界很明确：没有文件系统、没有网络、没有 shell，除非这些能力已经作为工具提供给它；程序只能通过工具接口与外界交互",
+          "适用场景由 GitHub 明确列出：过滤、连接、去重、先抽取再加工。这类任务的共性是「数据量大但逻辑简单」",
+          "不适用：需要人逐步确认的操作、依赖中间结果做判断且判断本身需要理解语义的任务、以及错误处理复杂的流程",
+          "一个直觉判断：如果你发现自己在对话里反复说「把刚才那些结果里符合条件的挑出来」，这个功能就是为它准备的"
+        ]
+      },
+      {
+        "title": "二、省的是轮次，不只是 token",
+        "text": "直觉上会把它理解成「省 token」，但更准确的说法是「省往返」。往返的代价不只是钱：每一次往返都有延迟，而且每段工具结果都会永久占据上下文的一部分，越往后越挤。",
+        "items": [
+          "延迟：三十次往返，每次几百毫秒到几秒，累积起来是几分钟；写成程序之后是「一次推理 + 三十次工具执行」，工具执行可以并行",
+          "上下文污染：中间结果留在上下文里，会挤掉真正重要的信息，模型在长上下文里对早期内容的注意力会下降",
+          "稳定性：程序里的循环是确定的，不会因为「模型忘了刚才做过什么」而重复调用同一个工具",
+          "可复用：写好的程序可以在相似任务上直接改参数复用，而对话式的调用每次都要重新描述一遍",
+          "仍然存在的成本：工具本身的执行开销没有减少，如果被调用的是收费接口，钱还是照花",
+          "所以收益的排序是：任务涉及的工具调用越多、单次结果越大、逻辑越机械，收益越高"
+        ]
+      },
+      {
+        "title": "三、打开方式与四条边界",
+        "text": "这个功能默认关闭，需要显式打开，而且四个入口各有自己的版本门槛。门槛没到的时候，表现为「这个能力好像不存在」，而不是报错，所以先对版本。",
+        "items": [
+          "CLI 需要 1.0.123 及以上，桌面应用需要 1.7.0 及以上，VS Code 的 Copilot Chat 扩展需要 1.150.0 及以上，SDK 需要 2.0.11 及以上",
+          "所有计划都能用，包括免费计划；限制在功能层面，不在订阅层面",
+          "边界一：沙箱不能访问文件系统、网络与 shell，除非这些能力以工具形式提供——这意味着它能做的事严格受限于你给了哪些工具",
+          "边界二：程序由模型生成，逻辑可能出错；跑之前最好让它先输出计划，人看一眼再执行",
+          "边界三：涉及写操作时，先在小范围试；程序里的循环会把一个错误的写操作放大成几十次",
+          "边界四：日志与可观测性。程序内部的中间结果不一定出现在对话里，排查失败时要能看到程序的执行记录，否则只能猜"
+        ],
+        "code": "// 结构示意：模型写出的程序长什么样\n// 目标：在多个文件里找出所有引用旧配置名的位置，只返回汇总\nconst files = await tools.search_files({ pattern: \"**/*.{ts,js,json}\" });\n\nconst hits = [];\nfor (const f of files.slice(0, 200)) {\n  const text = await tools.read_file({ path: f.path });\n  const lines = text.split(\"\\n\");\n  lines.forEach((line, i) => {\n    if (line.includes(\"OLD_CONFIG_KEY\")) {\n      hits.push({ file: f.path, line: i + 1, text: line.trim() });\n    }\n  });\n}\n\n// 只把去重后的汇总带回对话，而不是几百个文件的全文\nreturn { total: hits.length, files: [...new Set(hits.map(h => h.file))] };",
+        "language": "javascript"
+      },
+      {
+        "title": "四、GPT-6.3 Astra：默认启用，按牌价计费",
+        "text": "12 月 11 日上线的 GPT-6.3 Astra 面向 Pro+、Max、Business 与 Enterprise 四类计划。它的特殊之处在于计费方式：不走「按请求数折算」的老口径，而是按 OpenAI 的牌价直接算 token。",
+        "items": [
+          "单价是输入 8 美元、输出 40 美元每百万 token，与 OpenAI 侧一致；这意味着成本会随上下文长度线性变化，长对话更贵",
+          "默认启用：管理员没有主动关闭的话，成员就能选到它。想要「先审后用」的组织必须去后台改默认策略",
+          "对成本敏感的场景，优先用它做「短输入、短输出、高难度」的任务：复杂重构、疑难报错分析；不适合拿它做大批量的机械改写",
+          "与 run_program 的组合最划算：一次推理、多次工具执行，等于把昂贵的推理次数压到最低",
+          "模型选择器的选项会随着上架下架变化，把「首选 + 回退」写进团队约定，比记住当前有哪些模型更实用",
+          "12 月 14 日六个模型退役已生效，Kimi K3 顺延到 12 月 18 日；这两个日期之后，写死模型名的自动化脚本会直接失败"
+        ]
+      },
+      {
+        "title": "五、省额度的两个开关",
+        "text": "这一轮还有两条不起眼但很实用的变化，都直接影响额度消耗。对每天都用 Copilot 做评审的团队，价值比新模型更大。",
+        "items": [
+          "<strong>代码评审不再计入云代理用量</strong>：付费计划下，让 Copilot 评审 PR 不消耗云代理的额度，等于同一份预算能多跑很多评审",
+          "<strong>仓库级严重度过滤</strong>：12 月 9 日起可以按仓库设置只让高严重度的问题出现在评审里，减少噪音，也减少无关的上下文消耗",
+          "两条的组合用法：在活跃仓库上开严重度过滤，把评审频率提上去；噪音降下来之后，人才会真的看评审意见",
+          "注意「不计入」与「无限」的区别：额度口径调整了，但平台仍有速率限制，批量触发仍可能被限流",
+          "对个人用户，最直接的动作是把评审从「发 PR 后手动点一次」改成「默认开启」，反正不额外计费",
+          "把这两条写进团队规范：评审默认开、只报高危；否则新能力上线两周后就会回到原来的用法"
+        ]
+      },
+      {
+        "title": "六、决策模型：一次问 32 个问题",
+        "text": "12 月 12 日公测的决策模型换了另一个方向：不是让模型多做事，而是让它在一次请求里回答一批结构化问题。适合把「方案对比」这类反复讨论压缩成一次调用。",
+        "items": [
+          "单次请求最多 32 个问题，每个问题独立作答，输出是结构化的结果而不是一段散文",
+          "典型用法：让它在同一份代码或文档上，同时回答「有哪些风险」「哪些地方缺测试」「哪些命名不一致」——一次拿全，不用来回追问",
+          "CLI 侧支持把决策结果以 JSONL 输出，便于接进脚本做后续处理",
+          "适合：评审前的自查清单、迁移前的风险评估、把模糊需求拆成可执行项",
+          "不适合：需要根据上一问的答案决定下一问的探索性分析；那种场景仍要对话式推进",
+          "一个实践技巧：把 32 个问题写成固定清单存进仓库，每次评审复用，结论才可比较"
+        ]
+      },
+      {
+        "title": "七、团队落地的三条规则",
+        "text": "这些能力单独看都很小，合起来会改变团队的使用习惯。与其逐条推广，不如定三条规则，让新能力自然被用起来。",
+        "items": [
+          "<strong>规则一：模型名不写死</strong>。CI 参数、自定义 agent 配置、共享的 IDE 设置里出现具体模型名的地方，一律改成「首选 + 回退」，并记录当前首选是哪个",
+          "<strong>规则二：批量任务先想「能不能写成程序」</strong>。凡是涉及十个以上文件的检索、过滤、聚合，先试 run_program，再退回对话式",
+          "<strong>规则三：每月的第一天对一次账</strong>。看三件事：账单结构有没有变、模型清单有没有变、有没有开关被悄悄默认启用",
+          "给个人的最小版本：这周把程序化工具调用打开，用它做一次「跨目录找配置」的任务，感受一下轮次差异，再决定要不要改工作习惯",
+          "给管理员的提醒：默认启用意味着「不做决定」也是一种决定。新模型上线时，至少在后台看一眼默认策略是否与组织的采购口径一致"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "copilot-desktop-4-office-canvas-artifacts",
+    "title": "GitHub Desktop 4.0 与 Copilot 的文档化转向：提交身份按账号、改动按逻辑拆成多个提交",
+    "date": "2026-12-12",
+    "category": "AI 工具",
+    "readTime": "12 分钟",
+    "excerpt": "12 月上中旬，GitHub 连着发了三件看起来不相关、实际上指向同一件事的更新：Desktop 4.0 让同一个仓库可以按账号提交、并让 Copilot 把一堆混在一起的改动拆成若干逻辑提交；Copilot 的画布开始能直接创建和编辑 Word、Excel、PowerPoint 并生成 OneDrive 链接；issue artifacts 正式可用，把 AI 生成的计划、调研与可视化挂到 issue 上长期保存。它们合起来说明：AI 正在从「写代码」走进「写文档、提交改动、留证据」这些周边环节。",
+    "tags": [
+      "GitHub Desktop",
+      "Copilot",
+      "提交拆分",
+      "Office 文档",
+      "issue artifacts",
+      "协作流程"
+    ],
+    "featured": false,
+    "intro": [
+      "GitHub Desktop 4.0 的核心改动只有一句话：提交身份从「按机器」变成了「按账号」。以前一台电脑配一个 git 用户名和邮箱，同时处理公司与个人仓库的人，会看到提交记录里出现错误的作者；现在可以为每个仓库指定提交时使用的账号，Desktop 会在这些身份之间切换。",
+      "配套的能力是「把改动拆成多个提交」。这件事在真实项目里很常见：修一个 bug 的途中顺手改了三处格式、补了一段注释，最后变成一个巨大的提交，评审的人只能整段看。Copilot 在 Desktop 里可以对选中的改动分组，自动生成若干条提交与提交信息——它做的是机械劳动，判断仍然在人这边。",
+      "另外两条分别指向文档与证据：Copilot 的画布能直接编辑 Office 文件，issue artifacts 让 AI 的产出有了固定的落点。这篇把三件事分开讲清楚，再谈它们对团队工作流的实际影响。"
+    ],
+    "audience": [
+      "同一台电脑上处理多个 GitHub 身份（公司、开源、个人）的开发者",
+      "希望提交历史更可读、评审更轻松的技术负责人",
+      "用 Copilot 做调研与方案输出、需要把产出沉淀下来的产品与项目经理"
+    ],
+    "format": [
+      "功能范围与默认开关状态取自 GitHub Changelog（2026-12-10 至 12-11）；Desktop 版本号为 4.0",
+      "涉及企业管理员的策略项以 GitHub 文档为准，公测功能可能调整"
+    ],
+    "roadmap": [
+      "升级到 GitHub Desktop 4.0，检查是否有仓库的提交作者显示为错误身份",
+      "按仓库配置提交身份，把公司仓库与个人仓库分开，避免再出现混用",
+      "在账号设置里指定「哪些仓库归哪个账号」，减少每次手动切换",
+      "找一次改动较杂的分支，试用 Copilot 的提交拆分，对比人工拆分的质量",
+      "评估是否在团队内推荐这个流程，重点是提交信息的可读性而非数量",
+      "需要编辑 Office 文件的场景，先确认 Copilot 画布在所在计划里是否可用",
+      "在 issue 里试一次 artifacts，把方案或调研结果挂上去，替代聊天记录",
+      "为企业成员确认默认开关状态，决定是开放还是限制"
+    ],
+    "officialLinks": [
+      {
+        "label": "GitHub Changelog · Desktop 4.0",
+        "url": "https://github.blog/changelog/label/copilot/",
+        "note": "按账号提交身份、Copilot 提交拆分、账号级设置的原始说明"
+      },
+      {
+        "label": "GitHub Changelog · Office 文件与画布",
+        "url": "https://github.blog/changelog/label/copilot/",
+        "note": "支持的格式、协作方式与不同计划的默认开关"
+      },
+      {
+        "label": "GitHub Changelog · issue artifacts 正式可用",
+        "url": "https://github.blog/changelog/label/copilot/",
+        "note": "artifacts 的类型、查看方式与在 Copilot 应用中编辑 HTML 的能力"
+      },
+      {
+        "label": "GitHub Desktop 下载与发行说明",
+        "url": "https://desktop.github.com/release-notes/",
+        "note": "4.0 的完整变更清单，含更新检查与最近仓库重复项的修复"
+      },
+      {
+        "label": "GitHub 文档 · 提交邮箱与身份",
+        "url": "https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-user-account/managing-email-preferences",
+        "note": "多身份场景下邮箱与提交归属的正确配置方式"
+      }
+    ],
+    "curatedLinks": [
+      "结论先行：Desktop 4.0 真正解决问题的是「多身份混用」——同一个仓库的提交作者不再取决于这台机器配了谁",
+      "Copilot 的提交拆分是「按逻辑分组并生成信息」，最终分组仍需人确认；把它当加速器，不要当自动挡",
+      "Office 文件在画布里可以创建和编辑，并生成 OneDrive 或 SharePoint 链接，这意味着产出可以直接进团队文档流，而不是停在聊天窗口",
+      "issue artifacts 的价值是「有固定落点」：AI 生成的计划、调研、可视化挂在 issue 上，过两周还能找到，不依赖谁记得当时的对话",
+      "对 Business 与 Enterprise，Office 编辑默认关闭，需要管理员主动开启；Individuals 则是默认开启",
+      "这一轮三件事的共同取向：让 AI 的产出进入既有的协作流程，而不是创造一个新的流程"
+    ],
+    "extraSections": [
+      {
+        "title": "一、Desktop 4.0：提交身份从「按机器」变成「按账号」",
+        "text": "git 的作者信息本质上是两条配置：user.name 与 user.email。它们默认按仓库或全局设置，而 Desktop 以前只能读全局那一份。多身份的人要么改全局配置，要么在命令行里临时覆盖，都容易出错。",
+        "items": [
+          "4.0 的做法是允许为每个仓库指定提交时使用的账号，Desktop 在这个仓库里提交时会使用对应身份",
+          "实际收益：公司仓库与个人开源仓库混用一台电脑时，提交记录不再出现错误的作者与头像",
+          "配套的账号级设置可以指定「哪些仓库归哪个账号」，减少每次打开项目都要手动确认",
+          "对团队的意义：提交归属正确之后，代码归属统计、合规审计与贡献度报表才有意义",
+          "仍需注意：命令行提交不受 Desktop 的设置影响，如果两种方式混用，要在仓库级 git config 里也写一份",
+          "4.0 还修了两个长期存在的小问题：更新检查偶尔返回错误的版本状态、外部编辑器与最近仓库列表里出现重复项"
+        ]
+      },
+      {
+        "title": "二、让 Copilot 把改动拆成多个提交",
+        "text": "把一堆改动拆成若干提交，是评审体验里性价比最高的一件事。它不需要额外的时间投入，却直接决定了评审者能不能「一段一段看」。问题是拆分本身很枯燥，于是很少有人做。",
+        "items": [
+          "用法：在 Desktop 里选中一部分改动，交给 Copilot 分组，它会给出若干条提交与对应的提交信息",
+          "它擅长的是机械部分：把「格式调整」「重命名」「逻辑修改」分开，为每组写一句符合规范的说明",
+          "它不擅长的是判断：哪些改动必须放在同一个提交里才能编译通过、哪些拆分会让 bisect 失效",
+          "实践的折中：让它先给一版分组方案，人在列表上调整，再执行提交；不要一次性接受全部分组",
+          "对单人项目同样有用：半年后回看历史时，「一个提交只做一件事」比「一次提交改三十个文件」有价值得多",
+          "一个反例提醒：紧急修复时不要为了拆分而拆分，一个清晰的「修复 X」提交比五个半成品提交更好"
+        ]
+      },
+      {
+        "title": "三、Office 文件进了 Copilot 的画布",
+        "text": "Copilot 应用里的画布原本主要承载代码与网页产物，现在可以创建和编辑 Word、Excel、PowerPoint。这个变化看起来是「多支持了几种格式」，实际影响在于产出物的落点。",
+        "items": [
+          "编辑发生在画布里，支持实时协作，多人可以同时改同一份文件",
+          "保存后生成 OneDrive 或 SharePoint 链接，可以直接发给同事，进入既有的文档协作流程",
+          "对计划的影响：Individuals 默认可用；Business 与 Enterprise 默认关闭，需要管理员开启",
+          "典型场景：把一次技术调研的结论直接写成文档、把数据整理成表格、把方案做成几页幻灯片，全程不需要离开对话",
+          "边界要清楚：它是「轻量编辑」，复杂排版、宏、数据透视的深度功能仍要回到桌面版 Office",
+          "对合规敏感的组织，开启前要确认文件存放位置与保留策略，因为产出直接落在 OneDrive 或 SharePoint 上"
+        ]
+      },
+      {
+        "title": "四、issue artifacts 正式可用",
+        "text": "在此之前，AI 生成的计划、调研、图表多半停留在对话里，关掉窗口就散了。artifacts 给了它们一个固定落点：挂在具体的 issue 上，跟着 issue 一起被检索、被引用、被关闭。",
+        "items": [
+          "可以挂的内容包括计划、摘要、调研结果、外部链接与可视化；在 issue 里有独立的查看入口，支持全屏",
+          "在 Copilot 应用里可以直接编辑 artifacts 里的 HTML，这意味着可视化不是死图，可以改",
+          "对团队的实际价值：需求讨论的中间产物有了归属，新人接手时能顺着 issue 看到「当时为什么这么定」",
+          "使用建议：一个 issue 对应一组 artifacts，不要把多个需求的产出混在一个 issue 里，否则检索会失效",
+          "与评论的区别：评论是线性的讨论，artifacts 是结构化的产物；把长文档塞进评论会让 issue 变得不可读",
+          "对个人项目，最小用法是：每次做技术选型时，把对比结论做成一个 artifact 挂在对应 issue 上，半年后省下重新调研的时间"
+        ]
+      },
+      {
+        "title": "五、CLI 的三项变化",
+        "text": "同一周 Copilot CLI 也更新了，三项变化分别对应平台、输入方式与安全边界。第三条对在企业环境里用 CLI 的人最重要。",
+        "items": [
+          "<strong>Linux 上的 Computer Use</strong>：可以在 Linux 环境里操作图形界面，适合需要在无头服务器上跑带界面的工具的场景",
+          "<strong>语音听写</strong>：终端里可以直接说话输入，对长提示词与不方便打字的场合有用",
+          "<strong>按平台区分的沙箱规则</strong>：不同操作系统的文件系统访问边界分别配置，而不是一套规则套所有平台",
+          "第三条的意义：沙箱规则决定「AI 能碰哪些目录」，按平台区分之后，可以给 Linux 服务器更严的限制，给本地开发机更宽的范围",
+          "升级后建议先看一遍当前的沙箱配置，确认没有被新默认值放宽；这类默认值变化通常不会主动提示",
+          "对团队，把沙箱规则写进内部文档，比每个人自己摸索更可靠——它直接决定了误删与误改的风险边界"
+        ]
+      },
+      {
+        "title": "六、对团队工作流的影响",
+        "text": "把这四件事放在一起，会发现它们补的是同一段流程：从「改动发生」到「被评审」到「被记录」。这段流程过去靠人的自觉，现在有了工具支撑。",
+        "items": [
+          "提交侧：身份正确、提交粒度合理，评审者才能按逻辑阅读，而不是对着一坨 diff 猜意图",
+          "文档侧：结论可以直接变成文档并共享，不必在对话、笔记、文档三处来回搬",
+          "记录侧：AI 的产出挂在 issue 上，与需求同生命周期，不会因为对话结束而丢失",
+          "三者叠加的效果是「可追溯」：半年后回看一个功能，能看到当时的提交、当时的调研、当时的选择",
+          "对个人开发者，这些能力的边际价值同样成立：一个人也需要在三个月后看懂自己当时改了什么、为什么改",
+          "需要警惕的是「工具先行」：流程没定就先上工具，最后只会多出一堆没人看的 artifacts 与拆得莫名其妙的提交"
+        ]
+      },
+      {
+        "title": "七、建议的落地顺序",
+        "text": "如果只挑一件事先做，选「提交身份」——它成本最低、收益最直接、且不需要改变任何人的习惯。其余三项按团队实际情况排。",
+        "items": [
+          "第一步，升级 Desktop 并按仓库配好提交身份，顺手检查最近三个月有没有作者错误的提交",
+          "第二步，在一个改动较杂的分支上试提交拆分，把结果给评审者看，问一句「这样是不是好读一些」",
+          "第三步，需要在 issue 里做方案对比的团队，试一次 artifacts，替代把长文贴进评论的做法",
+          "第四步，Office 编辑按合规要求决定开关；Business 与 Enterprise 默认关闭，别假设成员已经能用",
+          "第五步，CLI 用户更新后核对沙箱规则，尤其是文件系统访问范围",
+          "一个原则：这些能力都应该服务于「让人更快看懂」，而不是「让工具做更多事」。判断标准很简单——评审时间有没有变短"
+        ]
+      }
+    ]
+  },
+  {
     "id": "7zip-p7zip-six-cve-response",
     "title": "7-Zip 与 p7zip 六个内存安全漏洞：影响范围、发行版对照与一周处置顺序",
     "date": "2026-12-08",

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一个 2025 年的 Next.js 鉴权绕过，为什么在 12 月 16 日才进 KEV：CVE-2025-29927 的复查清单 | 学习资源库</title>
+  <meta name="description" content="12 月 16 日 CISA 一次性收录 22 条漏洞，其中一条编号是 2025 年的：Next.js 中间件鉴权绕过 CVE-2025-29927，CVSS 9.1。补丁在 2025 年 3 月就发了，但大量自托管应用至今没升——它们当年评估「我们没用中间件做鉴权」或「我们在 Vercel 上」。这篇讲清这个漏洞到底绕过什么、哪些部署方式天然免疫、十分钟自查怎么做，以及为什么真正的修法不是升级，而是把鉴权从中间件挪到数据层。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://hello1yjx.github.io/articles/nextjs-middleware-bypass-kev-recheck.html">
+  <link rel="icon" type="image/png" href="../assets/images/brand-book-line.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"一个 2025 年的 Next.js 鉴权绕过，为什么在 12 月 16 日才进 KEV：CVE-2025-29927 的复查清单","description":"12 月 16 日 CISA 一次性收录 22 条漏洞，其中一条编号是 2025 年的：Next.js 中间件鉴权绕过 CVE-2025-29927，CVSS 9.1。补丁在 2025 年 3 月就发了，但大量自托管应用至今没升——它们当年评估「我们没用中间件做鉴权」或「我们在 Vercel 上」。这篇讲清这个漏洞到底绕过什么、哪些部署方式天然免疫、十分钟自查怎么做，以及为什么真正的修法不是升级，而是把鉴权从中间件挪到数据层。","datePublished":"2026-12-16","dateModified":"2026-12-16","author":{"@type":"Person","name":"Avery Lin","url":"https://hello1yjx.github.io/about.html"},"publisher":{"@type":"Organization","name":"学习资源库","url":"https://hello1yjx.github.io/"},"mainEntityOfPage":"https://hello1yjx.github.io/articles/nextjs-middleware-bypass-kev-recheck.html","inLanguage":"zh-CN"}</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6621999105936318" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/styles.css?v=20261217-content-update">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell site-header__inner">
+      <a class="brand" href="../index.html" aria-label="返回首页">
+        <span class="brand-mark" aria-hidden="true"><img src="../assets/images/brand-book-line.png" alt="" width="36" height="33"></span>
+        <span class="brand-copy"><strong>学习资源库</strong><span>分享知识 · 提升自己 · 成就未来</span></span>
+      </a>
+      <button class="menu-button" data-menu-button aria-expanded="false" aria-label="切换导航菜单">☰</button>
+      <nav class="site-nav" data-mobile-nav>
+        <a href="../index.html">首页</a>
+        <a class="is-active" href="../posts.html" aria-current="page">教程</a>
+        <a href="../resources.html">资源下载</a>
+        <a href="../hotspots.html">技术资讯</a>
+        <a href="../projects.html">开源项目</a>
+        <a href="../vulns.html">漏洞分析</a>
+        <a href="../kaogong.html">考公专区</a>
+        <a href="../about.html">关于我们</a>
+      </nav>
+      <form class="header-search" action="../posts.html" method="get">
+        <input type="search" name="q" placeholder="搜索教程与资源">
+        <button type="submit" aria-label="搜索">/</button>
+      </form>
+      <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="" width="24" height="24">
+      </a>
+      <a class="header-cta" href="../posts.html">开始学习</a>
+    </div>
+  </header>
+
+  <main class="page-shell section article-page">
+    <header class="detail-hero">
+      <span class="pill">建站安全</span>
+      <h1>一个 2025 年的 Next.js 鉴权绕过，为什么在 12 月 16 日才进 KEV：CVE-2025-29927 的复查清单</h1>
+      <div class="detail-hero__meta">
+        <time datetime="2026-12-16">2026年12月16日</time>
+        <span>12 分钟</span>
+        <span>作者：Avery Lin</span>
+      </div>
+      <p>12 月 16 日 CISA 一次性收录 22 条漏洞，其中一条编号是 2025 年的：Next.js 中间件鉴权绕过 CVE-2025-29927，CVSS 9.1。补丁在 2025 年 3 月就发了，但大量自托管应用至今没升——它们当年评估「我们没用中间件做鉴权」或「我们在 Vercel 上」。这篇讲清这个漏洞到底绕过什么、哪些部署方式天然免疫、十分钟自查怎么做，以及为什么真正的修法不是升级，而是把鉴权从中间件挪到数据层。</p>
+    </header>
+    <div class="article-layout">
+      <article class="article-body">
+        <div class="inline-promo">
+          <p class="label">来源与增量价值</p>
+          <h3>本文基于官方资料整理，并补充适用场景、限制条件和实践检查步骤。</h3>
+          <p>首要来源：<a href="https://www.cve.org/CVERecord?id=CVE-2025-29927" target="_blank" rel="noreferrer">CVE 记录 · CVE-2025-29927</a>。事实以原始来源为准，本站建议需结合自己的环境验证。</p>
+        </div>
+
+    <p>CVE-2025-29927 不是新漏洞。2025 年 3 月，GitHub 作为 CNA 发布了这条记录，Vercel 同期发了修复与事后复盘，影响的版本在四天后就有了补丁版本。它在 2026 年 12 月 16 日被列入 CISA 的已知被利用漏洞目录，原因是「已被观察到在野利用」——换句话说，一年多过去，还有足够多的实例没修，攻击者仍在从中获利。</p><p>这条漏洞的技术核心很窄：Next.js 的中间件可以被一个特定请求头跳过。中间件常被用来做登录校验、区域限制、A/B 分流、重写路由，一旦校验环节被跳过，请求会直接落到后面的路由处理逻辑上。如果应用把「只有登录用户能访问」这个判断完全放在中间件里，那么绕过中间件就等于绕过登录。</p><p>值得写一篇复查清单的原因在于：它对部署方式极其敏感。静态导出、Vercel 托管、Netlify、Cloudflare Workers 这几类不受影响，因为它们把路由与中间件解耦了；受影响的是自托管跑 next start 或 output: standalone 的实例。而自托管恰好是国内团队最常用的方式，也是资产台账最容易漏掉的一类。</p>
+
+    <h2>这篇内容适合谁</h2>
+    <ul><li>用 Next.js 做管理后台、SaaS 或内部工具的全栈开发者</li><li>维护自托管 Node 应用、反向代理与容器编排的运维</li><li>需要给存量资产做一轮「旧洞复查」的安全工程师</li></ul>
+    <h2>实践与验证步骤</h2>
+    <ul><li>列出所有 Next.js 应用，标注部署方式：Vercel、Netlify、Cloudflare、静态导出，还是自托管</li><li>对自托管的实例，读 package.json 与 lockfile 确认框架版本，不要凭印象</li><li>确认鉴权到底写在哪里：只在 middleware.ts 里，还是在每个路由与服务端函数里也做了校验</li><li>对受影响版本，升级到 12.3.5、13.5.9、14.2.25 或 15.2.3 及以上</li><li>暂时不能升级的，在反向代理层剥离对应请求头，并确认剥离规则对内部调用也生效</li><li>把鉴权判断下沉到数据访问层，让「中间件被跳过」不再等于「校验被跳过」</li><li>用未登录状态直接请求受保护路由，验证返回的是登录页或 401，而不是页面内容</li><li>把这条写进季度复查清单，因为同类「中间件承担安全职责」的设计还会再出现</li></ul>
+
+    <h2>官方资料入口</h2>
+
+    <ul>
+
+            <li>
+              <a href="https://www.cve.org/CVERecord?id=CVE-2025-29927" target="_blank" rel="noreferrer">CVE 记录 · CVE-2025-29927</a>
+              <span>：GitHub 作为 CNA 的原始记录，含 CVSS 向量与受影响版本区间</span>
+            </li>
+
+            <li>
+              <a href="https://nvd.nist.gov/vuln/detail/CVE-2025-29927" target="_blank" rel="noreferrer">NVD · CVE-2025-29927</a>
+              <span>：CVSS 3.1 9.1，AV:N/AC:L/PR:N/UI:N，CWE-285 与 CWE-863</span>
+            </li>
+
+            <li>
+              <a href="https://vercel.com/blog/postmortem-on-next-js-middleware-bypass" target="_blank" rel="noreferrer">Vercel 事后复盘</a>
+              <span>：官方对成因、影响范围与修复的说明，明确列出不受影响的部署方式</span>
+            </li>
+
+            <li>
+              <a href="https://nextjs.org/blog/cve-2025-29927" target="_blank" rel="noreferrer">Next.js 官方公告</a>
+              <span>：修复版本对照表与升级方式，含各主版本的补丁版本号</span>
+            </li>
+
+            <li>
+              <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noreferrer">CISA KEV 目录</a>
+              <span>：2026 年 12 月 16 日批次，共 22 条，本条在其中</span>
+            </li>
+
+    </ul>
+
+    <h2>重点判断与使用建议</h2>
+    <ul><li>结论先行：如果应用把「是否登录」只写在 middleware 里，并且是自托管部署，那么这条漏洞等于没有鉴权</li><li>受影响区间：11.1.4 至 12.3.4、13.0.0 至 13.5.8、14.0.0 至 14.2.24、15.0.0 至 15.2.2；修复版本分别是 12.3.5、13.5.9、14.2.25、15.2.3</li><li>不受影响的四类：静态导出、Vercel 托管、Netlify、Cloudflare Workers——它们不依赖中间件做路由前置判断，请求头的语义在这些平台上没有作用</li><li>受影响的典型形态：next start 常驻进程、output 为 standalone 的容器镜像、用 Nginx 或 Traefik 反代的 Node 服务</li><li>评分 9.1 的来源是「机密性与完整性高、可用性无影响」：它不改数据、不搞崩服务，只是让你看到不该看到的东西——所以很难从监控上发现</li><li>12 月 16 日这批收录还带了一个信号：KEV 不只看新漏洞，也在清理「补丁发了但没人装」的存量</li></ul>
+
+        <h2>一、为什么一个 2025 年的漏洞在 12 月才进 KEV</h2>
+        <p>KEV 的收录标准不是「漏洞多严重」，而是「是否已被真实利用」。一个老漏洞进目录，说明攻击者仍在稳定地从它身上获利，而这通常意味着修复率低到值得继续投入。</p>
+        <ul><li>补丁在 2025 年 3 月就发布了，但 Next.js 的主版本迭代很快，很多团队卡在 13.x 或 14.x 的旧次版本上，升级要连带改配置</li><li>自托管部署的实例没有平台侧强制升级：Vercel 上的项目会被平台推着走，而跑在自己服务器上的 Docker 镜像不动就永远不动</li><li>这类漏洞的利用不需要写 exploit：一个请求头而已，扫描器与自动化工具可以直接批量打，成本极低</li><li>后果是「读取」而不是「破坏」，所以即便被利用也很难触发告警——没有异常进程、没有文件落地、没有服务中断</li><li>12 月 16 日那次批量收录一共 22 条，多条属于同类：Tomcat 2023 年的请求走私、Grafana 2025 年的路径问题。这是一次系统性的存量清账</li></ul>
+
+
+
+        <h2>二、问题机制：中间件可以被请求头跳过</h2>
+        <p>Next.js 为了在内部子请求之间传递「这次请求已经过中间件」的信息，用一个自定义请求头做标记。问题在于，这个标记来自外部时也被信任了——服务端看到请求头就认为中间件已经执行过，于是直接进入路由处理。</p>
+        <ul><li>正常的内部调用里，框架自己加上这个头，避免同一请求重复跑中间件逻辑；这是性能优化，本身合理</li><li>缺陷是缺少来源校验：外部请求自带同样的头时，框架无法区分它和内部子请求</li><li>于是一个原本会被中间件重定向到登录页的请求，会直接进入页面或接口的处理函数</li><li>请求头的值与版本有关：13.x 至 15.x 是把 middleware 段重复数次并用冒号连接，12.2 之后是 middleware 或 src/middleware；写拦截规则时要按版本覆盖几种形态，不能只匹配一种</li><li>影响范围取决于鉴权写在哪：如果每个服务端函数里还有独立的会话校验，绕过中间件只是少了一层跳转；如果校验只在中间件里，那就是完全绕过</li></ul>
+
+
+
+        <h2>三、谁受影响、谁不受影响</h2>
+        <p>这张对照表是整篇文章里最该记住的部分。很多团队当年就是因为「我们在托管平台上」而正确地跳过了这条，但也有团队用错了前提——比如把「用了 Vercel 的域名」当成「部署在 Vercel 上」。</p>
+        <ul><li><strong>不受影响：静态导出</strong>。导出的产物没有服务端中间件，路由由 CDN 或静态服务器决定</li><li><strong>不受影响：Vercel 托管</strong>。平台侧把路由与中间件解耦，请求头的语义不参与路由决策</li><li><strong>不受影响：Netlify、Cloudflare Workers</strong>。同上，各平台的适配层已经把这条路径改掉</li><li><strong>受影响：next start 常驻进程</strong>。这是最典型的自托管形态，也是国内最常见的形态</li><li><strong>受影响：output 为 standalone 的容器镜像</strong>。产物自带的最小服务器仍然走同一套中间件逻辑</li><li><strong>需要单独确认：用 Nginx 或 Traefik 反代、前面还有一层 WAF 的部署</strong>。WAF 默认不一定拦这个头，是否拦住取决于规则集，不能假设</li></ul>
+
+
+
+        <h2>四、十分钟自查：三件事</h2>
+        <p>自查不需要搭环境，三条命令加一次手工请求就够了。重点是把「版本」和「鉴权位置」这两件事都确认下来——只确认一件，结论都是不完整的。</p>
+        <ul><li><strong>第一件，看真实版本</strong>：读 lockfile 而不是 package.json，因为 package.json 里的 ^ 范围不代表实际安装的版本</li><li><strong>第二件，看鉴权写在哪</strong>：搜 middleware 文件里是否有会话判断，再搜每个受保护路由与服务端函数里是否也有判断。只有前者，就是高危</li><li><strong>第三件，手工验证</strong>：用未登录状态直接请求一个受保护路由，正常应返回登录页或 401；如果返回了页面内容或接口数据，说明校验可被绕过</li><li>验证时要清掉 Cookie，并注意有些应用会把未登录用户也渲染成「空数据页面」，这种情况看接口返回状态码更准</li><li>如果前面有 CDN 或反代，验证要绕过缓存：带一个随机查询串，或直接打源站地址</li><li>把这套检查写成脚本放进 CI，每次依赖升级后自动跑一遍，比人工复查可靠</li></ul>
+
+        <pre><code class="language-bash"># 1) 看实际安装的 Next.js 版本
+npm ls next --depth=0
+# 或从 lockfile 里取值，避免 package.json 的范围写法造成误判
+grep -A2 '"node_modules/next"' package-lock.json | head -5
+
+# 2) 受影响区间：11.1.4-12.3.4 / 13.0.0-13.5.8 / 14.0.0-14.2.24 / 15.0.0-15.2.2
+#    修复版本：12.3.5 / 13.5.9 / 14.2.25 / 15.2.3
+
+# 3) 确认鉴权是否只写在中间件里
+ls middleware.ts src/middleware.ts 2&gt;/dev/null
+grep -rn "getServerSession\|getToken\|auth()" middleware.ts src/middleware.ts 2&gt;/dev/null</code></pre>
+
+        <h2>五、修复：升级只是第一步</h2>
+        <p>升级到修复版本能关掉这个入口，但不会改变「鉴权只在一个可以被跳过的地方执行」这个结构问题。这一步的意义在于：先止血，再改造。</p>
+        <ul><li>按主版本选目标：12.x 升到 12.3.5，13.x 升到 13.5.9，14.x 升到 14.2.25，15.x 升到 15.2.3；跨主版本升级要单独排期，别在应急窗口里做</li><li>升级后重跑一遍自查第三条：未登录请求受保护路由，确认返回登录页或 401</li><li>同时检查 Next.js 的其他已知问题：这条漏洞的同年还有缓存投毒与图片优化相关的条目，一次升级能顺带覆盖</li><li>容器镜像要重新构建并推送，只改 lockfile 不重建镜像等于没修；Kubernetes 环境还要确认滚动更新真的拉到了新镜像</li><li>如果应用依赖 CDN 缓存页面，升级后清一次缓存，否则旧版本的响应可能还在边缘节点上</li><li>把版本号写进部署检查清单，让「不是修复版本就不许发布」成为流水线的一部分</li></ul>
+
+
+
+        <h2>六、无法升级时的临时拦截</h2>
+        <p>卡在旧主版本、短期升不动的团队，可以在反向代理层把这个头剥掉。这类控制有效但有边界：它只保护经过代理的流量，且需要覆盖所有入口。</p>
+        <ul><li><strong>Nginx</strong>：在对应 location 里用 proxy_set_header 把该请求头置空，注意要写在包含应用流量的那个 location，而不是只写在 server 级</li><li><strong>Apache</strong>：用 RequestHeader unset 剥掉同名头，mod_proxy 与 mod_headers 都要加载</li><li><strong>云 WAF</strong>：在自定义规则里直接拒绝携带该请求头的请求。比剥离更激进，但要注意内部调用是否需要它</li><li><strong>容器入口</strong>：如果前面是 Traefik 或 Envoy，在路由中间件里加一条 header 删除规则，别只改边界那一层</li><li>三个容易漏的入口：健康检查路径、静态资源路径、以及给内部服务调用的第二个域名或端口</li><li>拦截上线后要看日志命中量：如果一条都没有，很可能是规则没生效，而不是没人打</li><li>把这条规则标注为临时措施并设到期日，否则它会一直留着，而下一次升级又会以「反正有 WAF」为由被推迟</li></ul>
+
+        <pre><code class="language-bash"># Nginx：在应用所在的 location 内剥离该请求头
+location / {
+    proxy_set_header x-middleware-subrequest "";
+    proxy_pass http://next_app;
+}
+
+# Apache：卸载同名请求头
+RequestHeader unset x-middleware-subrequest
+
+# 验证：带该请求头请求受保护路径，应仍返回登录页或 401
+curl -s -o /dev/null -w '%{http_code}\n' \
+  -H 'x-middleware-subrequest: middleware' https://example.com/dashboard</code></pre>
+
+        <h2>七、把鉴权从中间件搬走：长期结构</h2>
+        <p>这条漏洞最值得记住的教训与 Next.js 无关：任何「只在请求管线的一个可跳过环节做安全判断」的设计，都会在某一天被绕过。区别只是绕过的方式是一个请求头、一个路径变体，还是一个配置项。</p>
+        <ul><li>把会话校验下沉到数据访问层：每个读取用户数据的函数自己校验会话与资源归属，而不是依赖上游已经校验过</li><li>中间件保留为「体验层」职责：未登录跳登录页、按区域重写路由、灰度分流。这些做错了是体验问题，不是安全问题</li><li>服务端函数里做「授权」而不只是「认证」：认证回答「你是谁」，授权回答「你能不能看这条记录」，后者必须在数据查询里做</li><li>接口层再加一道：即使是内部调用，也带上可验证的凭据，不要用「来自内网」当作信任依据</li><li>在代码评审清单里加一条：新增受保护路由时，必须能看到服务端侧的校验代码，只改 middleware 的 PR 不予通过</li><li>对已经上线的存量应用，用「未登录直接请求」的自动化脚本做回归，覆盖所有受保护路径，跑在每次发布前</li></ul>
+
+
+
+
+
+        <div class="inline-promo">
+          <p class="label">更正与更新</p>
+          <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
+          <p>本站会核对一手来源后更新内容，不使用无来源转载填充文章。</p>
+          <a class="button button--secondary" href="../editorial.html">查看内容标准</a>
+        </div>
+      </article>
+      <aside class="article-sidebar">
+        <div class="sidebar-card">
+          <p class="label">本页标签</p>
+          <div class="tag-row"><span>Next.js</span><span>CVE-2025-29927</span><span>中间件</span><span>鉴权绕过</span><span>CISA KEV</span><span>自托管</span></div>
+        </div>
+        <div class="sidebar-card">
+          <p class="label">继续阅读</p>
+          <a href="copilot-run-program-tool-calling-astra.html">Copilot 的程序化工具调用：run_program 把一串工具调用写成一个程序，顺手省掉几十轮对话</a><a href="copilot-desktop-4-office-canvas-artifacts.html">GitHub Desktop 4.0 与 Copilot 的文档化转向：提交身份按账号、改动按逻辑拆成多个提交</a><a href="7zip-p7zip-six-cve-response.html">7-Zip 与 p7zip 六个内存安全漏洞：影响范围、发行版对照与一周处置顺序</a><a href="server-unzip-untrusted-archive-boundaries.html">服务器解压用户上传的压缩包：六道边界把不可信文件关在外面</a>
+        </div>
+        <div class="sidebar-card sidebar-card--accent">
+          <p class="label">作者与方法</p>
+          <h3>了解本站如何选题、核验来源与处理更正。</h3>
+          <a class="button button--dark" href="../about.html">关于作者</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="page-shell footer__inner">
+      <div><strong>学习资源库</strong><p>分享知识 · 提升自己 · 成就未来</p></div>
+      <div>
+        <a href="../editorial.html">内容标准</a><br>
+        <a href="../privacy.html">隐私政策</a><br>
+        <a href="../contact.html">联系</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var button = document.querySelector("[data-menu-button]");
+      var nav = document.querySelector("[data-mobile-nav]");
+      if (!button || !nav) return;
+      button.addEventListener("click", function () {
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        nav.classList.toggle("site-nav--open", !expanded);
+      });
+    });
+  </script>
+  <script src="../assets/widgets.js?v=20261217-content-update" defer></script>
+</body>
+</html>

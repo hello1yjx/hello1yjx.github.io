@@ -1,5 +1,185 @@
 window.__hotspots = [
   {
+    "date": "2026-12-17",
+    "tag": "建站安全",
+    "title": "NemesIIS 的 KEV 期限已过：Windows Server 2012 与 .NET 4.6.1 及更早版本仍然没有补丁",
+    "summary": "CVE-2026-142748 在 12 月 9 日进入 KEV，联邦机构期限定在 12 月 12 日，现在这个期限已经过去。仍未闭环的是两类环境：Windows Server 2012 与 2012 R2 上没有对应更新，以及 .NET Framework 4.6.1 及更早版本的存量应用。微软给出的修复基线是 build 号而不是版本号：4.8 到 4.8.4813.0、4.8.1 到 4.8.9366.0、4.6.2 至 4.7.2 到 4.7.4152.0。",
+    "why": "为什么值得关注：期限过去不等于风险过去。这条漏洞的命中条件是默认 IIS 配置，不需要目标站点有自定义功能；而 Windows Server 2012 这类已停止支持的系统只能靠下线、隔离或前置拦截，处置决定必须写进风险登记，否则半年后又会被重新发现一次。",
+    "sourceLabel": "MSRC · CVE-2026-142748",
+    "sourceUrl": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748",
+    "articleIdea": "本站漏洞专区已新增专章，文章侧见《NemesIIS（CVE-2026-142748）：ASP.NET 运行时编译管道的代码注入》"
+  },
+  {
+    "date": "2026-12-16",
+    "tag": "安全",
+    "title": "CISA 12 月 16 日一次收录 22 条：Next.js 中间件绕过、Tomcat、Grafana、Veeam、FortiWeb 全在其中",
+    "summary": "这是 12 月最大的一批 KEV 收录，数量是 9 日那批的三倍多。能确认的条目包括 Tomcat 的请求走私、Apache HTTP Server、Grafana、Next.js 的 CVE-2025-29927、Veeam 的两条、FortiWeb、Cisco ASA 与 FTD、SAP NetWeaver、Windows、Argo CD、Liferay、Adobe Experience Manager、Chromium、Apple 的两条、Zyxel 与 Claris FileMaker。其中多条是往年的编号，属于「补丁发了但没人装」的存量清账。",
+    "why": "为什么值得关注：批量收录会直接把工单系统打爆，然后团队按 CVSS 从上往下刷，最容易漏掉自建的 Tomcat、Grafana 与 Argo CD——它们通常由业务团队部署，不在运维台账里。正确读法是先按品类分组，再在组内按「公网可达 × 能否接管设备」排序。",
+    "sourceLabel": "CISA KEV 目录",
+    "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+    "articleIdea": "适合做一篇「按暴露面分诊」的清单文，本站已有《十二天四批 KEV》覆盖同一主线"
+  },
+  {
+    "date": "2026-12-16",
+    "tag": "云端部署",
+    "title": "Cloudflare Workers 开放 OIDC 绑定公测：用五分钟令牌替掉写死在代码里的云密钥",
+    "summary": "两种绑定分工明确：federated_credentials 直接给一个带凭据的 fetch，内置 AWS、Google Cloud、Anthropic、OpenAI 四类目标，AWS 侧自动完成 SigV4 签名；oidc_tokens 只给原始 JWT，由调用方自己拼头部。JWT 有效期五分钟，两个 issuer 相互独立，绑定层会拒绝非 HTTPS、自定义端口、带用户信息的 URL 以及白名单外的主机。每个 Worker 有一个改名不变的永久标识，便于云侧把信任策略绑定到具体身份。",
+    "why": "为什么值得关注：Serverless 里最尴尬的问题就是长期密钥只能明文存放，泄漏即永久失守。这套机制把凭据有效期压到五分钟，等于把「事后轮换」换成「现取现用」。对会调模型与外部工具的 Agent 类应用尤其重要，提示注入与依赖投毒都拿不到令牌本体。",
+    "sourceLabel": "Cloudflare Blog",
+    "sourceUrl": "https://blog.cloudflare.com/oidc-workers-bindings/",
+    "articleIdea": "本站已发《Cloudflare Workers 的 OIDC 绑定：用五分钟令牌替掉写死在代码里的云密钥》"
+  },
+  {
+    "date": "2026-12-15",
+    "tag": "云端部署",
+    "title": "Vercel 支持 Python 3.15 与 Entire Git 仓库，默认运行时仍然是 3.12",
+    "summary": "Python 3.15 只是「支持」，可以显式指定，不指定就继续用 3.12；Entire Git 仓库接入适合需要保留完整历史与多分支的大型项目。同批还有 GitHub SHA-256 仓库支持与 Secure Compute 的连接测试。这几条都属于「多了一个选项」：不显式声明版本的项目不会自动升级，也就不会突然遇到行为差异，但同样拿不到新特性。",
+    "why": "为什么值得关注：平台默认值会在某一天改变，而改变不会通知到每个项目。把版本与仓库类型显式写进配置，比记住某个版本的默认行为可靠得多。对 Python 项目，升级前先在 Preview 环境跑一遍依赖安装，3.15 上部分含 C 扩展的包可能还没有预编译轮子。",
+    "sourceLabel": "Vercel Changelog",
+    "sourceUrl": "https://vercel.com/changelog",
+    "articleIdea": "可并入「平台默认值变更」这类月度对账清单"
+  },
+  {
+    "date": "2026-12-15",
+    "tag": "AI 编程",
+    "title": "AI Gateway 一周内上架 DeepSeek V4.1 Flash 与 Gemini Decision 2，另有一个模型限时免费到 12 月 18 日",
+    "summary": "Vercel 的 AI Gateway 这一周连着加了几个模型，其中一个提供限时免费额度，截止到 12 月 18 日。对用网关统一管理模型调用的团队，这类变动的正确用法是：先在测试项目里跑既有的提示词回归集，比较输出质量、延迟与 token 消耗，再决定是否切流量，而不是因为「更新更强」直接替换生产模型。",
+    "why": "为什么值得关注：模型会下架、会改名、会改计费方式，把模型名写死在代码里的项目每次都要改代码发版。限时免费额度是很好的对比测试窗口，但过期后会自动开始计费，没有预算上限的测试项目容易被自己的试验烧掉额度。",
+    "sourceLabel": "Vercel Changelog",
+    "sourceUrl": "https://vercel.com/changelog",
+    "articleIdea": "可写「模型清单月度对账」的操作流程，含回归集怎么搭"
+  },
+  {
+    "date": "2026-12-14",
+    "tag": "AI 工具",
+    "title": "六个模型今日从 Copilot 退役：Fable 5、Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6、Kimi K3",
+    "summary": "GitHub 的模型弃用通知给出的第二批名单在 12 月 14 日生效，Business 与 Enterprise 在默认模型启用策略下会自动启用替代模型。此前 11 月 16 日已退役 Claude Opus 4.8、Claude Opus 5 与 GPT-5.6 Terra；11 月 30 日又因 Anthropic 结束访问下线 Claude Opus 4.8 (fast)。Kimi K3 的退役时间顺延到 12 月 18 日。",
+    "why": "为什么值得关注：自动替代会让「换了模型」静默发生——功能不报错，输出风格、上下文长度、费用结构却都变了。风险最高的是把模型名写死在 CI 参数、自定义 agent 配置与团队共享 IDE 设置里的地方。趁这两天把模型名换成「首选 + 回退链」，并重跑提示词回归、任务通过率、成本三类基线。",
+    "sourceLabel": "GitHub Changelog · Copilot",
+    "sourceUrl": "https://github.blog/changelog/label/copilot/",
+    "articleIdea": "可写「模型退役的迁移清单」，重点是回退链与回归基线"
+  },
+  {
+    "date": "2026-12-14",
+    "tag": "云端部署",
+    "title": "Vercel Agent 开始自动清理失效 Feature Flags：生产只服务一个值三天就开 PR",
+    "summary": "触发条件是「某个开关在生产环境连续三天只服务同一个值」，Agent 会自动开一个 PR，删掉失效分支与相关配置，等人审后合并。判据看的是运行数据，不是静态搜索，因此比「代码里没引用」更贴近事实。它不会自动合并，这一点决定了它可以安全地开在存量仓库上。",
+    "why": "为什么值得关注：功能开关的问题不在「加」在「减」。一个上线三个月只走 true 分支的开关，false 分支就是死代码，不报错但会让每次阅读和改动都多一层判断。这条能力把技术债清理从「想起来才做」变成「有数据触发的常规动作」，但涉及计费、权限与应急回退的开关仍需人工把关。",
+    "sourceLabel": "Vercel Changelog",
+    "sourceUrl": "https://vercel.com/changelog",
+    "articleIdea": "可写「开关生命周期管理」，含该删与该留的判断标准"
+  },
+  {
+    "date": "2026-12-14",
+    "tag": "边缘开发",
+    "title": "Cloudflare Programmable Flow Protection 正式可用：客户自己写 C 函数，编成 eBPF 做逐包过滤",
+    "summary": "这是 Magic Transit 上的能力：客户用自己的 C 代码描述放行或丢弃规则，平台编译成 eBPF 在网络边缘逐包执行，行为是 fail-open。官方同时开源了 pfp-tools，其中 pfp-verifier 基于 PREVAIL 做静态验证，用来证明自定义程序不会越界或死循环。同一天 Cloudflare 还发布了 Everywhere，把平台下沉到客户的私有云与本地机房。",
+    "why": "为什么值得关注：这是把「清洗规则」从厂商预设变成客户自研的转折点，代价是客户要自己承担规则正确性。fail-open 的语义意味着程序出错时流量直接放过而不是阻断，因此上线前必须用静态验证工具跑一遍，并准备回滚路径。",
+    "sourceLabel": "Cloudflare Blog",
+    "sourceUrl": "https://blog.cloudflare.com/",
+    "articleIdea": "适合网络工程方向的深度文，重点是 eBPF 校验与 fail-open 的风险取舍"
+  },
+  {
+    "date": "2026-12-12",
+    "tag": "AI 编程",
+    "title": "Copilot 决策模型公测：一次请求最多问 32 个问题，CLI 支持 JSONL 输出",
+    "summary": "决策模型换了另一个方向：不是让模型多做事，而是让它在一次请求里回答一批结构化问题，每个问题独立作答，输出是结构化结果而不是一段散文。CLI 侧可以把决策结果以 JSONL 形式输出，便于接进脚本做后续处理。单次请求的上限是 32 个问题。",
+    "why": "为什么值得关注：适合把「方案对比」这类反复讨论压缩成一次调用，比如在同一份代码上同时问「有哪些风险、哪里缺测试、哪里命名不一致」。不适合需要根据上一问答案决定下一问的探索性分析。实践技巧是把问题清单固定下来存进仓库，每次评审复用，结论才可比较。",
+    "sourceLabel": "GitHub Changelog · Copilot",
+    "sourceUrl": "https://github.blog/changelog/label/copilot/",
+    "articleIdea": "可写「评审问题清单」模板，32 问怎么分组"
+  },
+  {
+    "date": "2026-12-11",
+    "tag": "AI 编程",
+    "title": "GPT-6.3 Astra 在 Copilot 正式可用：按 OpenAI 牌价计费，默认启用",
+    "summary": "面向 Pro+、Max、Business 与 Enterprise 四类计划，计费不走「按请求数折算」的老口径，而是按 OpenAI 牌价直接算 token：输入 8 美元、输出 40 美元每百万 token。默认启用——管理员没有主动关闭的话，成员就能选到它。想要「先审后用」的组织必须去后台改默认策略。",
+    "why": "为什么值得关注：成本会随上下文长度线性变化，长对话更贵。对成本敏感的场景优先用它做「短输入、短输出、高难度」的任务，比如复杂重构与疑难报错分析，而不是大批量机械改写。默认启用意味着「不做决定」也是一种决定，新模型上线时至少要在后台看一眼默认策略是否与采购口径一致。",
+    "sourceLabel": "GitHub Changelog · Copilot",
+    "sourceUrl": "https://github.blog/changelog/label/copilot/",
+    "articleIdea": "可写「Copilot 成本结构」的实测对比，含 Astra 与轻量模型的搭配策略"
+  },
+  {
+    "date": "2026-12-11",
+    "tag": "企业治理",
+    "title": "Vercel 要求全部账号在 2027 年 1 月 20 日前开启双因素认证",
+    "summary": "平台把双因素从建议改成必须，硬期限是 2027 年 1 月 20 日，未完成的账号在到期后会影响登录与部署权限。团队层面要提前处理三类人：长期不登录但仍在成员列表里的、使用共享账号的、以及只在本地保存恢复码的。恢复码一旦丢失设备就是唯一进入方式，必须单独存放。",
+    "why": "为什么值得关注：这类强制项的技术难度为零，卡人的全是流程——总会有人因为换手机或用了不支持的验证方式而进不来。另外，CI 与自动化不该靠个人账号的令牌绕过 2FA，应该走团队级凭据或 OIDC 换取，这也正好对应 Terraform provider 支持 OIDC 的那条更新。",
+    "sourceLabel": "Vercel Changelog",
+    "sourceUrl": "https://vercel.com/changelog",
+    "articleIdea": "可写「平台强制项的落地清单」，含成员核对与恢复码管理"
+  },
+  {
+    "date": "2026-12-11",
+    "tag": "AI 基础设施",
+    "title": "Clef 2 上架 Workers AI：MoE 架构、单请求最多 32 张图、输出不计费",
+    "summary": "模型标识是 @cf/cloudflare/clef-2，官方描述为基于 Qwen 骨架的 MoE 结构，单次请求最多接受 32 张图片，定价为每百万输入 token 0.24 美元，输出侧不计费。对需要在边缘做图片理解、又不想把图片传到第三方服务的场景，这是一个可以直接试的选项。",
+    "why": "为什么值得关注：输出不计费意味着长输出的成本结构与传统按 token 双向计费完全不同，适合「读图生成结构化描述」这类输出很长的任务。但 MoE 模型的显存占用与延迟特征与稠密模型不同，批量任务要实测再定并发。",
+    "sourceLabel": "Cloudflare Blog",
+    "sourceUrl": "https://blog.cloudflare.com/",
+    "articleIdea": "可写「边缘多模态选型」，含 32 图上限下的批处理策略"
+  },
+  {
+    "date": "2026-12-10",
+    "tag": "AI 编程",
+    "title": "Copilot 开放程序化工具调用：模型写一段 JS 连续调工具，默认关闭",
+    "summary": "新工具叫 run_program，模型不再一轮调一个工具、每轮把结果读回上下文，而是写一段受限的 JavaScript，在沙箱里连续调用工具、用循环与数组方法处理结果，只把汇总带回对话。沙箱里没有文件系统、网络与 shell，除非这些能力已作为工具提供。默认关闭，需要在 CLI 1.0.123+、桌面应用 1.7.0+、VS Code 扩展 1.150.0+ 或 SDK 2.0.11+ 上手动打开。",
+    "why": "为什么值得关注：它省的主要不是 token，而是往返——三十次调用变成「一次推理 + 三十次工具执行」，延迟与上下文污染同时下降。适用场景官方写得很具体：过滤、连接、去重、先抽取再加工。相反，需要人逐步确认的操作与错误处理复杂的流程不适合交给它。",
+    "sourceLabel": "GitHub Changelog · Copilot",
+    "sourceUrl": "https://github.blog/changelog/label/copilot/",
+    "articleIdea": "本站已发《Copilot 的程序化工具调用：run_program 把一串工具调用写成一个程序》"
+  },
+  {
+    "date": "2026-12-10",
+    "tag": "AI 工具",
+    "title": "GitHub Desktop 4.0：提交身份按账号，Copilot 把一堆改动拆成多个提交",
+    "summary": "核心改动是一句话：提交身份从「按机器」变成「按账号」。以前一台电脑配一个 git 用户名和邮箱，同时处理公司与个人仓库的人会看到错误的作者；现在可以为每个仓库指定提交时使用的账号，Desktop 在这些身份之间切换。配套能力是让 Copilot 对选中的改动分组，自动生成若干条提交与提交信息。4.0 还修了更新检查返回错误版本状态、最近仓库列表出现重复项这两个老问题。",
+    "why": "为什么值得关注：把改动拆成多个提交是评审体验里性价比最高的一件事，但人工做起来枯燥，于是很少有人做。Copilot 负责机械部分，判断仍归人——哪些改动必须放在一起才能编译通过、哪些拆分会让 bisect 失效，这些它判断不了。同批还有 Office 文件进画布与 issue artifacts 正式可用。",
+    "sourceLabel": "GitHub Changelog",
+    "sourceUrl": "https://github.blog/changelog/",
+    "articleIdea": "本站已发《GitHub Desktop 4.0 与 Copilot 的文档化转向》"
+  },
+  {
+    "date": "2026-12-10",
+    "tag": "安全",
+    "title": "CISA 12 月 10 日四条：PAN-OS、Windows、TeamCity、FortiAnalyzer 与 FortiManager",
+    "summary": "这一批只有四条，但覆盖面很典型：一条边界网关、一条操作系统、一条 CI 服务器、一条网络管理平台。PAN-OS 的条目与 GlobalProtect 客户端更新链路有关，后果是降级或跳转到非预期地址；Windows 那条是路径等价性判断不当，属于本地提权类；TeamCity 是授权绕过；Fortinet 的两台管理设备是认证不当。",
+    "why": "为什么值得关注：这四类资产恰好是「平时不进应用清单、出事最要命」的那一类。CI 服务器天然持有仓库凭据与部署密钥，一台被控等于供应链入口；FortiManager 管着全网的策略下发，被控后攻击者可以改防火墙规则而不用碰任何一台防火墙。分诊时应把它们单独成组，不要和内网办公终端一起排队。",
+    "sourceLabel": "CISA KEV 目录",
+    "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+    "articleIdea": "可写「控制面资产清单」，把 CI、备份、监控、网络管理单独归类"
+  },
+  {
+    "date": "2026-12-10",
+    "tag": "边缘开发",
+    "title": "Cloudflare Artifacts 正式可用并进入免费层：三个月 4000 万仓库额度",
+    "summary": "Artifacts 从公测转为正式可用，同时进入免费计划，免费额度给到三个月内 4000 万个仓库。它的定位是给 Agent 与自动化流程提供一个可版本化的产物存放处，避免把中间结果塞进代码仓库或对象存储。同一天 Cloudflare 还发了 Passport 之外的多条更新，方向都是「给 Agent 提供基础设施」。",
+    "why": "为什么值得关注：Agent 类应用产生的中间产物既不适合进 git，也不适合直接丢进对象存储——前者污染历史，后者没有版本语义。免费额度足够把「每个任务一个仓库」这种用法跑起来，但要注意三个月的时间窗，长期存档仍需迁出。",
+    "sourceLabel": "Cloudflare Blog",
+    "sourceUrl": "https://blog.cloudflare.com/",
+    "articleIdea": "可写「Agent 产物的存放策略」，含 Artifacts 与对象存储的取舍"
+  },
+  {
+    "date": "2026-12-09",
+    "tag": "安全",
+    "title": "CISA 12 月 9 日六条：F5 BIG-IP 的 9.8 与 Cisco 邮件网关的 6.5 分 root",
+    "summary": "这一批六条：F5 BIG-IP APM 的 CVE-2026-145717 为 9.8，需要目标配置了 VDI 配置档；Cisco Secure Email Gateway 的 CVE-2026-131530 只有 6.5，但后果是未授权远程代码执行且拿到 root，厂商标注没有可用工作区；同批还有 .NET Framework 的 9.8、F5 AI Guardrails 的服务端请求伪造、WhatsApp 的 IP 泄漏与 Linux 内核 BPF 的本地提权。三条的修复期限定在 12 月 12 日。",
+    "why": "为什么值得关注：这一批最能说明「评分不能代替分诊」。6.5 分的那条后果比 9.8 分的那条更直接，3.5 分的 WhatsApp 被收录是因为攻击者已经在用它做定位与画像。三天期限也意味着按季度变更窗口排期的团队必然逾期。",
+    "sourceLabel": "CISA KEV 目录",
+    "sourceUrl": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+    "articleIdea": "本站已发《十二天四批 KEV》，含「暴露面 × 接管成本」四判据"
+  },
+  {
+    "date": "2026-12-09",
+    "tag": "代码审查",
+    "title": "仓库级严重度过滤上线，代码评审不再计入云代理用量",
+    "summary": "两条变化都直接影响额度消耗：一是可以按仓库设置只让高严重度的问题出现在评审里，减少噪音；二是付费计划下，让 Copilot 评审 PR 不再消耗云代理额度。对每天都用评审的团队，价值比新模型更大——同一份预算能多跑很多次评审。",
+    "why": "为什么值得关注：「不计入」不等于「无限」，平台仍有速率限制，批量触发可能被限流。两条的组合用法是：在活跃仓库开严重度过滤，把评审频率提上去；噪音降下来之后，人才会真的看评审意见。否则新能力上线两周就会回到原来的用法。",
+    "sourceLabel": "GitHub Changelog · Copilot",
+    "sourceUrl": "https://github.blog/changelog/label/copilot/",
+    "articleIdea": "可写「评审降噪」的实操，含过滤器配置与噪音来源分析"
+  },
+  {
     "date": "2026-12-08",
     "tag": "AI 工具",
     "title": "12 月 14 日六个模型从 Copilot 退役：Fable 5、Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6、Kimi K3",

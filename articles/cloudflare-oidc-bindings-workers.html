@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloudflare Workers 的 OIDC 绑定：用五分钟令牌替掉写死在代码里的云密钥 | 学习资源库</title>
+  <meta name="description" content="12 月 16 日 Cloudflare 开放了 Workers 的 OIDC 绑定公测：Worker 可以按需换取一个有效期五分钟的令牌，去调 AWS、Google Cloud、Anthropic 或 OpenAI，凭据不再需要随部署一起塞进环境变量。这条更新解决的是 Serverless 里最尴尬的一类问题——函数没有固定身份、没有磁盘、也没有守护进程，长期密钥只能明文存放。这篇讲清两种绑定各自做什么、五个值得信任的设计取舍、以及什么时候不该用。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://hello1yjx.github.io/articles/cloudflare-oidc-bindings-workers.html">
+  <link rel="icon" type="image/png" href="../assets/images/brand-book-line.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cloudflare Workers 的 OIDC 绑定：用五分钟令牌替掉写死在代码里的云密钥","description":"12 月 16 日 Cloudflare 开放了 Workers 的 OIDC 绑定公测：Worker 可以按需换取一个有效期五分钟的令牌，去调 AWS、Google Cloud、Anthropic 或 OpenAI，凭据不再需要随部署一起塞进环境变量。这条更新解决的是 Serverless 里最尴尬的一类问题——函数没有固定身份、没有磁盘、也没有守护进程，长期密钥只能明文存放。这篇讲清两种绑定各自做什么、五个值得信任的设计取舍、以及什么时候不该用。","datePublished":"2026-12-16","dateModified":"2026-12-16","author":{"@type":"Person","name":"Avery Lin","url":"https://hello1yjx.github.io/about.html"},"publisher":{"@type":"Organization","name":"学习资源库","url":"https://hello1yjx.github.io/"},"mainEntityOfPage":"https://hello1yjx.github.io/articles/cloudflare-oidc-bindings-workers.html","inLanguage":"zh-CN"}</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6621999105936318" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/styles.css?v=20261217-content-update">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell site-header__inner">
+      <a class="brand" href="../index.html" aria-label="返回首页">
+        <span class="brand-mark" aria-hidden="true"><img src="../assets/images/brand-book-line.png" alt="" width="36" height="33"></span>
+        <span class="brand-copy"><strong>学习资源库</strong><span>分享知识 · 提升自己 · 成就未来</span></span>
+      </a>
+      <button class="menu-button" data-menu-button aria-expanded="false" aria-label="切换导航菜单">☰</button>
+      <nav class="site-nav" data-mobile-nav>
+        <a href="../index.html">首页</a>
+        <a class="is-active" href="../posts.html" aria-current="page">教程</a>
+        <a href="../resources.html">资源下载</a>
+        <a href="../hotspots.html">技术资讯</a>
+        <a href="../projects.html">开源项目</a>
+        <a href="../vulns.html">漏洞分析</a>
+        <a href="../kaogong.html">考公专区</a>
+        <a href="../about.html">关于我们</a>
+      </nav>
+      <form class="header-search" action="../posts.html" method="get">
+        <input type="search" name="q" placeholder="搜索教程与资源">
+        <button type="submit" aria-label="搜索">/</button>
+      </form>
+      <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="" width="24" height="24">
+      </a>
+      <a class="header-cta" href="../posts.html">开始学习</a>
+    </div>
+  </header>
+
+  <main class="page-shell section article-page">
+    <header class="detail-hero">
+      <span class="pill">云端部署</span>
+      <h1>Cloudflare Workers 的 OIDC 绑定：用五分钟令牌替掉写死在代码里的云密钥</h1>
+      <div class="detail-hero__meta">
+        <time datetime="2026-12-16">2026年12月16日</time>
+        <span>12 分钟</span>
+        <span>作者：Avery Lin</span>
+      </div>
+      <p>12 月 16 日 Cloudflare 开放了 Workers 的 OIDC 绑定公测：Worker 可以按需换取一个有效期五分钟的令牌，去调 AWS、Google Cloud、Anthropic 或 OpenAI，凭据不再需要随部署一起塞进环境变量。这条更新解决的是 Serverless 里最尴尬的一类问题——函数没有固定身份、没有磁盘、也没有守护进程，长期密钥只能明文存放。这篇讲清两种绑定各自做什么、五个值得信任的设计取舍、以及什么时候不该用。</p>
+    </header>
+    <div class="article-layout">
+      <article class="article-body">
+        <div class="inline-promo">
+          <p class="label">来源与增量价值</p>
+          <h3>本文基于官方资料整理，并补充适用场景、限制条件和实践检查步骤。</h3>
+          <p>首要来源：<a href="https://blog.cloudflare.com/oidc-workers-bindings/" target="_blank" rel="noreferrer">Cloudflare 博客 · OIDC 绑定</a>。事实以原始来源为准，本站建议需结合自己的环境验证。</p>
+        </div>
+
+    <p>Serverless 平台的密钥问题一直很别扭。传统服务器可以把凭据放在一个只有特定进程能读的文件里，再用实例角色或机器身份去换临时令牌；而 Worker 跑在别人的运行时上，没有固定主机、没有可持久化的文件系统，最省事的做法就是把长期密钥写进环境变量或 Secret——能跑，但一旦泄漏就是永久有效。</p><p>12 月 16 日 Cloudflare 把 OIDC 绑定开放公测。思路很直接：Worker 向 Cloudflare 的令牌服务证明「我是哪个 Worker」，换回一个短命的 JWT，再用它去换下游云的临时凭据。Cloudflare 在这里扮演的是身份提供方，下游云扮演的是信任方，而 Worker 自己不需要持有任何长期密钥。</p><p>这篇按「它解决什么问题、两种绑定分别做什么、设计上有哪些取舍、什么场景该用、怎么迁移」五段写。示例只保留结构，具体的配置字段以官方文档为准——公测期的字段名会变，把不确定的写死反而误事。</p>
+
+    <h2>这篇内容适合谁</h2>
+    <ul><li>在 Workers 上跑 API、定时任务与 Agent 的后端开发者</li><li>负责云上密钥治理、想把长期 AK 清掉的安全工程师</li><li>用 Workers 调 AI 模型、需要区分环境与团队额度的平台工程师</li></ul>
+    <h2>实践与验证步骤</h2>
+    <ul><li>盘点 Worker 里现有的长期密钥：哪些是云的访问密钥，哪些是模型服务的 API key</li><li>确认下游云是否支持以 OIDC 方式建立信任，AWS 与 Google Cloud 是首选</li><li>在控制台为 Worker 添加 federated_credentials 绑定，并只授予需要的那一个下游服务</li><li>把代码里的密钥读取改成通过绑定发起请求，保留原有的错误处理与重试</li><li>在云侧把信任策略限定到具体 issuer 与 Worker 身份，不要用通配</li><li>灰度：先在非生产环境验证令牌换取与权限边界，再切生产</li><li>删除环境变量里的旧密钥，并确认删除后应用仍正常</li><li>为「令牌换取失败」加监控，这是迁移后最常见的新故障点</li></ul>
+
+    <h2>官方资料入口</h2>
+
+    <ul>
+
+            <li>
+              <a href="https://blog.cloudflare.com/oidc-workers-bindings/" target="_blank" rel="noreferrer">Cloudflare 博客 · OIDC 绑定</a>
+              <span>：两种绑定的语义、issuer 路径、五分钟有效期与拒绝规则的一手说明</span>
+            </li>
+
+            <li>
+              <a href="https://developers.cloudflare.com/workers/" target="_blank" rel="noreferrer">Cloudflare Workers 文档</a>
+              <span>：绑定机制、运行时 API 与部署方式，公测期以这里为准</span>
+            </li>
+
+            <li>
+              <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html" target="_blank" rel="noreferrer">AWS · 以 Web Identity 换取临时凭据</a>
+              <span>：配置信任策略时的官方参照，重点是条件下的 aud 与 sub</span>
+            </li>
+
+            <li>
+              <a href="https://cloud.google.com/iam/docs/workload-identity-federation" target="_blank" rel="noreferrer">Google Cloud · Workload Identity Federation</a>
+              <span>：属性映射与条件限制的写法，对应 Cloudflare 的 issuer 与 Worker 身份</span>
+            </li>
+
+            <li>
+              <a href="https://developers.cloudflare.com/ai-gateway/" target="_blank" rel="noreferrer">Cloudflare AI Gateway 文档</a>
+              <span>：把模型调用收敛到网关，再让网关持凭据的推荐结构</span>
+            </li>
+
+    </ul>
+
+    <h2>重点判断与使用建议</h2>
+    <ul><li>结论先行：这套机制的价值不在于「少配一个密钥」，而在于把凭据的有效期从「永久」压到「五分钟」，泄漏窗口缩短了几个数量级</li><li>两种绑定分工明确：federated_credentials 直接给一个带凭据的 fetch，oidc_tokens 只给原始 JWT，前者省事，后者灵活</li><li>AWS 会自动做 SigV4 签名，调用方不用手写签名逻辑；Google Cloud 侧则通过专门的授权头传令牌</li><li>Cloudflare 给每个 Worker 分配一个永久的身份标识，改名字不变、删除重建才变——这一点决定了信任策略能不能长期稳定</li><li>公测期不要把它用在「不能失败」的关键路径上：先做非关键业务，观察令牌换取的成功率与延迟</li><li>一个反直觉的提醒：这套方案不能替代最小权限。短期令牌如果权限过大，泄漏五分钟也够用</li></ul>
+
+        <h2>一、它解决什么问题：把静态密钥换成短期令牌</h2>
+        <p>把长期密钥放进环境变量，问题不在「明文」，而在「永久」。一个泄漏的长期密钥，攻击者可以慢慢用、慢慢找数据，而团队只能靠事后轮换止损。短期令牌把这个博弈反过来了：攻击者拿到的东西几分钟后就失效。</p>
+        <ul><li>传统服务器的解法是实例角色：机器向云的身份服务证明自己，换临时凭据。Worker 没有固定主机，这套不成立</li><li>Workers 的现状是把密钥放在 Secret 里，随部署下发，生命周期与应用同寿，轮换要靠人工排期</li><li>OIDC 绑定的做法是补上「身份」这一环：Cloudflare 证明「这个请求来自某个具体 Worker」，下游云据此签发临时凭据</li><li>好处有三层：密钥不落地、有效期极短、权限可以按 Worker 粒度切分</li><li>对 Agent 类应用尤其重要——它们会调外部工具、执行别人写的代码，凭据被带出去的概率比普通 API 高得多</li></ul>
+
+
+
+        <h2>二、两种绑定：federated_credentials 与 oidc_tokens</h2>
+        <p>这两种绑定不是替代关系，是两种抽象层次。一个把「换凭据 + 发请求」打包好，一个只给你令牌，剩下的自己接。选哪个取决于下游服务是否在支持列表里。</p>
+        <ul><li><strong>federated_credentials</strong>：绑定上暴露一个 fetch 方法，调用它时由平台负责换令牌、按目标服务的规范签名，然后把请求发出去</li><li>它内置支持 AWS、Google Cloud、Anthropic、OpenAI 四类目标，覆盖了「对象存储 + 模型调用」这两大高频场景</li><li>对 AWS，平台会自动完成 SigV4 签名；对 Google Cloud 的 Cloud Run，令牌放在专门的授权头里而不是标准的 Bearer 头</li><li><strong>oidc_tokens</strong>：只暴露 getToken 方法，返回原始 JWT，由调用方自己决定放哪个头、怎么换</li><li>适合下游不在内置列表里的情况，比如自建的鉴权服务、或者需要把令牌转交给另一个系统的场景</li><li>两者可以并存：同一 Worker 里，调 S3 用前者，调自建服务用后者，不必二选一</li></ul>
+
+
+
+        <h2>三、五个安全设计细节</h2>
+        <p>这套机制里有几个设计选择值得单独说，因为它们决定了「出事时能收得住」。理解这些，你在写信任策略时才知道哪些条件必须加。</p>
+        <ul><li><strong>两个独立的 issuer</strong>：一个给 federated_credentials，一个给 oidc_tokens。分开的意义是下游可以要求「只接受来自 federated 绑定的令牌」，从而排除自行取令牌再转手的路径</li><li><strong>五分钟有效期</strong>：短到不足以做持久化利用，也短到必须每次现取——这正是它安全的原因，别为了性能把它缓存成小时级</li><li><strong>永久且稳定的 Worker 标识</strong>：每个 Worker 部署后获得一个固定 ID，改名不影响，删除重建才变。云侧的信任策略可以绑定到这个 ID，避免「同名不同人」的冒用</li><li><strong>绑定层的目标校验</strong>：拒绝非 HTTPS、拒绝自定义端口、拒绝 URL 里带用户信息、拒绝不在允许列表里的主机。这四条堵的是「把凭据发到攻击者服务器」这类低级但常见的错误</li><li><strong>与调用方内存隔离</strong>：换取凭据的组件不与业务代码共享内存空间，日志打印、恶意依赖、提示注入都拿不到令牌本体</li><li>还有一个能力容易被忽略：oidc_tokens 可以被指向另一个绑定里的自定义网关 Worker。这样业务代码只看到一个 fetch，真正持凭据的环节被隔离在单独的 Worker 里，权限边界更清楚</li></ul>
+
+
+
+        <h2>四、什么时候值得用、什么时候别用</h2>
+        <p>这套东西不是所有 Worker 都需要。判断标准很简单：是否有长期密钥、密钥的权限是否足够大、泄漏后能不能快速止损。三条里占两条，就值得迁移。</p>
+        <ul><li><strong>值得用</strong>：Worker 里存着 AWS 访问密钥、Google Cloud 服务账号、或模型服务的 API key，且这些密钥有写权限</li><li><strong>值得用</strong>：多个团队共用一个 Worker 代码库，但需要按环境区分下游权限——OIDC 可以让每个环境的 Worker 拿到不同范围的凭据</li><li><strong>值得用</strong>：Agent 会调用模型与工具，提示注入与依赖投毒是现实威胁</li><li><strong>可以不用</strong>：只读访问公开数据、下游根本不支持 OIDC、或者下游是自建服务且已有成熟的 mTLS</li><li><strong>暂时别用在关键路径</strong>：公测期，可用性与配额没有 SLA 承诺；先用旁路业务验证</li><li><strong>别指望它解决权限设计</strong>：短期令牌照样可以被滥用五分钟，最小权限与审计仍然要做</li></ul>
+
+
+
+        <h2>五、一个最小示例与迁移步骤</h2>
+        <p>下面只保留调用结构，不写具体配置字段——公测期字段名可能调整，照抄容易踩空。思路是：绑定在环境里，代码从环境里取绑定，调用方式与普通 fetch 一致。</p>
+        <ul><li>第一步，在 Worker 的设置里添加绑定，选择 federated_credentials，指定目标服务与允许的主机</li><li>第二步，代码里不再从环境变量读密钥，而是拿到绑定对象，用它的 fetch 发请求</li><li>第三步，如果下游是 AWS，确认角色信任策略里的条件包含 issuer 与 Worker 标识两个维度，不要只写服务名</li><li>第四步，如果下游不在内置列表，改用 oidc_tokens 取原始令牌，自己拼 Authorization 头</li><li>第五步，在日志里打印「换取成功/失败」与耗时，但不要打印令牌本身；绑定层会隔离，自己别把口子打开</li><li>第六步，切换完成后删除环境变量里的旧密钥，并在一周后复查是否还有代码在引用它</li></ul>
+
+        <pre><code class="language-javascript">// 结构示意：绑定挂在 env 上，调用方式与 fetch 一致
+import { env } from "cloudflare:workers";
+
+export default {
+  async fetch(request) {
+    // 方式一：federated_credentials —— 平台负责换令牌与签名
+    const res = await env.MY_AWS_BINDING.fetch(
+      "https://my-bucket.s3.amazonaws.com/report.json",
+      { method: "GET" }
+    );
+
+    // 方式二：oidc_tokens —— 只拿原始 JWT，头部自己拼
+    const token = await env.MY_OIDC_BINDING.getToken();
+    const upstream = await fetch("https://internal.example.com/api", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    return new Response(JSON.stringify({ ok: res.ok, up: upstream.status }), {
+      headers: { "content-type": "application/json" },
+    });
+  },
+};</code></pre>
+
+        <h2>六、和既有做法的对比</h2>
+        <p>把四种常见做法放在一起看，能更清楚这套机制的定位：它不是「更安全的密钥管理」，而是「不再需要管理密钥」。</p>
+        <ul><li><strong>环境变量存长期密钥</strong>：最简单，泄漏即长期失守，轮换靠人；适合权限极小的只读场景</li><li><strong>Workers Secrets</strong>：比明文环境变量好，有加密与访问控制，但生命周期仍是「不换就永远有效」</li><li><strong>自建中转服务</strong>：在自己的服务器上换凭据再转发，安全但引入额外跳数与运维成本，还要保护那台中转机</li><li><strong>OIDC 绑定</strong>：把身份交给平台，凭据现取现用；代价是绑定平台的身份体系，迁移时需要重建信任</li><li>选择时的实际考量：如果你的 Worker 已经在 Cloudflare 上，边际成本几乎为零；如果只是偶尔调一次模型，用网关集中持凭据更划算</li></ul>
+
+
+
+        <h2>七、限制与后续</h2>
+        <p>公测期的功能边界要说清楚，避免把它当成万能方案。下面几条是目前已知的限制，以及各自对应的绕行方式。</p>
+        <ul><li>内置目标只有四类，其他服务要靠 oidc_tokens 自己接；这意味着签名、刷新、错误处理都要自己写</li><li>五分钟有效期意味着高频调用会有额外的换取开销；实测前不要假设它能忽略不计，尤其是批量任务</li><li>身份绑定在 Worker 粒度，不细分到「同一个 Worker 的不同请求」；需要更细粒度时，在令牌之外再加应用层授权</li><li>删除并重建 Worker 会换新标识，云侧信任策略要同步更新——这是迁移与重建时必须检查的一项</li><li>多环境（开发、预发、生产）要分别配置信任关系，别用同一个 Worker 承担所有环境的下游权限</li><li>对个人项目，最实用的起步方式是：先把一个存着写权限密钥的 Worker 迁过来，跑一周看成功率，再决定要不要全面铺开</li></ul>
+
+
+
+
+
+        <div class="inline-promo">
+          <p class="label">更正与更新</p>
+          <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
+          <p>本站会核对一手来源后更新内容，不使用无来源转载填充文章。</p>
+          <a class="button button--secondary" href="../editorial.html">查看内容标准</a>
+        </div>
+      </article>
+      <aside class="article-sidebar">
+        <div class="sidebar-card">
+          <p class="label">本页标签</p>
+          <div class="tag-row"><span>Cloudflare Workers</span><span>OIDC</span><span>无密钥鉴权</span><span>AWS SigV4</span><span>AI Gateway</span><span>Serverless 安全</span></div>
+        </div>
+        <div class="sidebar-card">
+          <p class="label">继续阅读</p>
+          <a href="copilot-run-program-tool-calling-astra.html">Copilot 的程序化工具调用：run_program 把一串工具调用写成一个程序，顺手省掉几十轮对话</a><a href="copilot-desktop-4-office-canvas-artifacts.html">GitHub Desktop 4.0 与 Copilot 的文档化转向：提交身份按账号、改动按逻辑拆成多个提交</a><a href="7zip-p7zip-six-cve-response.html">7-Zip 与 p7zip 六个内存安全漏洞：影响范围、发行版对照与一周处置顺序</a><a href="server-unzip-untrusted-archive-boundaries.html">服务器解压用户上传的压缩包：六道边界把不可信文件关在外面</a>
+        </div>
+        <div class="sidebar-card sidebar-card--accent">
+          <p class="label">作者与方法</p>
+          <h3>了解本站如何选题、核验来源与处理更正。</h3>
+          <a class="button button--dark" href="../about.html">关于作者</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="page-shell footer__inner">
+      <div><strong>学习资源库</strong><p>分享知识 · 提升自己 · 成就未来</p></div>
+      <div>
+        <a href="../editorial.html">内容标准</a><br>
+        <a href="../privacy.html">隐私政策</a><br>
+        <a href="../contact.html">联系</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var button = document.querySelector("[data-menu-button]");
+      var nav = document.querySelector("[data-mobile-nav]");
+      if (!button || !nav) return;
+      button.addEventListener("click", function () {
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        nav.classList.toggle("site-nav--open", !expanded);
+      });
+    });
+  </script>
+  <script src="../assets/widgets.js?v=20261217-content-update" defer></script>
+</body>
+</html>

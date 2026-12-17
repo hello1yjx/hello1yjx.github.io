@@ -15,7 +15,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="assets/styles.css?v=20261208-hotspot-slim">
+  <link rel="stylesheet" href="assets/styles.css?v=20261217-content-update">
 </head>
 <body>
   <header class="site-header">
@@ -71,6 +71,125 @@
       <div class="content-grid" data-post-list>
         <!-- STATIC_POSTS_START -->
 <article class="article-card reveal">
+      <a class="article-card__media article-card__media--github" href="articles/nemesiis-aspnet-runtime-compilation-rce.html">
+        <span class="article-card__badge">推荐</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="建站安全 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>建站安全</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>建站安全</span>
+          <span>14 分钟</span>
+          <time datetime="2026-12-17">2026年12月17日</time>
+        </div>
+        <h3><a href="articles/nemesiis-aspnet-runtime-compilation-rce.html">NemesIIS（CVE-2026-142748）：ASP.NET 运行时编译管道的代码注入，默认 IIS 也在射程内</a></h3>
+        <p>12 月 8 日微软为 .NET Framework 发布安全更新，12 月 9 日 MSRC 页面把这条标成「已观察到攻击」并进了 CISA KEV，修复期限 12 月 12 日。问题不在某个应用里，而在 ASP.NET 的运行时编译管道：请求路径会被写进生成的编译指令，路径中的引号与行分隔符没有被转义。默认安装的 IIS 自带可编译的 VB 页面，所以一台「没有业务代码」的服务器同样在射程内。这篇讲清触发条件、影响面判断、补丁与重启、WAF 与 legacy path handling 两种过渡控制，以及打完补丁后必须做的入侵排查。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
+      <a class="article-card__media article-card__media--github" href="articles/kev-december-four-batches-priority.html">
+        <span class="article-card__badge">推荐</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="安全 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>安全</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>安全</span>
+          <span>13 分钟</span>
+          <time datetime="2026-12-17">2026年12月17日</time>
+        </div>
+        <h3><a href="articles/kev-december-four-batches-priority.html">十二天四批 KEV：F5 BIG-IP 的 9.8、Cisco 邮件网关的「低分 root」，和 12 月 16 日一次收录的 22 条</a></h3>
+        <p>从 12 月 9 日到 12 月 16 日，CISA 的已知被利用漏洞目录连开四批：6 条、4 条、22 条，以及夹在中间的旧洞新用。评分在这里几乎失去参考价值——Cisco Secure Email Gateway 只有 6.5 分却能未授权拿到 root，WhatsApp 只有 3.5 分却被真实利用，而 Next.js 的 9.1 分要等到一年半后才进目录。这篇不逐条复述描述，只做一件事：把「该先修哪个」拆成可以照着执行的判据和清单。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
+      <a class="article-card__media article-card__media--github" href="articles/nextjs-middleware-bypass-kev-recheck.html">
+        <span class="article-card__badge">建站安全</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="建站安全 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>建站安全</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>建站安全</span>
+          <span>12 分钟</span>
+          <time datetime="2026-12-16">2026年12月16日</time>
+        </div>
+        <h3><a href="articles/nextjs-middleware-bypass-kev-recheck.html">一个 2025 年的 Next.js 鉴权绕过，为什么在 12 月 16 日才进 KEV：CVE-2025-29927 的复查清单</a></h3>
+        <p>12 月 16 日 CISA 一次性收录 22 条漏洞，其中一条编号是 2025 年的：Next.js 中间件鉴权绕过 CVE-2025-29927，CVSS 9.1。补丁在 2025 年 3 月就发了，但大量自托管应用至今没升——它们当年评估「我们没用中间件做鉴权」或「我们在 Vercel 上」。这篇讲清这个漏洞到底绕过什么、哪些部署方式天然免疫、十分钟自查怎么做，以及为什么真正的修法不是升级，而是把鉴权从中间件挪到数据层。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
+      <a class="article-card__media article-card__media--github" href="articles/cloudflare-oidc-bindings-workers.html">
+        <span class="article-card__badge">云端部署</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="云端部署 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>云端部署</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>云端部署</span>
+          <span>12 分钟</span>
+          <time datetime="2026-12-16">2026年12月16日</time>
+        </div>
+        <h3><a href="articles/cloudflare-oidc-bindings-workers.html">Cloudflare Workers 的 OIDC 绑定：用五分钟令牌替掉写死在代码里的云密钥</a></h3>
+        <p>12 月 16 日 Cloudflare 开放了 Workers 的 OIDC 绑定公测：Worker 可以按需换取一个有效期五分钟的令牌，去调 AWS、Google Cloud、Anthropic 或 OpenAI，凭据不再需要随部署一起塞进环境变量。这条更新解决的是 Serverless 里最尴尬的一类问题——函数没有固定身份、没有磁盘、也没有守护进程，长期密钥只能明文存放。这篇讲清两种绑定各自做什么、五个值得信任的设计取舍、以及什么时候不该用。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
+      <a class="article-card__media article-card__media--github" href="articles/vercel-december-ci-gate-flag-cleanup-2fa.html">
+        <span class="article-card__badge">云端部署</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="云端部署 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>云端部署</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>云端部署</span>
+          <span>12 分钟</span>
+          <time datetime="2026-12-15">2026年12月15日</time>
+        </div>
+        <h3><a href="articles/vercel-december-ci-gate-flag-cleanup-2fa.html">Vercel 12 月这七条：CI 结果变成上线闸门、Agent 自动清理失效开关、以及 2027 年前的强制 2FA</a></h3>
+        <p>12 月 9 日到 15 日，Vercel 连着发了七八条更新，方向很一致：把「部署」这件事从「点一下按钮」变成「有前置条件、有事后清理、有身份约束的流程」。Vercel CI 变成了 Deployment Check，没过就不许提升到生产；Vercel Agent 会在功能开关只服务一个值三天后自动开 PR 删掉它；2027 年 1 月 20 日之前所有账号必须开双因素。这篇按「哪些改变流程、哪些只是加了个选项」分开讲。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
+      <a class="article-card__media article-card__media--ai" href="articles/copilot-run-program-tool-calling-astra.html">
+        <span class="article-card__badge">推荐</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="AI 编程 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>AI 编程</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>AI 编程</span>
+          <span>13 分钟</span>
+          <time datetime="2026-12-15">2026年12月15日</time>
+        </div>
+        <h3><a href="articles/copilot-run-program-tool-calling-astra.html">Copilot 的程序化工具调用：run_program 把一串工具调用写成一个程序，顺手省掉几十轮对话</a></h3>
+        <p>12 月 10 日 GitHub 给 Copilot 开放了程序化工具调用的公测：模型不再一个一个调工具、每轮都把结果读回上下文，而是写一段受限的 JavaScript，在沙箱里连续调用工具、在程序里过滤和聚合，只把最终结果带回对话。12 月 11 日 GPT-6.3 Astra 正式可用，按 OpenAI 牌价计费、默认启用。这两条放在一起看，指向同一件事：把「贵的那部分」从上下文窗口里挪出去。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
+      <a class="article-card__media article-card__media--ai" href="articles/copilot-desktop-4-office-canvas-artifacts.html">
+        <span class="article-card__badge">AI 工具</span>
+        <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="AI 工具 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
+        <strong>AI 工具</strong>
+      </a>
+      <div class="article-card__body">
+        <div class="meta-row">
+          <span>AI 工具</span>
+          <span>12 分钟</span>
+          <time datetime="2026-12-12">2026年12月12日</time>
+        </div>
+        <h3><a href="articles/copilot-desktop-4-office-canvas-artifacts.html">GitHub Desktop 4.0 与 Copilot 的文档化转向：提交身份按账号、改动按逻辑拆成多个提交</a></h3>
+        <p>12 月上中旬，GitHub 连着发了三件看起来不相关、实际上指向同一件事的更新：Desktop 4.0 让同一个仓库可以按账号提交、并让 Copilot 把一堆混在一起的改动拆成若干逻辑提交；Copilot 的画布开始能直接创建和编辑 Word、Excel、PowerPoint 并生成 OneDrive 链接；issue artifacts 正式可用，把 AI 生成的计划、调研与可视化挂到 issue 上长期保存。它们合起来说明：AI 正在从「写代码」走进「写文档、提交改动、留证据」这些周边环节。</p>
+      </div>
+    </article>
+
+    <article class="article-card reveal">
       <a class="article-card__media article-card__media--github" href="articles/7zip-p7zip-six-cve-response.html">
         <span class="article-card__badge">推荐</span>
         <span class="article-card__icon"><img class="visual-icon visual-icon--card" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="安全 图标" width="48" height="48" loading="lazy" onerror="this.onerror=null;this.src='assets/images/brand-book-line.png';"></span>
@@ -2298,9 +2417,9 @@
     </div>
   </footer>
 
-  <script src="assets/widgets.js?v=20261208-hotspot-slim" defer></script>
-  <script src="assets/data/site.js?v=20261208-hotspot-slim"></script>
-  <script src="assets/data/posts.js?v=20261208-hotspot-slim"></script>
-  <script src="assets/app.js?v=20261208-hotspot-slim"></script>
+  <script src="assets/widgets.js?v=20261217-content-update" defer></script>
+  <script src="assets/data/site.js?v=20261217-content-update"></script>
+  <script src="assets/data/posts.js?v=20261217-content-update"></script>
+  <script src="assets/app.js?v=20261217-content-update"></script>
 </body>
 </html>

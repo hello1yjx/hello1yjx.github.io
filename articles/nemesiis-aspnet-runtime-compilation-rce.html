@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NemesIIS（CVE-2026-142748）：ASP.NET 运行时编译管道的代码注入，默认 IIS 也在射程内 | 学习资源库</title>
+  <meta name="description" content="12 月 8 日微软为 .NET Framework 发布安全更新，12 月 9 日 MSRC 页面把这条标成「已观察到攻击」并进了 CISA KEV，修复期限 12 月 12 日。问题不在某个应用里，而在 ASP.NET 的运行时编译管道：请求路径会被写进生成的编译指令，路径中的引号与行分隔符没有被转义。默认安装的 IIS 自带可编译的 VB 页面，所以一台「没有业务代码」的服务器同样在射程内。这篇讲清触发条件、影响面判断、补丁与重启、WAF 与 legacy path handling 两种过渡控制，以及打完补丁后必须做的入侵排查。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://hello1yjx.github.io/articles/nemesiis-aspnet-runtime-compilation-rce.html">
+  <link rel="icon" type="image/png" href="../assets/images/brand-book-line.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"NemesIIS（CVE-2026-142748）：ASP.NET 运行时编译管道的代码注入，默认 IIS 也在射程内","description":"12 月 8 日微软为 .NET Framework 发布安全更新，12 月 9 日 MSRC 页面把这条标成「已观察到攻击」并进了 CISA KEV，修复期限 12 月 12 日。问题不在某个应用里，而在 ASP.NET 的运行时编译管道：请求路径会被写进生成的编译指令，路径中的引号与行分隔符没有被转义。默认安装的 IIS 自带可编译的 VB 页面，所以一台「没有业务代码」的服务器同样在射程内。这篇讲清触发条件、影响面判断、补丁与重启、WAF 与 legacy path handling 两种过渡控制，以及打完补丁后必须做的入侵排查。","datePublished":"2026-12-17","dateModified":"2026-12-17","author":{"@type":"Person","name":"Avery Lin","url":"https://hello1yjx.github.io/about.html"},"publisher":{"@type":"Organization","name":"学习资源库","url":"https://hello1yjx.github.io/"},"mainEntityOfPage":"https://hello1yjx.github.io/articles/nemesiis-aspnet-runtime-compilation-rce.html","inLanguage":"zh-CN"}</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6621999105936318" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/styles.css?v=20261217-content-update">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell site-header__inner">
+      <a class="brand" href="../index.html" aria-label="返回首页">
+        <span class="brand-mark" aria-hidden="true"><img src="../assets/images/brand-book-line.png" alt="" width="36" height="33"></span>
+        <span class="brand-copy"><strong>学习资源库</strong><span>分享知识 · 提升自己 · 成就未来</span></span>
+      </a>
+      <button class="menu-button" data-menu-button aria-expanded="false" aria-label="切换导航菜单">☰</button>
+      <nav class="site-nav" data-mobile-nav>
+        <a href="../index.html">首页</a>
+        <a class="is-active" href="../posts.html" aria-current="page">教程</a>
+        <a href="../resources.html">资源下载</a>
+        <a href="../hotspots.html">技术资讯</a>
+        <a href="../projects.html">开源项目</a>
+        <a href="../vulns.html">漏洞分析</a>
+        <a href="../kaogong.html">考公专区</a>
+        <a href="../about.html">关于我们</a>
+      </nav>
+      <form class="header-search" action="../posts.html" method="get">
+        <input type="search" name="q" placeholder="搜索教程与资源">
+        <button type="submit" aria-label="搜索">/</button>
+      </form>
+      <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="" width="24" height="24">
+      </a>
+      <a class="header-cta" href="../posts.html">开始学习</a>
+    </div>
+  </header>
+
+  <main class="page-shell section article-page">
+    <header class="detail-hero">
+      <span class="pill">建站安全</span>
+      <h1>NemesIIS（CVE-2026-142748）：ASP.NET 运行时编译管道的代码注入，默认 IIS 也在射程内</h1>
+      <div class="detail-hero__meta">
+        <time datetime="2026-12-17">2026年12月17日</time>
+        <span>14 分钟</span>
+        <span>作者：Avery Lin</span>
+      </div>
+      <p>12 月 8 日微软为 .NET Framework 发布安全更新，12 月 9 日 MSRC 页面把这条标成「已观察到攻击」并进了 CISA KEV，修复期限 12 月 12 日。问题不在某个应用里，而在 ASP.NET 的运行时编译管道：请求路径会被写进生成的编译指令，路径中的引号与行分隔符没有被转义。默认安装的 IIS 自带可编译的 VB 页面，所以一台「没有业务代码」的服务器同样在射程内。这篇讲清触发条件、影响面判断、补丁与重启、WAF 与 legacy path handling 两种过渡控制，以及打完补丁后必须做的入侵排查。</p>
+    </header>
+    <div class="article-layout">
+      <article class="article-body">
+        <div class="inline-promo">
+          <p class="label">来源与增量价值</p>
+          <h3>本文基于官方资料整理，并补充适用场景、限制条件和实践检查步骤。</h3>
+          <p>首要来源：<a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748" target="_blank" rel="noreferrer">MSRC · CVE-2026-142748</a>。事实以原始来源为准，本站建议需结合自己的环境验证。</p>
+        </div>
+
+    <p>12 月 8 日，微软在月度更新里给 .NET Framework 发了一批补丁，其中一条被研究者命名为 NemesIIS，编号 CVE-2026-142748。12 月 9 日，MSRC 的漏洞页面把「是否已观察到攻击」从否改成是，CISA 同一天把它加入 KEV，联邦机构的修复期限定在 12 月 12 日——从公开到强制修复只有三天。</p><p>这条漏洞值得单独写一篇，原因不是评分高（CVSS 3.1 是 9.8，高危里不算罕见），而是它的命中条件低得反常。攻击面不是你的业务代码，而是 ASP.NET 的运行时编译管道：一个请求的路径会被拼进服务器端生成的源码，再被编译执行。默认安装的 IIS 里就带着可以编译的页面，不需要事先上传任何文件、不需要登录、也不需要目标站点有自定义功能。</p><p>本文按「漏洞在哪、为什么默认配置也能命中、影响面怎么判断、先做什么、过渡期怎么挡、事后怎么查」六段来讲。凡是涉及请求构造的细节都不写，只保留判断依据和处置动作——这类漏洞的处置窗口只有几十小时，读的人需要的是能直接执行的动作清单，而不是复现步骤。</p>
+
+    <h2>这篇内容适合谁</h2>
+    <ul><li>维护 Windows Server 与 IIS 的运维、系统管理员</li><li>把 ASP.NET Web Forms、MVC、Web Pages 应用放在公网的后端开发者</li><li>做资产盘点与应急响应的安全工程师</li></ul>
+    <h2>实践与验证步骤</h2>
+    <ul><li>盘点所有对公网开放 80/443 的 Windows 主机，确认是否启用 IIS 与 ASP.NET</li><li>在每台机器上查 .NET Framework 版本与 System.Web.dll 的 build 号，比对修复基线</li><li>按「公网优先、Exchange 与 SharePoint 次之」的顺序安装 12 月更新并重启</li><li>重启后用 build 号复核，确认 w3wp 工作进程是在更新之后启动的</li><li>补丁没到位前，在 WAF 或反向代理上拦掉已知特征，并关闭 legacy path handling</li><li>对暴露过且未及时打补丁的机器做入侵排查：webshell、新增文件、w3wp 子进程</li><li>确认有可疑痕迹时轮换 ASP.NET machine key、连接字符串密码与 web.config 中可读的凭据</li><li>把「IIS + .NET Framework」加入常态资产台账，避免下一次同类漏洞再从零盘点</li></ul>
+
+    <h2>官方资料入口</h2>
+
+    <ul>
+
+            <li>
+              <a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748" target="_blank" rel="noreferrer">MSRC · CVE-2026-142748</a>
+              <span>：官方定性、CVSS 向量、受影响版本与补丁清单，12 月 9 日起标注已观察到攻击</span>
+            </li>
+
+            <li>
+              <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-142748" target="_blank" rel="noreferrer">NVD · CVE-2026-142748</a>
+              <span>：受影响 CPE 与逐版本 build 基线，含 Windows 与 .NET Framework 组合</span>
+            </li>
+
+            <li>
+              <a href="https://www.cve.org/CVERecord?id=CVE-2026-142748" target="_blank" rel="noreferrer">CVE 记录</a>
+              <span>：CNA 为微软，CWE-94，含 Siemens 等下游产品的受影响声明</span>
+            </li>
+
+            <li>
+              <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-142748" target="_blank" rel="noreferrer">CISA KEV 目录（按 CVE 过滤）</a>
+              <span>：12 月 9 日收录，期限 12 月 12 日，含 BOD 26-04 的取证要求</span>
+            </li>
+
+            <li>
+              <a href="https://www.bsi.bund.de/SharedDocs/Cybersicherheitswarnungen/DE/2026/2026-315340-1032.pdf?__blob=publicationFile&v=3" target="_blank" rel="noreferrer">BSI 安全公告 2026-315340-1032</a>
+              <span>：德语公告，对默认配置可命中与依赖该管道的企业产品清单写得最细</span>
+            </li>
+
+    </ul>
+
+    <h2>重点判断与使用建议</h2>
+    <ul><li>结论先行：这不是「某个 ASP.NET 应用写错了」，而是运行时编译管道本身的问题；没有业务代码、只有默认 IIS 的机器也可能被命中</li><li>修复基线看 build 号而不是版本号：4.8 修到 4.8.4813.0，4.8.1 修到 4.8.9366.0，4.6.2 至 4.7.2 修到 4.7.4152.0，3.5 按 Windows 版本修到 2.0.50727.8990、9077 或 9192</li><li>装了补丁不等于修好：w3wp 进程把旧代码留在内存里，必须重启才生效，验证方式是确认所有工作进程的启动时间晚于更新时间</li><li>Windows Server 2012 与 2012 R2 没有对应补丁，只能靠下线、隔离或前置拦截</li><li>.NET 5 及以上与 .NET Core 不受影响，别把 ASP.NET Core 的资产也算进来，那会稀释处置优先级</li><li>四条 CVE 之外还有一个次生风险：这条漏洞被 KEV 收录后，扫描器会在几天内全网跑特征，未修补的主机会在很短时间内被扫到</li></ul>
+
+        <h2>一、一句话说清它为什么特殊</h2>
+        <p>把这条漏洞和常见的 Web 漏洞放在一起看，差别在两处：入口是框架的编译阶段，不是业务逻辑；命中条件是默认配置，不是特殊写法。这两点叠加，导致「我们没上线新功能」这种常见的心安理由在这里不成立。</p>
+        <ul><li><strong>入口在编译期</strong>：ASP.NET 在第一次请求某个页面时，把页面转成源码、在服务器上编译、再执行。这个「生成源码」的环节里，页面文件路径会被写进编译器指令</li><li><strong>注入点是路径</strong>：生成源码时，VB 页面的路径没有做转义，路径里出现引号或 Unicode 行分隔符就能提前闭合指令、插入新的代码行</li><li><strong>默认配置即可命中</strong>：IIS 安装后自带可编译的页面，不需要站点部署任何应用；研究者在一台刚装好 IIS 与 ASP.NET 的 Windows 上验证通过</li><li><strong>无需凭据、无需交互</strong>：CVSS 向量是 AV:N/AC:L/PR:N/UI:N，单次请求即可，没有前置条件</li><li><strong>后果是应用池身份</strong>：注入的代码以 w3wp 工作进程的身份运行，能读应用文件、配置、连接字符串，并落地 webshell</li></ul>
+
+
+
+        <h2>二、漏洞在哪：路径进了编译器指令</h2>
+        <p>微软自己的描述是「对代码生成控制不当」（CWE-94）。翻成运维能理解的话：服务器在运行时把「这个页面在磁盘上的路径」写进一段将要被编译的源码，写入时没有对路径里的特殊字符做处理，于是路径不再只是路径，而成了源码的一部分。</p>
+        <ul><li>生成源码时，ASP.NET 会在文件顶部写编译器指令，把页面路径作为指令参数；VB 页面的写法是把路径直接拼进去，没有加引号转义</li><li>路径里出现成对的引号，可以提前闭合这个参数；再插入行分隔符，就能在指令之后追加任意代码行</li><li>被追加的代码和页面本身一起被编译，编译产物是程序集，随后由工作进程加载执行</li><li>关键在于「路径可控」：请求 URI 的一部分会参与页面定位，攻击者不需要往磁盘写文件，只需要让框架去找一个路径里带特殊字符的页面</li><li>这也是为什么补丁改的是 System.Web 而不是某个模板引擎——问题在管道，不在应用</li></ul>
+
+
+
+        <h2>三、默认 IIS 也能打通的三块拼图</h2>
+        <p>公开分析里提到，这条链路由三块相互独立的旧行为拼起来。每一块单独看都算不上漏洞，凑在一起才让「路径可控」变成现实。理解这三块的价值在于：你能判断自己的过渡控制到底挡住了哪一步。</p>
+        <ul><li><strong>legacy path handling</strong>：老式路径规范化把一个由三个及以上点组成的段当成上级目录。只要应用的 targetFramework 没声明到 4.6.2 或以上，这个行为就是开着的，而默认配置与多数存量应用都属于这一类</li><li><strong>长路径校验偏弱</strong>：路径超过 259 个字符时，ASP.NET 对可疑路径的检查会走另一条分支，判定比短路径宽松，给构造留出了空间</li><li><strong>cookieless 会话令牌</strong>：默认开启。它会把查询串的一部分搬进路径，于是攻击者可以通过 URL 影响最终参与定位的路径内容，而不只是影响查询参数</li><li>三块拼图的意义：关掉 legacy path handling 相当于抽掉其中一块，能显著提高利用门槛，但微软没有承诺这样就能完全阻断</li><li>反过来看，这也解释了为什么「我们应用写得很规范」不构成豁免——这三块行为由框架与配置决定，不由业务代码决定</li></ul>
+
+
+
+        <h2>四、影响面：不只是你自己的 ASP.NET 应用</h2>
+        <p>微软在 FAQ 里明确说过：漏洞在运行时编译管道，第三方应用与第三方 Web 框架也会用到这条管道，所以任何使用它的应用都可能受影响。这句话把影响面从「自研站点」扩大到了「装了 .NET Framework 的商业产品」。</p>
+        <ul><li>微软点名的自身产品线包括 Exchange、SharePoint，Exchange 团队已单独发公告要求所有 Exchange 服务器装上这次 .NET 更新</li><li>BSI 的公告列出了更多依赖该管道的企业产品：RD Web Access、Sitecore、Citrix Workspace 与 Storefront、Symantec Enterprise Vault 等</li><li>Searchlight Cyber 的验证结论是「不需要特定应用」；有公开分析称在测试环境里对 Exchange 无需登录即可命中，对 SharePoint 则需要一个能编辑站点内容的账号，这一点微软未做评论</li><li>Siemens 通过 CVE 记录声明了 Desigo CC、SiPass、Siveillance Video 等产品受影响，说明 OT 侧的集成系统也在范围内</li><li>规模参考：Censys 在德国扫到约 2.7 万台相关系统，VulnCheck 估计全球可能有超过 200 万台 IIS 实例处于潜在受影响状态；这类数字只能当量级参考，不能当清单用</li><li>最容易漏掉的资产是内部管理后台、老旧的报表系统与第三方运维工具自带的管理站点——它们往往也挂在 IIS 上，但不在应用清单里</li></ul>
+
+
+
+        <h2>五、处置顺序与验证</h2>
+        <p>三天的修复期限意味着不能按常规变更节奏走。下面这个顺序的原则是：先缩小暴露面，再修，最后验证修没修上。三步都做完才算闭环，只做第一步会让缺口一直开着。</p>
+        <ul><li><strong>第一步，先断暴露</strong>：把不必要的公网 IIS 站点下线或加访问控制；Exchange 的 OWA、ECP 这类必须开放的入口，先在 WAF 上挂拦截规则</li><li><strong>第二步，装更新并重启</strong>：按 Windows 版本与已安装的 .NET Framework 版本选对应补丁，公网主机优先，Exchange 与 SharePoint 紧跟；装完必须重启，不能只装不重启</li><li><strong>第三步，用 build 号复核</strong>：查 System.Web.dll 的文件版本，对照 4.8.4813.0、4.8.9366.0、4.7.4152.0 这几条基线；版本号（4.8、4.8.1）不变，变的只有 build</li><li><strong>第四步，确认进程是新的</strong>：IIS 会复用工作进程，更新后没重启的机器仍在跑旧代码；确认每个 w3wp 的启动时间晚于补丁安装时间</li><li><strong>第五步，处理无补丁的系统</strong>：Windows Server 2012 与 2012 R2 以及 .NET Framework 4.6.1 及更早版本没有更新，只能下线、隔离或长期依赖前置拦截，并把这个决定写进风险登记</li><li><strong>第六步，留证据</strong>：记录每台机器的补丁时间、build 号、重启时间与谁验证的。KEV 期限过后如果有审计，这份记录就是唯一的证明</li></ul>
+
+        <pre><code class="language-powershell"># 查已安装的 .NET Framework 版本（注册表 Release 值）
+reg query "HKLM\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" /v Release
+
+# 查 System.Web.dll 的实际文件版本，这是补丁是否生效的直接证据
+Get-ChildItem "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\System.Web.dll" |
+  Select-Object FullName, @{n='FileVersion';e={$_.VersionInfo.FileVersion}}, LastWriteTime
+
+# 列出 IIS 工作进程与启动时间，确认是否在补丁之后重启过
+Get-CimInstance Win32_Process -Filter "Name='w3wp.exe'" |
+  Select-Object ProcessId, CreationDate, CommandLine</code></pre>
+
+        <h2>六、过渡控制：WAF 规则与 legacy path handling</h2>
+        <p>补丁没有全面铺开之前，两种过渡控制可以叠加使用。要清楚它们的边界：WAF 只保护经过它的流量，规则只匹配已知特征；关 legacy path handling 会影响兼容性，需要先在测试环境验证。两者都是「降风险」，不是「修好了」。</p>
+        <ul><li>微软为 Azure Front Door 与 Application Gateway 发布了自定义规则，措辞很谨慎：是补丁的补充，不是替代</li><li>Akamai 侧对应规则号为 3000993；Searchlight Cyber 表示已与 Cloudflare、Akamai 共享缓解方案</li><li>WAF 的三个盲区：内网直连、绕过 WAF 的备用域名、以及规则未覆盖的新变体；上线后要把命中日志打开，否则你不知道它是否真的在挡</li><li>关闭 legacy path handling 的方式是在应用配置里把 httpRuntime 的 targetFramework 声明到 4.6.2 或以上，这一步对老应用有兼容风险，必须先在预发环境跑一遍关键流程</li><li>另一条更彻底的思路是临时禁用运行时编译（预编译发布），代价是部署流程要改，适合能改发布管道的自研应用</li><li>无论选哪种，都要把「临时」写进变更单并设到期日，否则过渡控制会变成永久配置，下一次漏洞再从同一个口子进来</li></ul>
+
+
+
+        <h2>七、打完补丁之后：入侵排查与凭据轮换</h2>
+        <p>KEV 收录意味着在补丁发布前后已经有真实攻击。补丁只堵住入口，不清理已经进去的东西。NCSC Ireland 的公告给了一份很实用的排查清单，照着做比凭感觉翻日志可靠。</p>
+        <ul><li><strong>找 webshell</strong>：重点看应用目录、上传目录、以及 .aspx、.ashx、.asmx 的异常新增文件；按创建时间排序，对照部署记录</li><li><strong>看进程树</strong>：w3wp.exe 派生的 cmd、powershell、net、whoami 之类子进程是强信号；正常的应用池进程不应该去起命令行</li><li><strong>看文件时间戳</strong>：被编译过的临时目录、Temporary ASP.NET Files 下的异常程序集，配合 IIS 日志里的请求时间做交叉比对</li><li><strong>轮换 machine key</strong>：确认有可疑活动后必须换 ASP.NET machine key，否则攻击者可能继续伪造认证票据与视图状态</li><li><strong>轮换配置里的凭据</strong>：web.config 中的连接字符串、API key、SMTP 口令都要换；这些正是以应用池身份能直接读到的东西</li><li><strong>按 BOD 26-04 的取证要求留档</strong>：这条 CVE 被标记为需要取证排查，日志与镜像的保留周期要按合规要求设置，别在排查结束前被日志轮转覆盖</li></ul>
+
+
+
+
+
+        <div class="inline-promo">
+          <p class="label">更正与更新</p>
+          <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
+          <p>本站会核对一手来源后更新内容，不使用无来源转载填充文章。</p>
+          <a class="button button--secondary" href="../editorial.html">查看内容标准</a>
+        </div>
+      </article>
+      <aside class="article-sidebar">
+        <div class="sidebar-card">
+          <p class="label">本页标签</p>
+          <div class="tag-row"><span>CVE-2026-142748</span><span>NemesIIS</span><span>ASP.NET</span><span>IIS</span><span>.NET Framework</span><span>CISA KEV</span><span>漏洞处置</span></div>
+        </div>
+        <div class="sidebar-card">
+          <p class="label">继续阅读</p>
+          <a href="copilot-run-program-tool-calling-astra.html">Copilot 的程序化工具调用：run_program 把一串工具调用写成一个程序，顺手省掉几十轮对话</a><a href="copilot-desktop-4-office-canvas-artifacts.html">GitHub Desktop 4.0 与 Copilot 的文档化转向：提交身份按账号、改动按逻辑拆成多个提交</a><a href="7zip-p7zip-six-cve-response.html">7-Zip 与 p7zip 六个内存安全漏洞：影响范围、发行版对照与一周处置顺序</a><a href="server-unzip-untrusted-archive-boundaries.html">服务器解压用户上传的压缩包：六道边界把不可信文件关在外面</a>
+        </div>
+        <div class="sidebar-card sidebar-card--accent">
+          <p class="label">作者与方法</p>
+          <h3>了解本站如何选题、核验来源与处理更正。</h3>
+          <a class="button button--dark" href="../about.html">关于作者</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="page-shell footer__inner">
+      <div><strong>学习资源库</strong><p>分享知识 · 提升自己 · 成就未来</p></div>
+      <div>
+        <a href="../editorial.html">内容标准</a><br>
+        <a href="../privacy.html">隐私政策</a><br>
+        <a href="../contact.html">联系</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var button = document.querySelector("[data-menu-button]");
+      var nav = document.querySelector("[data-mobile-nav]");
+      if (!button || !nav) return;
+      button.addEventListener("click", function () {
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        nav.classList.toggle("site-nav--open", !expanded);
+      });
+    });
+  </script>
+  <script src="../assets/widgets.js?v=20261217-content-update" defer></script>
+</body>
+</html>

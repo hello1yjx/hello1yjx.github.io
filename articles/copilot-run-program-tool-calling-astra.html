@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Copilot 的程序化工具调用：run_program 把一串工具调用写成一个程序，顺手省掉几十轮对话 | 学习资源库</title>
+  <meta name="description" content="12 月 10 日 GitHub 给 Copilot 开放了程序化工具调用的公测：模型不再一个一个调工具、每轮都把结果读回上下文，而是写一段受限的 JavaScript，在沙箱里连续调用工具、在程序里过滤和聚合，只把最终结果带回对话。12 月 11 日 GPT-6.3 Astra 正式可用，按 OpenAI 牌价计费、默认启用。这两条放在一起看，指向同一件事：把「贵的那部分」从上下文窗口里挪出去。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://hello1yjx.github.io/articles/copilot-run-program-tool-calling-astra.html">
+  <link rel="icon" type="image/png" href="../assets/images/brand-book-line.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Copilot 的程序化工具调用：run_program 把一串工具调用写成一个程序，顺手省掉几十轮对话","description":"12 月 10 日 GitHub 给 Copilot 开放了程序化工具调用的公测：模型不再一个一个调工具、每轮都把结果读回上下文，而是写一段受限的 JavaScript，在沙箱里连续调用工具、在程序里过滤和聚合，只把最终结果带回对话。12 月 11 日 GPT-6.3 Astra 正式可用，按 OpenAI 牌价计费、默认启用。这两条放在一起看，指向同一件事：把「贵的那部分」从上下文窗口里挪出去。","datePublished":"2026-12-15","dateModified":"2026-12-15","author":{"@type":"Person","name":"Avery Lin","url":"https://hello1yjx.github.io/about.html"},"publisher":{"@type":"Organization","name":"学习资源库","url":"https://hello1yjx.github.io/"},"mainEntityOfPage":"https://hello1yjx.github.io/articles/copilot-run-program-tool-calling-astra.html","inLanguage":"zh-CN"}</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6621999105936318" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/styles.css?v=20261217-content-update">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell site-header__inner">
+      <a class="brand" href="../index.html" aria-label="返回首页">
+        <span class="brand-mark" aria-hidden="true"><img src="../assets/images/brand-book-line.png" alt="" width="36" height="33"></span>
+        <span class="brand-copy"><strong>学习资源库</strong><span>分享知识 · 提升自己 · 成就未来</span></span>
+      </a>
+      <button class="menu-button" data-menu-button aria-expanded="false" aria-label="切换导航菜单">☰</button>
+      <nav class="site-nav" data-mobile-nav>
+        <a href="../index.html">首页</a>
+        <a class="is-active" href="../posts.html" aria-current="page">教程</a>
+        <a href="../resources.html">资源下载</a>
+        <a href="../hotspots.html">技术资讯</a>
+        <a href="../projects.html">开源项目</a>
+        <a href="../vulns.html">漏洞分析</a>
+        <a href="../kaogong.html">考公专区</a>
+        <a href="../about.html">关于我们</a>
+      </nav>
+      <form class="header-search" action="../posts.html" method="get">
+        <input type="search" name="q" placeholder="搜索教程与资源">
+        <button type="submit" aria-label="搜索">/</button>
+      </form>
+      <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="" width="24" height="24">
+      </a>
+      <a class="header-cta" href="../posts.html">开始学习</a>
+    </div>
+  </header>
+
+  <main class="page-shell section article-page">
+    <header class="detail-hero">
+      <span class="pill">AI 编程</span>
+      <h1>Copilot 的程序化工具调用：run_program 把一串工具调用写成一个程序，顺手省掉几十轮对话</h1>
+      <div class="detail-hero__meta">
+        <time datetime="2026-12-15">2026年12月15日</time>
+        <span>13 分钟</span>
+        <span>作者：Avery Lin</span>
+      </div>
+      <p>12 月 10 日 GitHub 给 Copilot 开放了程序化工具调用的公测：模型不再一个一个调工具、每轮都把结果读回上下文，而是写一段受限的 JavaScript，在沙箱里连续调用工具、在程序里过滤和聚合，只把最终结果带回对话。12 月 11 日 GPT-6.3 Astra 正式可用，按 OpenAI 牌价计费、默认启用。这两条放在一起看，指向同一件事：把「贵的那部分」从上下文窗口里挪出去。</p>
+    </header>
+    <div class="article-layout">
+      <article class="article-body">
+        <div class="inline-promo">
+          <p class="label">来源与增量价值</p>
+          <h3>本文基于官方资料整理，并补充适用场景、限制条件和实践检查步骤。</h3>
+          <p>首要来源：<a href="https://github.blog/changelog/label/copilot/" target="_blank" rel="noreferrer">GitHub Changelog · 程序化工具调用</a>。事实以原始来源为准，本站建议需结合自己的环境验证。</p>
+        </div>
+
+    <p>Copilot 里的工具调用一直是「一轮一个」：模型决定调哪个工具，运行时执行，结果整段塞回上下文，模型再决定下一步。查三个文件还好，查三十个文件就不一样了——三十次往返、三十段结果，全部压在上下文里，既慢又贵，还容易在长上下文里丢掉早期的关键信息。</p><p>12 月 10 日开放公测的程序化工具调用改的就是这个结构。模型可以写一段 JavaScript，在受限的沙箱里连续调用工具，用循环、条件、数组操作把结果处理完，只把需要的那部分返回对话。GitHub 给的适用场景很具体：过滤、连接、去重、先抽取再加工——这些恰好是「用自然语言描述很啰嗦、用代码写三行」的事情。</p><p>同一天到第二天，Copilot 还连着发了图片生成正式可用、GPT-6.3 Astra 上线、代码评审不再计入云代理用量。这几条的共同点是「成本结构变了」，而不是「能力变强了」。这篇按「机制、收益、开关、模型、省钱」五段讲，最后给团队三条落地规则。</p>
+
+    <h2>这篇内容适合谁</h2>
+    <ul><li>每天用 Copilot 做批量重构、跨文件搜索与依赖分析的开发者</li><li>给团队管 Copilot 预算与策略的技术负责人</li><li>在 Copilot SDK 上搭内部工具的平台工程师</li></ul>
+    <h2>实践与验证步骤</h2>
+    <ul><li>确认团队使用的 Copilot 入口版本是否达到门槛：CLI、桌面应用、VS Code 扩展、SDK 各有自己的最低版本</li><li>在个人环境里打开程序化工具调用，先用「跨十个文件找一处配置」这类任务试一次</li><li>对比同一任务的两种跑法：一轮一调 vs 写程序，记录轮次、耗时与输出质量</li><li>把适合的任务类型列出来：批量过滤、去重、跨文件聚合；把不适合的也列出来：需要频繁人工确认的</li><li>管理员侧确认 GPT-6.3 Astra 是否默认启用，以及是否需要先审后用</li><li>核对计费口径：新模型的输入输出单价、图片生成是否计入 AI credits</li><li>把「模型名不写死」写进内部规范，改成首选加回退的组合</li><li>一个月后回看账单与任务通过率，再决定是否扩大使用范围</li></ul>
+
+    <h2>官方资料入口</h2>
+
+    <ul>
+
+            <li>
+              <a href="https://github.blog/changelog/label/copilot/" target="_blank" rel="noreferrer">GitHub Changelog · 程序化工具调用</a>
+              <span>：run_program 的定位、沙箱限制、各入口的最低版本与默认关闭说明</span>
+            </li>
+
+            <li>
+              <a href="https://github.blog/changelog/label/copilot/" target="_blank" rel="noreferrer">GitHub Changelog · GPT-6.3 Astra</a>
+              <span>：可用计划、按牌价计费的口径与管理员开关</span>
+            </li>
+
+            <li>
+              <a href="https://github.blog/changelog/label/copilot/" target="_blank" rel="noreferrer">GitHub Changelog · 图片生成正式可用</a>
+              <span>：可用计划、AI credits 计费与「Made with AI」水印选项</span>
+            </li>
+
+            <li>
+              <a href="https://github.blog/changelog/label/copilot/" target="_blank" rel="noreferrer">GitHub Changelog · 决策模型公测</a>
+              <span>：单请求最多 32 个问题的限制与 CLI 的 JSONL 输出</span>
+            </li>
+
+            <li>
+              <a href="https://docs.github.com/en/copilot" target="_blank" rel="noreferrer">Copilot 文档</a>
+              <span>：各入口的功能对照与版本要求，公测期以这里为准</span>
+            </li>
+
+    </ul>
+
+    <h2>重点判断与使用建议</h2>
+    <ul><li>结论先行：run_program 省的不是「模型思考」的钱，是「把工具结果反复读进上下文」的钱；任务涉及的文件越多，收益越明显</li><li>默认关闭是刻意的：它让模型执行自己写的代码，虽然沙箱受限，但对「不可信输入」敏感的项目应该先评估再开</li><li>GPT-6.3 Astra 默认启用，管理员没关就会用上；计费按 OpenAI 牌价，输入 8 美元、输出 40 美元每百万 token</li><li>代码评审不再计入云代理用量，这条对重度使用评审的团队影响最大，等于同一份预算能多跑很多次</li><li>决策模型单请求最多 32 个问题，适合「一次性把方案选项问清」，不适合需要来回追问的探索</li><li>12 月 14 日那批模型退役已经落地，Kimi K3 顺延到 12 月 18 日；把模型名写死在 CI 参数里的项目要在这几天改完</li></ul>
+
+        <h2>一、run_program：把一串工具调用收敛成一段程序</h2>
+        <p>机制本身不复杂：给模型一个新工具，这个工具的执行体是一段 JavaScript，在受限环境里跑，能调用其他工具。区别在于「谁来做循环」——以前是模型在对话里一轮一轮地做，现在是程序在沙箱里做。</p>
+        <ul><li>以前的形态：模型输出「调用工具 A」，运行时执行，结果全文回到上下文，模型看到结果再输出「调用工具 B」。每一步都要一次模型推理</li><li>现在的形态：模型输出一段程序，程序里连续调用 A、B、C，中间用数组方法过滤去重，最后只返回汇总结果。整个过程只有一次模型推理</li><li>沙箱边界很明确：没有文件系统、没有网络、没有 shell，除非这些能力已经作为工具提供给它；程序只能通过工具接口与外界交互</li><li>适用场景由 GitHub 明确列出：过滤、连接、去重、先抽取再加工。这类任务的共性是「数据量大但逻辑简单」</li><li>不适用：需要人逐步确认的操作、依赖中间结果做判断且判断本身需要理解语义的任务、以及错误处理复杂的流程</li><li>一个直觉判断：如果你发现自己在对话里反复说「把刚才那些结果里符合条件的挑出来」，这个功能就是为它准备的</li></ul>
+
+
+
+        <h2>二、省的是轮次，不只是 token</h2>
+        <p>直觉上会把它理解成「省 token」，但更准确的说法是「省往返」。往返的代价不只是钱：每一次往返都有延迟，而且每段工具结果都会永久占据上下文的一部分，越往后越挤。</p>
+        <ul><li>延迟：三十次往返，每次几百毫秒到几秒，累积起来是几分钟；写成程序之后是「一次推理 + 三十次工具执行」，工具执行可以并行</li><li>上下文污染：中间结果留在上下文里，会挤掉真正重要的信息，模型在长上下文里对早期内容的注意力会下降</li><li>稳定性：程序里的循环是确定的，不会因为「模型忘了刚才做过什么」而重复调用同一个工具</li><li>可复用：写好的程序可以在相似任务上直接改参数复用，而对话式的调用每次都要重新描述一遍</li><li>仍然存在的成本：工具本身的执行开销没有减少，如果被调用的是收费接口，钱还是照花</li><li>所以收益的排序是：任务涉及的工具调用越多、单次结果越大、逻辑越机械，收益越高</li></ul>
+
+
+
+        <h2>三、打开方式与四条边界</h2>
+        <p>这个功能默认关闭，需要显式打开，而且四个入口各有自己的版本门槛。门槛没到的时候，表现为「这个能力好像不存在」，而不是报错，所以先对版本。</p>
+        <ul><li>CLI 需要 1.0.123 及以上，桌面应用需要 1.7.0 及以上，VS Code 的 Copilot Chat 扩展需要 1.150.0 及以上，SDK 需要 2.0.11 及以上</li><li>所有计划都能用，包括免费计划；限制在功能层面，不在订阅层面</li><li>边界一：沙箱不能访问文件系统、网络与 shell，除非这些能力以工具形式提供——这意味着它能做的事严格受限于你给了哪些工具</li><li>边界二：程序由模型生成，逻辑可能出错；跑之前最好让它先输出计划，人看一眼再执行</li><li>边界三：涉及写操作时，先在小范围试；程序里的循环会把一个错误的写操作放大成几十次</li><li>边界四：日志与可观测性。程序内部的中间结果不一定出现在对话里，排查失败时要能看到程序的执行记录，否则只能猜</li></ul>
+
+        <pre><code class="language-javascript">// 结构示意：模型写出的程序长什么样
+// 目标：在多个文件里找出所有引用旧配置名的位置，只返回汇总
+const files = await tools.search_files({ pattern: "**/*.{ts,js,json}" });
+
+const hits = [];
+for (const f of files.slice(0, 200)) {
+  const text = await tools.read_file({ path: f.path });
+  const lines = text.split("\n");
+  lines.forEach((line, i) =&gt; {
+    if (line.includes("OLD_CONFIG_KEY")) {
+      hits.push({ file: f.path, line: i + 1, text: line.trim() });
+    }
+  });
+}
+
+// 只把去重后的汇总带回对话，而不是几百个文件的全文
+return { total: hits.length, files: [...new Set(hits.map(h =&gt; h.file))] };</code></pre>
+
+        <h2>四、GPT-6.3 Astra：默认启用，按牌价计费</h2>
+        <p>12 月 11 日上线的 GPT-6.3 Astra 面向 Pro+、Max、Business 与 Enterprise 四类计划。它的特殊之处在于计费方式：不走「按请求数折算」的老口径，而是按 OpenAI 的牌价直接算 token。</p>
+        <ul><li>单价是输入 8 美元、输出 40 美元每百万 token，与 OpenAI 侧一致；这意味着成本会随上下文长度线性变化，长对话更贵</li><li>默认启用：管理员没有主动关闭的话，成员就能选到它。想要「先审后用」的组织必须去后台改默认策略</li><li>对成本敏感的场景，优先用它做「短输入、短输出、高难度」的任务：复杂重构、疑难报错分析；不适合拿它做大批量的机械改写</li><li>与 run_program 的组合最划算：一次推理、多次工具执行，等于把昂贵的推理次数压到最低</li><li>模型选择器的选项会随着上架下架变化，把「首选 + 回退」写进团队约定，比记住当前有哪些模型更实用</li><li>12 月 14 日六个模型退役已生效，Kimi K3 顺延到 12 月 18 日；这两个日期之后，写死模型名的自动化脚本会直接失败</li></ul>
+
+
+
+        <h2>五、省额度的两个开关</h2>
+        <p>这一轮还有两条不起眼但很实用的变化，都直接影响额度消耗。对每天都用 Copilot 做评审的团队，价值比新模型更大。</p>
+        <ul><li><strong>代码评审不再计入云代理用量</strong>：付费计划下，让 Copilot 评审 PR 不消耗云代理的额度，等于同一份预算能多跑很多评审</li><li><strong>仓库级严重度过滤</strong>：12 月 9 日起可以按仓库设置只让高严重度的问题出现在评审里，减少噪音，也减少无关的上下文消耗</li><li>两条的组合用法：在活跃仓库上开严重度过滤，把评审频率提上去；噪音降下来之后，人才会真的看评审意见</li><li>注意「不计入」与「无限」的区别：额度口径调整了，但平台仍有速率限制，批量触发仍可能被限流</li><li>对个人用户，最直接的动作是把评审从「发 PR 后手动点一次」改成「默认开启」，反正不额外计费</li><li>把这两条写进团队规范：评审默认开、只报高危；否则新能力上线两周后就会回到原来的用法</li></ul>
+
+
+
+        <h2>六、决策模型：一次问 32 个问题</h2>
+        <p>12 月 12 日公测的决策模型换了另一个方向：不是让模型多做事，而是让它在一次请求里回答一批结构化问题。适合把「方案对比」这类反复讨论压缩成一次调用。</p>
+        <ul><li>单次请求最多 32 个问题，每个问题独立作答，输出是结构化的结果而不是一段散文</li><li>典型用法：让它在同一份代码或文档上，同时回答「有哪些风险」「哪些地方缺测试」「哪些命名不一致」——一次拿全，不用来回追问</li><li>CLI 侧支持把决策结果以 JSONL 输出，便于接进脚本做后续处理</li><li>适合：评审前的自查清单、迁移前的风险评估、把模糊需求拆成可执行项</li><li>不适合：需要根据上一问的答案决定下一问的探索性分析；那种场景仍要对话式推进</li><li>一个实践技巧：把 32 个问题写成固定清单存进仓库，每次评审复用，结论才可比较</li></ul>
+
+
+
+        <h2>七、团队落地的三条规则</h2>
+        <p>这些能力单独看都很小，合起来会改变团队的使用习惯。与其逐条推广，不如定三条规则，让新能力自然被用起来。</p>
+        <ul><li><strong>规则一：模型名不写死</strong>。CI 参数、自定义 agent 配置、共享的 IDE 设置里出现具体模型名的地方，一律改成「首选 + 回退」，并记录当前首选是哪个</li><li><strong>规则二：批量任务先想「能不能写成程序」</strong>。凡是涉及十个以上文件的检索、过滤、聚合，先试 run_program，再退回对话式</li><li><strong>规则三：每月的第一天对一次账</strong>。看三件事：账单结构有没有变、模型清单有没有变、有没有开关被悄悄默认启用</li><li>给个人的最小版本：这周把程序化工具调用打开，用它做一次「跨目录找配置」的任务，感受一下轮次差异，再决定要不要改工作习惯</li><li>给管理员的提醒：默认启用意味着「不做决定」也是一种决定。新模型上线时，至少在后台看一眼默认策略是否与组织的采购口径一致</li></ul>
+
+
+
+
+
+        <div class="inline-promo">
+          <p class="label">更正与更新</p>
+          <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
+          <p>本站会核对一手来源后更新内容，不使用无来源转载填充文章。</p>
+          <a class="button button--secondary" href="../editorial.html">查看内容标准</a>
+        </div>
+      </article>
+      <aside class="article-sidebar">
+        <div class="sidebar-card">
+          <p class="label">本页标签</p>
+          <div class="tag-row"><span>GitHub Copilot</span><span>run_program</span><span>工具调用</span><span>GPT-6.3 Astra</span><span>上下文成本</span><span>AI 编程</span></div>
+        </div>
+        <div class="sidebar-card">
+          <p class="label">继续阅读</p>
+          <a href="nemesiis-aspnet-runtime-compilation-rce.html">NemesIIS（CVE-2026-142748）：ASP.NET 运行时编译管道的代码注入，默认 IIS 也在射程内</a><a href="kev-december-four-batches-priority.html">十二天四批 KEV：F5 BIG-IP 的 9.8、Cisco 邮件网关的「低分 root」，和 12 月 16 日一次收录的 22 条</a><a href="nextjs-middleware-bypass-kev-recheck.html">一个 2025 年的 Next.js 鉴权绕过，为什么在 12 月 16 日才进 KEV：CVE-2025-29927 的复查清单</a><a href="cloudflare-oidc-bindings-workers.html">Cloudflare Workers 的 OIDC 绑定：用五分钟令牌替掉写死在代码里的云密钥</a>
+        </div>
+        <div class="sidebar-card sidebar-card--accent">
+          <p class="label">作者与方法</p>
+          <h3>了解本站如何选题、核验来源与处理更正。</h3>
+          <a class="button button--dark" href="../about.html">关于作者</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="page-shell footer__inner">
+      <div><strong>学习资源库</strong><p>分享知识 · 提升自己 · 成就未来</p></div>
+      <div>
+        <a href="../editorial.html">内容标准</a><br>
+        <a href="../privacy.html">隐私政策</a><br>
+        <a href="../contact.html">联系</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var button = document.querySelector("[data-menu-button]");
+      var nav = document.querySelector("[data-mobile-nav]");
+      if (!button || !nav) return;
+      button.addEventListener("click", function () {
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        nav.classList.toggle("site-nav--open", !expanded);
+      });
+    });
+  </script>
+  <script src="../assets/widgets.js?v=20261217-content-update" defer></script>
+</body>
+</html>

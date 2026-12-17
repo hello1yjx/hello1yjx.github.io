@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vercel 12 月这七条：CI 结果变成上线闸门、Agent 自动清理失效开关、以及 2027 年前的强制 2FA | 学习资源库</title>
+  <meta name="description" content="12 月 9 日到 15 日，Vercel 连着发了七八条更新，方向很一致：把「部署」这件事从「点一下按钮」变成「有前置条件、有事后清理、有身份约束的流程」。Vercel CI 变成了 Deployment Check，没过就不许提升到生产；Vercel Agent 会在功能开关只服务一个值三天后自动开 PR 删掉它；2027 年 1 月 20 日之前所有账号必须开双因素。这篇按「哪些改变流程、哪些只是加了个选项」分开讲。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://hello1yjx.github.io/articles/vercel-december-ci-gate-flag-cleanup-2fa.html">
+  <link rel="icon" type="image/png" href="../assets/images/brand-book-line.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Vercel 12 月这七条：CI 结果变成上线闸门、Agent 自动清理失效开关、以及 2027 年前的强制 2FA","description":"12 月 9 日到 15 日，Vercel 连着发了七八条更新，方向很一致：把「部署」这件事从「点一下按钮」变成「有前置条件、有事后清理、有身份约束的流程」。Vercel CI 变成了 Deployment Check，没过就不许提升到生产；Vercel Agent 会在功能开关只服务一个值三天后自动开 PR 删掉它；2027 年 1 月 20 日之前所有账号必须开双因素。这篇按「哪些改变流程、哪些只是加了个选项」分开讲。","datePublished":"2026-12-15","dateModified":"2026-12-15","author":{"@type":"Person","name":"Avery Lin","url":"https://hello1yjx.github.io/about.html"},"publisher":{"@type":"Organization","name":"学习资源库","url":"https://hello1yjx.github.io/"},"mainEntityOfPage":"https://hello1yjx.github.io/articles/vercel-december-ci-gate-flag-cleanup-2fa.html","inLanguage":"zh-CN"}</script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6621999105936318" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&family=Space+Grotesk:wght@400;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/styles.css?v=20261217-content-update">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell site-header__inner">
+      <a class="brand" href="../index.html" aria-label="返回首页">
+        <span class="brand-mark" aria-hidden="true"><img src="../assets/images/brand-book-line.png" alt="" width="36" height="33"></span>
+        <span class="brand-copy"><strong>学习资源库</strong><span>分享知识 · 提升自己 · 成就未来</span></span>
+      </a>
+      <button class="menu-button" data-menu-button aria-expanded="false" aria-label="切换导航菜单">☰</button>
+      <nav class="site-nav" data-mobile-nav>
+        <a href="../index.html">首页</a>
+        <a class="is-active" href="../posts.html" aria-current="page">教程</a>
+        <a href="../resources.html">资源下载</a>
+        <a href="../hotspots.html">技术资讯</a>
+        <a href="../projects.html">开源项目</a>
+        <a href="../vulns.html">漏洞分析</a>
+        <a href="../kaogong.html">考公专区</a>
+        <a href="../about.html">关于我们</a>
+      </nav>
+      <form class="header-search" action="../posts.html" method="get">
+        <input type="search" name="q" placeholder="搜索教程与资源">
+        <button type="submit" aria-label="搜索">/</button>
+      </form>
+      <a class="header-github" href="https://github.com/hello1yjx/hello1yjx.github.io" target="_blank" rel="noreferrer" aria-label="GitHub">
+        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="" width="24" height="24">
+      </a>
+      <a class="header-cta" href="../posts.html">开始学习</a>
+    </div>
+  </header>
+
+  <main class="page-shell section article-page">
+    <header class="detail-hero">
+      <span class="pill">云端部署</span>
+      <h1>Vercel 12 月这七条：CI 结果变成上线闸门、Agent 自动清理失效开关、以及 2027 年前的强制 2FA</h1>
+      <div class="detail-hero__meta">
+        <time datetime="2026-12-15">2026年12月15日</time>
+        <span>12 分钟</span>
+        <span>作者：Avery Lin</span>
+      </div>
+      <p>12 月 9 日到 15 日，Vercel 连着发了七八条更新，方向很一致：把「部署」这件事从「点一下按钮」变成「有前置条件、有事后清理、有身份约束的流程」。Vercel CI 变成了 Deployment Check，没过就不许提升到生产；Vercel Agent 会在功能开关只服务一个值三天后自动开 PR 删掉它；2027 年 1 月 20 日之前所有账号必须开双因素。这篇按「哪些改变流程、哪些只是加了个选项」分开讲。</p>
+    </header>
+    <div class="article-layout">
+      <article class="article-body">
+        <div class="inline-promo">
+          <p class="label">来源与增量价值</p>
+          <h3>本文基于官方资料整理，并补充适用场景、限制条件和实践检查步骤。</h3>
+          <p>首要来源：<a href="https://vercel.com/changelog" target="_blank" rel="noreferrer">Vercel Changelog</a>。事实以原始来源为准，本站建议需结合自己的环境验证。</p>
+        </div>
+
+    <p>这一轮更新里最重要的不是某个新功能，而是部署流程里多了一道「不通过就不许上线」的关卡。Vercel CI 从「一个可以单独跑的检查」变成了 Deployment Check 的一种：检查不通过时，部署不会被提升到生产环境。对习惯了「构建成功就上线」的团队，这是一个需要改流程的变化。</p><p>第二条值得单独说：Vercel Agent 开始处理功能开关的技术债。当一个开关在生产环境只服务同一个值超过三天，Agent 会自动开 PR 把失效的分支删掉。这件事人工做起来枯燥、容易漏，但拖着不做，代码里会积一堆永远不会走到的路径——它们不报错，只是让每次改动都更危险。</p><p>其余几条更偏「选项」：Python 3.15 支持、GitHub SHA-256 仓库、Terraform 的 OIDC 换取、Secure Compute 的连接测试、AI Gateway 的模型增减。本篇把它们按「改流程」「改配置」「只是多一个能力」三类分开，方便判断哪些需要动作。</p>
+
+    <h2>这篇内容适合谁</h2>
+    <ul><li>用 Vercel 部署前端与全栈应用、负责发布流程的工程师</li><li>管理团队账号安全与合规的安全负责人</li><li>用 Terraform 管理平台配置、需要把凭据收口的平台工程师</li></ul>
+    <h2>实践与验证步骤</h2>
+    <ul><li>确认项目是否已经启用 Vercel CI，以及它是否被设置为阻断式检查</li><li>梳理生产环境的功能开关，找出「长期只服务一个值」的条目</li><li>评估是否让 Agent 自动开清理 PR：先只在一个仓库试用，观察 PR 质量</li><li>检查账号是否已开双因素，并把 2027 年 1 月 20 日这个截止日记进合规日历</li><li>需要 Python 3.15 的项目显式指定运行时版本，不要依赖默认值</li><li>Terraform 管理的项目把长期令牌换成 OIDC 换取，减少静态凭据</li><li>GitHub 仓库启用了 SHA-256 的，确认部署链路能正常读取</li><li>把「部署前置检查」和「开关清理」写进发布规范，否则新能力很快会被忘掉</li></ul>
+
+    <h2>官方资料入口</h2>
+
+    <ul>
+
+            <li>
+              <a href="https://vercel.com/changelog" target="_blank" rel="noreferrer">Vercel Changelog</a>
+              <span>：本轮所有条目的原始出处，按日期排列</span>
+            </li>
+
+            <li>
+              <a href="https://vercel.com/docs/vercel-cI" target="_blank" rel="noreferrer">Vercel CI 文档</a>
+              <span>：作为 Deployment Check 的配置方式与阻断行为</span>
+            </li>
+
+            <li>
+              <a href="https://vercel.com/docs/two-factor-authentication" target="_blank" rel="noreferrer">Vercel 双因素认证说明</a>
+              <span>：强制时间点、支持的验证方式与团队成员的例外处理</span>
+            </li>
+
+            <li>
+              <a href="https://vercel.com/docs/feature-flags" target="_blank" rel="noreferrer">Vercel Feature Flags 文档</a>
+              <span>：开关的定义方式，以及 Agent 清理 PR 的触发条件</span>
+            </li>
+
+            <li>
+              <a href="https://registry.terraform.io/providers/vercel/vercel/latest/docs" target="_blank" rel="noreferrer">Vercel Terraform Provider</a>
+              <span>：OIDC 令牌换取相关配置，替代长期 API 令牌</span>
+            </li>
+
+    </ul>
+
+    <h2>重点判断与使用建议</h2>
+    <ul><li>结论先行：这一轮真正需要改流程的只有两条——把 CI 设成阻断式检查、以及安排功能开关的清理机制；其余都是可选项</li><li>阻断式检查的价值在于把「构建通过」和「可以上线」分开：前者只说明代码能编译，后者才说明质量门禁过了</li><li>Agent 自动清理开关的触发条件是「生产环境只服务一个值超过三天」，不是「代码里没引用」——这两者的区别很重要，后者容易误删灰度中的开关</li><li>2027 年 1 月 20 日是硬期限，不是建议；团队账号越多，越要提前处理，因为总会有几个长期不登录的成员卡住</li><li>Python 3.15 只是「支持」，默认仍然是 3.12；不显式指定的项目不会自动升级，这一点既省事也容易误判</li><li>AI Gateway 的模型列表变化很快，把模型名写死在代码里的项目每月都该对一次账</li></ul>
+
+        <h2>一、部署门禁：CI 结果变成「能不能上线」的开关</h2>
+        <p>Vercel CI 原来的定位是「一个可以并行跑的检查」，现在它可以是 Deployment Check 的一种：检查不通过，部署就不会被提升到生产。差别在于「提示」与「阻断」。</p>
+        <ul><li>Deployment Check 是部署流程里的一个环节，成功才允许提升；CI 接进来之后，测试、类型检查、构建校验都能挂在这个环节上</li><li>对团队的实际影响：以前「测试红了但急着发」还能手动跳过，现在需要有人去改检查配置，这个动作会留下记录</li><li>配置时的取舍：把所有检查都设成阻断会让发布变慢，建议只阻断「失败即不可上线」的那几项，其余保持提示</li><li>注意区分 Preview 与 Production：多数团队只在 Production 上阻断，Preview 保持宽松，避免每个 PR 都卡住</li><li>这条能力与 Vercel Agent 的代码评审是互补的：评审负责发现问题，CI 负责拦住结果</li><li>一个容易忽略的细节：阻断式检查会让「回滚」也走同一条路径，回滚前要确认检查本身没坏，否则紧急时刻会被自己的门禁挡住</li></ul>
+
+
+
+        <h2>二、Agent 开始清理失效开关</h2>
+        <p>功能开关的问题不在「加」，在「减」。一个上线三个月的开关，如果一直只走 true 分支，那 false 分支就是死代码；它不会报错，但会让每次阅读和改动都多一层判断。</p>
+        <ul><li>触发条件：某个开关在生产环境连续三天只服务同一个值。这个判据比「代码里没引用」更贴近事实——它看的是运行数据，不是静态搜索</li><li>动作：Agent 自动开一个 PR，删掉失效分支与相关配置，等人审。不是自动合并，这一点决定了它可以安全地开在存量仓库上</li><li>第一天该做的：先在一个不关键的仓库打开，观察它开的 PR 质量，尤其是对「灰度中的开关」会不会误判</li><li>需要人工把关的三类：涉及计费与权限的开关、与外部合同绑定的开关、以及「故意留着做应急回退」的开关</li><li>把清理 PR 纳入常规评审节奏，避免积压——一堆没人看的自动 PR 比没有更糟，会稀释评审注意力</li><li>这条能力真正的价值是把「技术债清理」从「想起来才做」变成「有数据触发的常规动作」</li></ul>
+
+
+
+        <h2>三、2FA 强制：2027 年 1 月 20 日</h2>
+        <p>平台把双因素从「建议」改成「必须」，对团队的影响不在技术，在流程：总会有几个成员因为换手机、长期不登录、或用了不支持的验证方式而卡住。</p>
+        <ul><li>硬期限是 2027 年 1 月 20 日，所有账号都要在此之前完成设置；未完成的账号在到期后会影响登录与部署权限</li><li>提前处理的三类人：长期不登录但仍在团队成员列表里的、用共享账号的、以及只在本地保存恢复码的</li><li>恢复码要单独存放：2FA 一旦丢失设备，恢复码是唯一的进入方式，把它和密码放在同一个密码管理器里等于没有备份</li><li>团队层面建议指定一个人负责核对成员列表，把「离任未移除」的账号清掉——这类账号既是安全风险，也是 2FA 推进的阻力</li><li>对 CI 与自动化，别用个人账号的令牌绕过 2FA：应该走团队级令牌或 OIDC 换取，这也正好对应本轮 Terraform 的那条更新</li><li>把截止日写进合规日历并设两个提醒点：提前 90 天与提前 30 天，后者留给「有人真的搞不定」的兜底时间</li></ul>
+
+
+
+        <h2>四、运行时与仓库：Python 3.15、SHA-256、Entire</h2>
+        <p>这三条都属于「多了一个选项」，但如果你的项目正好在相关场景里，忽略它们会带来意外的行为差异。</p>
+        <ul><li><strong>Python 3.15 支持</strong>：可以显式指定，默认运行时仍然是 3.12。这意味着不指定版本的项目不会自动升级——升级带来的行为差异也就不会突然出现，但同时拿不到新版本的语言特性</li><li><strong>GitHub SHA-256 仓库</strong>：GitHub 正在推进用 SHA-256 作为对象哈希，平台侧开始支持这类仓库。如果你的仓库已经切换，部署链路要验证一遍，尤其是依赖提交哈希做缓存键的环节</li><li><strong>Entire Git 仓库</strong>：支持接入完整的仓库形态，适合需要保留历史与多分支的大型项目；对小型静态站没有实际差别</li><li>这三条的共同建议：在项目配置里显式声明版本与仓库类型，不要依赖平台默认值。默认值会在某一天改变，而改变不会通知到每个项目</li><li>对 Python 项目，升级前先在 Preview 环境跑一遍依赖安装：3.15 上部分含 C 扩展的包可能还没有预编译轮子，构建时间会明显变长</li></ul>
+
+
+
+        <h2>五、AI Gateway 的模型变动</h2>
+        <p>这一周 AI Gateway 上架了新的模型，也有短期免费的额度。对用网关统一管理模型调用的团队，这类变动的处理方式应该固定下来，而不是每次临时决定。</p>
+        <ul><li>新模型上架后，先在测试项目里跑一遍既有的提示词回归集，再决定是否切流量；不要因为「更新更强」就直接替换生产模型</li><li>短期免费额度适合做对比测试：同一批输入分别跑旧模型与新模型，比较输出质量、延迟与 token 消耗</li><li>把模型名做成配置项而不是常量：模型会下架、会改名、会改计费，写死在代码里的项目每次都要改代码发版</li><li>网关侧的价值是统一计费与限流：即便模型换了，配额与告警策略不用重做</li><li>对成本敏感的团队，建议给每个环境设置不同的预算上限，避免测试流量吃掉生产额度</li><li>下架通知要有人负责接收：模型下线通常只发一次通知，错过之后表现为「线上突然报模型不存在」</li></ul>
+
+
+
+        <h2>六、Terraform 与 Secure Compute</h2>
+        <p>这两条都在解决同一个问题：让基础设施变更走可审计的路径，而不是靠人在控制台点。</p>
+        <ul><li>Terraform provider 支持 OIDC 令牌换取，意味着不必再把长期 API 令牌写进 CI 的变量里；令牌现取现用，泄漏窗口大幅缩短</li><li>迁移顺序：先在只读的 plan 流程里试，确认换取成功，再把 apply 流程切过去；apply 权限更大，出错代价更高</li><li>Secure Compute 的连接测试可以在改动网络配置前验证连通性，避免「改完才发现不通，先回滚再说」</li><li>这两条与 2FA 强制的关联：自动化不该依赖个人账号，OIDC 与团队级凭据是让「强制 2FA」与「自动部署」共存的唯一方式</li><li>对只用 Hobby 计划的个人项目，这些能力多数用不上，不必为了「规范化」去搭一套 Terraform</li></ul>
+
+
+
+        <h2>七、这七条里现在就该动的三件</h2>
+        <p>更新读完容易，落地难。按投入产出排，下面三件事的收益最直接，且都能在一周内完成。</p>
+        <ul><li><strong>第一件，给生产环境加阻断式检查</strong>：只挂「失败即不可上线」的两三项，先跑两周看误报率，再决定是否扩大</li><li><strong>第二件，清一遍功能开关</strong>：哪怕不开 Agent 自动开 PR，也先导出「连续一周只服务一个值」的开关清单，人工评估哪些该删</li><li><strong>第三件，核对 2FA 覆盖率</strong>：把团队成员列表拉出来逐个确认，顺便清掉离任账号——这件事越晚做越麻烦</li><li>其余四条按项目实际情况处理：Python 项目对一次运行时版本，用 Terraform 的团队试一次 OIDC 换取，用 AI Gateway 的团队对一次模型清单</li><li>一个提醒：这些能力都在快速迭代，配置项的默认值会变。把「显式声明」当成习惯，比记住某个版本的默认行为更可靠</li></ul>
+
+
+
+
+
+        <div class="inline-promo">
+          <p class="label">更正与更新</p>
+          <h3>发现版本变化、来源失效或事实错误时，请通过联系页反馈。</h3>
+          <p>本站会核对一手来源后更新内容，不使用无来源转载填充文章。</p>
+          <a class="button button--secondary" href="../editorial.html">查看内容标准</a>
+        </div>
+      </article>
+      <aside class="article-sidebar">
+        <div class="sidebar-card">
+          <p class="label">本页标签</p>
+          <div class="tag-row"><span>Vercel</span><span>Deployment Check</span><span>Feature Flags</span><span>双因素认证</span><span>Python 3.15</span><span>Terraform</span><span>AI Gateway</span></div>
+        </div>
+        <div class="sidebar-card">
+          <p class="label">继续阅读</p>
+          <a href="nemesiis-aspnet-runtime-compilation-rce.html">NemesIIS（CVE-2026-142748）：ASP.NET 运行时编译管道的代码注入，默认 IIS 也在射程内</a><a href="kev-december-four-batches-priority.html">十二天四批 KEV：F5 BIG-IP 的 9.8、Cisco 邮件网关的「低分 root」，和 12 月 16 日一次收录的 22 条</a><a href="nextjs-middleware-bypass-kev-recheck.html">一个 2025 年的 Next.js 鉴权绕过，为什么在 12 月 16 日才进 KEV：CVE-2025-29927 的复查清单</a><a href="cloudflare-oidc-bindings-workers.html">Cloudflare Workers 的 OIDC 绑定：用五分钟令牌替掉写死在代码里的云密钥</a>
+        </div>
+        <div class="sidebar-card sidebar-card--accent">
+          <p class="label">作者与方法</p>
+          <h3>了解本站如何选题、核验来源与处理更正。</h3>
+          <a class="button button--dark" href="../about.html">关于作者</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="page-shell footer__inner">
+      <div><strong>学习资源库</strong><p>分享知识 · 提升自己 · 成就未来</p></div>
+      <div>
+        <a href="../editorial.html">内容标准</a><br>
+        <a href="../privacy.html">隐私政策</a><br>
+        <a href="../contact.html">联系</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var button = document.querySelector("[data-menu-button]");
+      var nav = document.querySelector("[data-mobile-nav]");
+      if (!button || !nav) return;
+      button.addEventListener("click", function () {
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        nav.classList.toggle("site-nav--open", !expanded);
+      });
+    });
+  </script>
+  <script src="../assets/widgets.js?v=20261217-content-update" defer></script>
+</body>
+</html>
